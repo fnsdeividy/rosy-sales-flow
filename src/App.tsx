@@ -1,56 +1,135 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AppLayout } from "@/components/layout/AppLayout";
-import { AuthProvider } from "@/contexts/auth-context";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import Produtos from "./pages/Produtos";
-import Estoque from "./pages/Estoque";
-import Vendas from "./pages/Vendas";
-import Caixa from "./pages/Caixa";
-import NotasFiscais from "./pages/NotasFiscais";
-import Usuarios from "./pages/Usuarios";
-import Lojas from "./pages/Lojas";
-import Configuracoes from "./pages/Configuracoes";
-import NotFound from "./pages/NotFound";
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from '@/components/ui/toaster';
+import { AuthProvider } from '@/contexts/auth-context';
+import { PrivateRoute } from '@/components/layout/PrivateRoute';
+import { PublicRoute } from '@/components/layout/PublicRoute';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { Login } from '@/pages/Login';
+import { Dashboard } from '@/pages/Dashboard';
+import { Vendas } from '@/pages/Vendas';
+import Produtos from '@/pages/Produtos';
+import Estoque from '@/pages/Estoque';
+import Caixa from '@/pages/Caixa';
+import NotasFiscais from '@/pages/NotasFiscais';
+import Usuarios from '@/pages/Usuarios';
+import Lojas from '@/pages/Lojas';
+import Configuracoes from '@/pages/Configuracoes';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+function App() {
+  return (
+    <Router>
+      <AuthProvider>
+        <Routes>
+          {/* Rotas Públicas */}
+          <Route
+            path="/login"
+            element={
+              <PublicRoute>
+                <Login />
+              </PublicRoute>
+            }
+          />
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
+          {/* Rotas Privadas */}
+          <Route
+            path="/dashboard"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Dashboard />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/vendas"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Vendas />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/produtos"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Produtos />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/estoque"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Estoque />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/caixa"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Caixa />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/notas-fiscais"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <NotasFiscais />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/usuarios"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Usuarios />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/lojas"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Lojas />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/configuracoes"
+            element={
+              <PrivateRoute>
+                <AppLayout>
+                  <Configuracoes />
+                </AppLayout>
+              </PrivateRoute>
+            }
+          />
+
+          {/* Redirecionamentos */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
         <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/" element={<AppLayout><Dashboard /></AppLayout>} />
-            <Route path="/produtos" element={<AppLayout><Produtos /></AppLayout>} />
-            <Route path="/estoque" element={<AppLayout><Estoque /></AppLayout>} />
-            <Route path="/vendas" element={<AppLayout><Vendas /></AppLayout>} />
-            <Route path="/caixa" element={<AppLayout><Caixa /></AppLayout>} />
-            <Route path="/notas-fiscais" element={<AppLayout><NotasFiscais /></AppLayout>} />
-            <Route path="/usuarios" element={<AppLayout><Usuarios /></AppLayout>} />
-            <Route path="/lojas" element={<AppLayout><Lojas /></AppLayout>} />
-            <Route path="/configuracoes" element={<AppLayout><Configuracoes /></AppLayout>} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+      </AuthProvider>
+    </Router>
+  );
+}
 
 export default App;

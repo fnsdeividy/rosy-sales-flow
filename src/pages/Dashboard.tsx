@@ -1,86 +1,47 @@
-import { MetricCard } from "@/components/dashboard/MetricCard";
-import { SalesChart } from "@/components/dashboard/SalesChart";
-import { RecentSales } from "@/components/dashboard/RecentSales";
-import { 
-  DollarSign, 
-  Users, 
-  CreditCard, 
-  Activity,
-  Package,
-  AlertTriangle
-} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-export default function Dashboard() {
+export function Dashboard() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
-        <p className="text-muted-foreground">
-          Visão geral do seu negócio
-        </p>
-      </div>
-      
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Receita Total"
-          value="R$ 45.231,89"
-          change="+20.1% do mês anterior"
-          changeType="positive"
-          icon={DollarSign}
-        />
-        <MetricCard
-          title="Vendas"
-          value="+2350"
-          change="+180.1% do mês anterior"
-          changeType="positive"
-          icon={CreditCard}
-        />
-        <MetricCard
-          title="Clientes Ativos"
-          value="+12.234"
-          change="+19% do mês anterior"
-          changeType="positive"
-          icon={Users}
-        />
-        <MetricCard
-          title="Produtos em Estoque"
-          value="573"
-          change="12 produtos em baixo estoque"
-          changeType="negative"
-          icon={Package}
-        />
-      </div>
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Vendas Totais</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">R$ 45.231,89</div>
+          <p className="text-xs text-muted-foreground">+20.1% em relação ao mês anterior</p>
+        </CardContent>
+      </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <SalesChart />
-        <RecentSales />
-      </div>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Produtos em Estoque</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">+573</div>
+          <p className="text-xs text-muted-foreground">12 produtos com estoque baixo</p>
+        </CardContent>
+      </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <MetricCard
-          title="Ticket Médio"
-          value="R$ 142,35"
-          change="+5.2% do mês anterior"
-          changeType="positive"
-          icon={Activity}
-          className="bg-gradient-primary text-white [&_*]:text-white"
-        />
-        <MetricCard
-          title="Produtos Mais Vendidos"
-          value="127"
-          change="Smartphone XYZ"
-          changeType="neutral"
-          icon={Package}
-          className="bg-gradient-secondary text-white [&_*]:text-white"
-        />
-        <MetricCard
-          title="Alertas"
-          value="3"
-          change="Produtos com estoque baixo"
-          changeType="negative"
-          icon={AlertTriangle}
-        />
-      </div>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Clientes Ativos</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">234</div>
+          <p className="text-xs text-muted-foreground">+19 novos este mês</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Pedidos Pendentes</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">8</div>
+          <p className="text-xs text-muted-foreground">3 aguardando aprovação</p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -1,353 +1,153 @@
-import { useState, useEffect, useCallback } from 'react';
-import { storesService, Store, StoresFilters, StoresResponse, CreateStoreRequest, UpdateStoreRequest } from '@/services/stores.service';
-import { useToast } from './use-toast';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { storesService, Store, StoresFilters, CreateStoreRequest, UpdateStoreRequest } from '@/services/stores.service';
+import { toast } from 'sonner';
 
 export function useStores(filters: StoresFilters = {}) {
-  const [stores, setStores] = useState<Store[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchStores = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await storesService.getStores({ ...filters, page });
-      setStores(response.data.stores);
-      setTotal(response.data.total);
-      setTotalPages(response.data.totalPages);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar lojas';
-      setError(errorMessage);
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filters, page, toast]);
-
-  useEffect(() => {
-    fetchStores();
-  }, [fetchStores]);
-
-  const createStore = useCallback(async (storeData: CreateStoreRequest): Promise<Store | null> => {
-    try {
-      const response = await storesService.createStore(storeData);
-      toast({
-        title: "Sucesso",
-        description: "Loja criada com sucesso!",
-      });
-      await fetchStores(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao criar loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchStores, toast]);
-
-  const updateStore = useCallback(async (id: string, storeData: UpdateStoreRequest): Promise<Store | null> => {
-    try {
-      const response = await storesService.updateStore(id, storeData);
-      toast({
-        title: "Sucesso",
-        description: "Loja atualizada com sucesso!",
-      });
-      await fetchStores(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao atualizar loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchStores, toast]);
-
-  const deleteStore = useCallback(async (id: string): Promise<boolean> => {
-    try {
-      await storesService.deleteStore(id);
-      toast({
-        title: "Sucesso",
-        description: "Loja excluída com sucesso!",
-      });
-      await fetchStores(); // Recarregar lista
-      return true;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao excluir loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return false;
-    }
-  }, [fetchStores, toast]);
-
-  const activateStore = useCallback(async (id: string): Promise<Store | null> => {
-    try {
-      const response = await storesService.activateStore(id);
-      toast({
-        title: "Sucesso",
-        description: "Loja ativada com sucesso!",
-      });
-      await fetchStores(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao ativar loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchStores, toast]);
-
-  const deactivateStore = useCallback(async (id: string): Promise<Store | null> => {
-    try {
-      const response = await storesService.deactivateStore(id);
-      toast({
-        title: "Sucesso",
-        description: "Loja desativada com sucesso!",
-      });
-      await fetchStores(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao desativar loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchStores, toast]);
-
-  const putStoreInMaintenance = useCallback(async (id: string, reason?: string): Promise<Store | null> => {
-    try {
-      const response = await storesService.putStoreInMaintenance(id, reason);
-      toast({
-        title: "Sucesso",
-        description: "Loja colocada em manutenção!",
-      });
-      await fetchStores(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao colocar loja em manutenção';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchStores, toast]);
-
-  const getStoreById = useCallback(async (id: string): Promise<Store | null> => {
-    try {
-      const response = await storesService.getStoreById(id);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const getStoresByCity = useCallback(async (city: string): Promise<Store[]> => {
-    try {
-      const response = await storesService.getStoresByCity(city);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar lojas da cidade';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getStoresByState = useCallback(async (state: string): Promise<Store[]> => {
-    try {
-      const response = await storesService.getStoresByState(state);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar lojas do estado';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getStoresByType = useCallback(async (type: string): Promise<Store[]> => {
-    try {
-      const response = await storesService.getStoresByType(type);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar lojas por tipo';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getStoresByManager = useCallback(async (managerId: string): Promise<Store[]> => {
-    try {
-      const response = await storesService.getStoresByManager(managerId);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar lojas do gerente';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getStoresNearby = useCallback(async (latitude: number, longitude: number, radiusKm: number = 10): Promise<Store[]> => {
-    try {
-      const response = await storesService.getStoresNearby(latitude, longitude, radiusKm);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar lojas próximas';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getStoresStatistics = useCallback(async () => {
-    try {
-      const response = await storesService.getStoresStatistics();
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar estatísticas';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const refresh = useCallback(() => {
-    fetchStores();
-  }, [fetchStores]);
-
-  const nextPage = useCallback(() => {
-    if (page < totalPages) {
-      setPage(prev => prev + 1);
-    }
-  }, [page, totalPages]);
-
-  const prevPage = useCallback(() => {
-    if (page > 1) {
-      setPage(prev => prev - 1);
-    }
-  }, [page]);
-
-  const goToPage = useCallback((newPage: number) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setPage(newPage);
-    }
-  }, [totalPages]);
-
-  return {
-    stores,
+  const {
+    data: response,
     isLoading,
     error,
-    total,
-    page,
-    totalPages,
-    createStore,
-    updateStore,
-    deleteStore,
-    activateStore,
-    deactivateStore,
-    putStoreInMaintenance,
-    getStoreById,
-    getStoresByCity,
-    getStoresByState,
-    getStoresByType,
-    getStoresByManager,
-    getStoresNearby,
-    getStoresStatistics,
-    refresh,
-    nextPage,
-    prevPage,
-    goToPage,
-    setPage,
+    refetch,
+  } = useQuery({
+    queryKey: ['stores', filters],
+    queryFn: () => storesService.getStores(filters),
+  });
+
+  const createStoreMutation = useMutation({
+    mutationFn: (data: CreateStoreRequest) => storesService.createStore(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja criada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao criar loja: ${error.message}`);
+    },
+  });
+
+  const updateStoreMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateStoreRequest }) =>
+      storesService.updateStore(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja atualizada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao atualizar loja: ${error.message}`);
+    },
+  });
+
+  const deleteStoreMutation = useMutation({
+    mutationFn: (id: string) => storesService.deleteStore(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja excluída com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao excluir loja: ${error.message}`);
+    },
+  });
+
+  const activateStoreMutation = useMutation({
+    mutationFn: (id: string) => storesService.activateStore(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja ativada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao ativar loja: ${error.message}`);
+    },
+  });
+
+  const deactivateStoreMutation = useMutation({
+    mutationFn: (id: string) => storesService.deactivateStore(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja desativada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao desativar loja: ${error.message}`);
+    },
+  });
+
+  const putStoreInMaintenanceMutation = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason?: string }) =>
+      storesService.putStoreInMaintenance(id, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja colocada em manutenção!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao colocar loja em manutenção: ${error.message}`);
+    },
+  });
+
+  const getStoreStatistics = useQuery({
+    queryKey: ['stores', 'statistics', filters],
+    queryFn: () => storesService.getStoreStatistics(filters),
+  });
+
+  return {
+    stores: response?.data.stores ?? [],
+    total: response?.data.total ?? 0,
+    page: response?.data.page ?? 1,
+    totalPages: response?.data.totalPages ?? 1,
+    isLoading,
+    error,
+    refetch,
+    createStore: createStoreMutation.mutateAsync,
+    updateStore: (id: string, data: UpdateStoreRequest) =>
+      updateStoreMutation.mutateAsync({ id, data }),
+    deleteStore: deleteStoreMutation.mutateAsync,
+    activateStore: activateStoreMutation.mutateAsync,
+    deactivateStore: deactivateStoreMutation.mutateAsync,
+    putStoreInMaintenance: (id: string, reason?: string) =>
+      putStoreInMaintenanceMutation.mutateAsync({ id, reason }),
+    statistics: getStoreStatistics.data?.data,
+    isCreating: createStoreMutation.isPending,
+    isUpdating: updateStoreMutation.isPending,
+    isDeleting: deleteStoreMutation.isPending,
+    isActivating: activateStoreMutation.isPending,
+    isDeactivating: deactivateStoreMutation.isPending,
+    isMaintenanceUpdating: putStoreInMaintenanceMutation.isPending,
   };
 }
 
 export function useStoreById(id: string) {
-  const [store, setStore] = useState<Store | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchStore = useCallback(async () => {
-    if (!id) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await storesService.getStoreById(id);
-      setStore(response.data);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar loja';
-      setError(errorMessage);
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id, toast]);
-
-  useEffect(() => {
-    fetchStore();
-  }, [fetchStore]);
-
-  return {
-    store,
+  const {
+    data: store,
     isLoading,
     error,
-    refresh: fetchStore,
+    refetch,
+  } = useQuery({
+    queryKey: ['store', id],
+    queryFn: () => storesService.getStoreById(id),
+    enabled: !!id,
+  });
+
+  const updateStoreMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateStoreRequest }) =>
+      storesService.updateStore(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['store', id] });
+      queryClient.invalidateQueries({ queryKey: ['stores'] });
+      toast.success('Loja atualizada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao atualizar loja: ${error.message}`);
+    },
+  });
+
+  return {
+    store: store?.data ?? null,
+    isLoading,
+    error,
+    refetch,
+    updateStore: (data: UpdateStoreRequest) =>
+      updateStoreMutation.mutateAsync({ id, data }),
+    isUpdating: updateStoreMutation.isPending,
   };
 }

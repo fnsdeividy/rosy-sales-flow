@@ -25,7 +25,7 @@ class ApiService {
     endpoint: string,
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
-    const url = `${this.baseURL}${endpoint}`;
+    const url = `${this.baseURL}/api/v1${endpoint}`;
 
     const defaultHeaders: HeadersInit = {
       'Content-Type': 'application/json',
@@ -67,6 +67,12 @@ class ApiService {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+
+        // Log de erro em modo debug
+        if (APP_CONFIG.DEV.LOG_API_CALLS) {
+          console.error(`❌ API Error: ${response.status} ${url}`, errorData);
+        }
+
         throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 

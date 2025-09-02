@@ -7,7 +7,7 @@ import { Plus, Search, ShoppingCart, Edit, Trash2, Loader2, Eye } from "lucide-r
 import { useSales } from "@/hooks/use-sales";
 import { Sale } from "@/services/sales.service";
 
-export default function Vendas() {
+export function Vendas() {
   const [searchTerm, setSearchTerm] = useState("");
   const {
     sales,

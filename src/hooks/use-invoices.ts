@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { invoicesService, Invoice, InvoicesFilters, InvoicesResponse, CreateInvoiceRequest, UpdateInvoiceRequest } from '@/services/invoices.service';
 import { useToast } from './use-toast';
 
@@ -11,12 +11,23 @@ export function useInvoices(filters: InvoicesFilters = {}) {
   const [totalPages, setTotalPages] = useState(1);
   const { toast } = useToast();
 
+  // Usar useRef para evitar recriação da função fetchInvoices
+  const fetchInvoicesRef = useRef<() => Promise<void>>();
+
+  // Usar useRef para armazenar valores estáveis
+  const filtersRef = useRef(filters);
+  const pageRef = useRef(page);
+
+  // Atualizar refs quando valores mudarem
+  filtersRef.current = filters;
+  pageRef.current = page;
+
   const fetchInvoices = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await invoicesService.getInvoices({ ...filters, page });
+      const response = await invoicesService.getInvoices({ ...filtersRef.current, page: pageRef.current });
       setInvoices(response.data.invoices);
       setTotal(response.data.total);
       setTotalPages(response.data.totalPages);
@@ -31,11 +42,17 @@ export function useInvoices(filters: InvoicesFilters = {}) {
     } finally {
       setIsLoading(false);
     }
-  }, [filters, page, toast]);
+  }, []); // Sem dependências
+
+  // Armazenar a referência da função
+  fetchInvoicesRef.current = fetchInvoices;
 
   useEffect(() => {
-    fetchInvoices();
-  }, [fetchInvoices]);
+    // Usar a referência atual para evitar dependências circulares
+    if (fetchInvoicesRef.current) {
+      fetchInvoicesRef.current();
+    }
+  }, [page, filters]); // Apenas dependências reais
 
   const createInvoice = useCallback(async (invoiceData: CreateInvoiceRequest): Promise<Invoice | null> => {
     try {
@@ -44,7 +61,10 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         title: "Sucesso",
         description: "Nota fiscal criada com sucesso!",
       });
-      await fetchInvoices(); // Recarregar lista
+      // Usar a referência atual
+      if (fetchInvoicesRef.current) {
+        await fetchInvoicesRef.current();
+      }
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao criar nota fiscal';
@@ -55,7 +75,7 @@ export function useInvoices(filters: InvoicesFilters = {}) {
       });
       return null;
     }
-  }, [fetchInvoices, toast]);
+  }, [toast]);
 
   const updateInvoice = useCallback(async (id: string, invoiceData: UpdateInvoiceRequest): Promise<Invoice | null> => {
     try {
@@ -64,7 +84,10 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         title: "Sucesso",
         description: "Nota fiscal atualizada com sucesso!",
       });
-      await fetchInvoices(); // Recarregar lista
+      // Usar a referência atual
+      if (fetchInvoicesRef.current) {
+        await fetchInvoicesRef.current();
+      }
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao atualizar nota fiscal';
@@ -75,7 +98,7 @@ export function useInvoices(filters: InvoicesFilters = {}) {
       });
       return null;
     }
-  }, [fetchInvoices, toast]);
+  }, [toast]);
 
   const deleteInvoice = useCallback(async (id: string): Promise<boolean> => {
     try {
@@ -84,7 +107,10 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         title: "Sucesso",
         description: "Nota fiscal excluída com sucesso!",
       });
-      await fetchInvoices(); // Recarregar lista
+      // Usar a referência atual
+      if (fetchInvoicesRef.current) {
+        await fetchInvoicesRef.current();
+      }
       return true;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao excluir nota fiscal';
@@ -95,7 +121,7 @@ export function useInvoices(filters: InvoicesFilters = {}) {
       });
       return false;
     }
-  }, [fetchInvoices, toast]);
+  }, [toast]);
 
   const issueInvoice = useCallback(async (id: string): Promise<Invoice | null> => {
     try {
@@ -104,7 +130,10 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         title: "Sucesso",
         description: "Nota fiscal emitida com sucesso!",
       });
-      await fetchInvoices(); // Recarregar lista
+      // Usar a referência atual
+      if (fetchInvoicesRef.current) {
+        await fetchInvoicesRef.current();
+      }
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao emitir nota fiscal';
@@ -115,25 +144,6 @@ export function useInvoices(filters: InvoicesFilters = {}) {
       });
       return null;
     }
-  }, [fetchInvoices, toast]);
-
-  const sendInvoice = useCallback(async (id: string, email?: string): Promise<boolean> => {
-    try {
-      await invoicesService.sendInvoice(id, email);
-      toast({
-        title: "Sucesso",
-        description: "Nota fiscal enviada com sucesso!",
-      });
-      return true;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao enviar nota fiscal';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return false;
-    }
   }, [toast]);
 
   const cancelInvoice = useCallback(async (id: string, reason?: string): Promise<Invoice | null> => {
@@ -143,45 +153,13 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         title: "Sucesso",
         description: "Nota fiscal cancelada com sucesso!",
       });
-      await fetchInvoices(); // Recarregar lista
+      // Usar a referência atual
+      if (fetchInvoicesRef.current) {
+        await fetchInvoicesRef.current();
+      }
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao cancelar nota fiscal';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchInvoices, toast]);
-
-  const markAsPaid = useCallback(async (id: string, paymentDate?: string): Promise<Invoice | null> => {
-    try {
-      const response = await invoicesService.markAsPaid(id, paymentDate);
-      toast({
-        title: "Sucesso",
-        description: "Nota fiscal marcada como paga!",
-      });
-      await fetchInvoices(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao marcar nota fiscal como paga';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchInvoices, toast]);
-
-  const downloadInvoice = useCallback(async (id: string, format: 'pdf' | 'xml' = 'pdf'): Promise<string | null> => {
-    try {
-      const response = await invoicesService.downloadInvoice(id, format);
-      return response.data.downloadUrl;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao baixar nota fiscal';
       toast({
         title: "Erro",
         description: errorMessage,
@@ -206,12 +184,12 @@ export function useInvoices(filters: InvoicesFilters = {}) {
     }
   }, [toast]);
 
-  const getInvoiceByNumber = useCallback(async (number: string, series?: string): Promise<Invoice | null> => {
+  const getInvoiceByNumber = useCallback(async (invoiceNumber: string): Promise<Invoice | null> => {
     try {
-      const response = await invoicesService.getInvoiceByNumber(number, series);
+      const response = await invoicesService.getInvoiceByNumber(invoiceNumber);
       return response.data;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar nota fiscal por número';
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar nota fiscal';
       toast({
         title: "Erro",
         description: errorMessage,
@@ -221,9 +199,9 @@ export function useInvoices(filters: InvoicesFilters = {}) {
     }
   }, [toast]);
 
-  const getInvoicesByCustomer = useCallback(async (customerDocument: string): Promise<Invoice[]> => {
+  const getInvoicesByCustomer = useCallback(async (customerId: string, customerFilters: InvoicesFilters = {}): Promise<Invoice[] | null> => {
     try {
-      const response = await invoicesService.getInvoicesByCustomer(customerDocument);
+      const response = await invoicesService.getInvoicesByCustomer(customerId, customerFilters);
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar notas fiscais do cliente';
@@ -232,13 +210,13 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         description: errorMessage,
         variant: "destructive",
       });
-      return [];
+      return null;
     }
   }, [toast]);
 
-  const getInvoicesByStore = useCallback(async (storeId: string): Promise<Invoice[]> => {
+  const getInvoicesByStore = useCallback(async (storeId: string, storeFilters: InvoicesFilters = {}): Promise<Invoice[] | null> => {
     try {
-      const response = await invoicesService.getInvoicesByStore(storeId);
+      const response = await invoicesService.getInvoicesByStore(storeId, storeFilters);
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar notas fiscais da loja';
@@ -247,28 +225,13 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         description: errorMessage,
         variant: "destructive",
       });
-      return [];
+      return null;
     }
   }, [toast]);
 
-  const getInvoicesByUser = useCallback(async (userId: string): Promise<Invoice[]> => {
+  const getInvoicesByDateRange = useCallback(async (startDate: string, endDate: string, dateFilters: InvoicesFilters = {}): Promise<Invoice[] | null> => {
     try {
-      const response = await invoicesService.getInvoicesByUser(userId);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar notas fiscais do usuário';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getInvoicesByDateRange = useCallback(async (startDate: string, endDate: string): Promise<Invoice[]> => {
-    try {
-      const response = await invoicesService.getInvoicesByDateRange(startDate, endDate);
+      const response = await invoicesService.getInvoicesByDateRange(startDate, endDate, dateFilters);
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar notas fiscais por período';
@@ -277,13 +240,13 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         description: errorMessage,
         variant: "destructive",
       });
-      return [];
+      return null;
     }
   }, [toast]);
 
-  const getInvoicesByStatus = useCallback(async (status: string): Promise<Invoice[]> => {
+  const getInvoicesByStatus = useCallback(async (status: string, statusFilters: InvoicesFilters = {}): Promise<Invoice[] | null> => {
     try {
-      const response = await invoicesService.getInvoicesByStatus(status);
+      const response = await invoicesService.getInvoicesByStatus(status, statusFilters);
       return response.data;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar notas fiscais por status';
@@ -292,16 +255,31 @@ export function useInvoices(filters: InvoicesFilters = {}) {
         description: errorMessage,
         variant: "destructive",
       });
-      return [];
+      return null;
     }
   }, [toast]);
 
-  const getInvoicesStatistics = useCallback(async (statsFilters: InvoicesFilters = {}) => {
+  const getInvoiceStatistics = useCallback(async (statsFilters: InvoicesFilters = {}): Promise<any | null> => {
     try {
-      const response = await invoicesService.getInvoicesStatistics(statsFilters);
+      const response = await invoicesService.getInvoiceStatistics(statsFilters);
       return response.data;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar estatísticas';
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar estatísticas das notas fiscais';
+      toast({
+        title: "Erro",
+        description: errorMessage,
+        variant: "destructive",
+      });
+      return null;
+    }
+  }, [toast]);
+
+  const exportInvoices = useCallback(async (exportFilters: InvoicesFilters = {}): Promise<any | null> => {
+    try {
+      const response = await invoicesService.exportInvoices(exportFilters);
+      return response.data;
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao exportar notas fiscais';
       toast({
         title: "Erro",
         description: errorMessage,
@@ -312,8 +290,10 @@ export function useInvoices(filters: InvoicesFilters = {}) {
   }, [toast]);
 
   const refresh = useCallback(() => {
-    fetchInvoices();
-  }, [fetchInvoices]);
+    if (fetchInvoicesRef.current) {
+      fetchInvoicesRef.current();
+    }
+  }, []);
 
   const nextPage = useCallback(() => {
     if (page < totalPages) {
@@ -344,18 +324,15 @@ export function useInvoices(filters: InvoicesFilters = {}) {
     updateInvoice,
     deleteInvoice,
     issueInvoice,
-    sendInvoice,
     cancelInvoice,
-    markAsPaid,
-    downloadInvoice,
     getInvoiceById,
     getInvoiceByNumber,
     getInvoicesByCustomer,
     getInvoicesByStore,
-    getInvoicesByUser,
     getInvoicesByDateRange,
     getInvoicesByStatus,
-    getInvoicesStatistics,
+    getInvoiceStatistics,
+    exportInvoices,
     refresh,
     nextPage,
     prevPage,

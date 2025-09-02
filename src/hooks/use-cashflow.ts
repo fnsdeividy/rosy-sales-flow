@@ -1,376 +1,169 @@
-import { useState, useEffect, useCallback } from 'react';
-import { cashFlowService, Transaction, TransactionsFilters, TransactionsResponse, CreateTransactionRequest, UpdateTransactionRequest, CashFlowSummary } from '@/services/cashflow.service';
-import { useToast } from './use-toast';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { cashFlowService, Transaction, TransactionsFilters, CreateTransactionRequest, UpdateTransactionRequest, CashFlowSummary } from '@/services/cashflow.service';
+import { toast } from 'sonner';
 
 export function useCashFlow(filters: TransactionsFilters = {}) {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchTransactions = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await cashFlowService.getTransactions({ ...filters, page });
-      setTransactions(response.data.transactions);
-      setTotal(response.data.total);
-      setTotalPages(response.data.totalPages);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transações';
-      setError(errorMessage);
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filters, page, toast]);
-
-  useEffect(() => {
-    fetchTransactions();
-  }, [fetchTransactions]);
-
-  const createTransaction = useCallback(async (transactionData: CreateTransactionRequest): Promise<Transaction | null> => {
-    try {
-      const response = await cashFlowService.createTransaction(transactionData);
-      toast({
-        title: "Sucesso",
-        description: "Transação criada com sucesso!",
-      });
-      await fetchTransactions(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao criar transação';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchTransactions, toast]);
-
-  const updateTransaction = useCallback(async (id: string, transactionData: UpdateTransactionRequest): Promise<Transaction | null> => {
-    try {
-      const response = await cashFlowService.updateTransaction(id, transactionData);
-      toast({
-        title: "Sucesso",
-        description: "Transação atualizada com sucesso!",
-      });
-      await fetchTransactions(); // Recarregar lista
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao atualizar transação';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [fetchTransactions, toast]);
-
-  const deleteTransaction = useCallback(async (id: string): Promise<boolean> => {
-    try {
-      await cashFlowService.deleteTransaction(id);
-      toast({
-        title: "Sucesso",
-        description: "Transação excluída com sucesso!",
-      });
-      await fetchTransactions(); // Recarregar lista
-      return true;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao excluir transação';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return false;
-    }
-  }, [fetchTransactions, toast]);
-
-  const getTransactionById = useCallback(async (id: string): Promise<Transaction | null> => {
-    try {
-      const response = await cashFlowService.getTransactionById(id);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transação';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const getTransactionsByDateRange = useCallback(async (startDate: string, endDate: string): Promise<Transaction[]> => {
-    try {
-      const response = await cashFlowService.getTransactionsByDateRange(startDate, endDate);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transações por período';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getTransactionsByCategory = useCallback(async (category: string): Promise<Transaction[]> => {
-    try {
-      const response = await cashFlowService.getTransactionsByCategory(category);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transações por categoria';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getTransactionsByStore = useCallback(async (storeId: string): Promise<Transaction[]> => {
-    try {
-      const response = await cashFlowService.getTransactionsByStore(storeId);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transações da loja';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getTransactionsByUser = useCallback(async (userId: string): Promise<Transaction[]> => {
-    try {
-      const response = await cashFlowService.getTransactionsByUser(userId);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transações do usuário';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getCashFlowSummary = useCallback(async (summaryFilters: TransactionsFilters = {}) => {
-    try {
-      const response = await cashFlowService.getCashFlowSummary(summaryFilters);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar resumo do fluxo de caixa';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const getCashFlowByPeriod = useCallback(async (period: 'daily' | 'weekly' | 'monthly' | 'yearly', startDate: string, endDate: string): Promise<CashFlowSummary | null> => {
-    try {
-      const response = await cashFlowService.getCashFlowByPeriod(period, startDate, endDate);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar fluxo de caixa por período';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const getCategories = useCallback(async (): Promise<string[]> => {
-    try {
-      const response = await cashFlowService.getCategories();
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar categorias';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return [];
-    }
-  }, [toast]);
-
-  const getCashFlowStatistics = useCallback(async (statsFilters: TransactionsFilters = {}) => {
-    try {
-      const response = await cashFlowService.getCashFlowStatistics(statsFilters);
-      return response.data;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar estatísticas';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const exportTransactions = useCallback(async (exportFilters: TransactionsFilters = {}, format: 'csv' | 'xlsx' = 'csv'): Promise<string | null> => {
-    try {
-      const response = await cashFlowService.exportTransactions(exportFilters, format);
-      return response.data.downloadUrl;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao exportar transações';
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-      return null;
-    }
-  }, [toast]);
-
-  const refresh = useCallback(() => {
-    fetchTransactions();
-  }, [fetchTransactions]);
-
-  const nextPage = useCallback(() => {
-    if (page < totalPages) {
-      setPage(prev => prev + 1);
-    }
-  }, [page, totalPages]);
-
-  const prevPage = useCallback(() => {
-    if (page > 1) {
-      setPage(prev => prev - 1);
-    }
-  }, [page]);
-
-  const goToPage = useCallback((newPage: number) => {
-    if (newPage >= 1 && newPage <= totalPages) {
-      setPage(newPage);
-    }
-  }, [totalPages]);
-
-  return {
-    transactions,
+  const {
+    data: response,
     isLoading,
     error,
-    total,
-    page,
-    totalPages,
-    createTransaction,
-    updateTransaction,
-    deleteTransaction,
-    getTransactionById,
-    getTransactionsByDateRange,
-    getTransactionsByCategory,
-    getTransactionsByStore,
-    getTransactionsByUser,
-    getCashFlowSummary,
-    getCashFlowByPeriod,
-    getCategories,
-    getCashFlowStatistics,
-    exportTransactions,
-    refresh,
-    nextPage,
-    prevPage,
-    goToPage,
-    setPage,
+    refetch,
+  } = useQuery({
+    queryKey: ['transactions', filters],
+    queryFn: () => cashFlowService.getTransactions(filters),
+  });
+
+  const createTransactionMutation = useMutation({
+    mutationFn: cashFlowService.createTransaction,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Transação criada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao criar transação: ${error.message}`);
+    },
+  });
+
+  const updateTransactionMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateTransactionRequest }) =>
+      cashFlowService.updateTransaction(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Transação atualizada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao atualizar transação: ${error.message}`);
+    },
+  });
+
+  const deleteTransactionMutation = useMutation({
+    mutationFn: cashFlowService.deleteTransaction,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Transação excluída com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao excluir transação: ${error.message}`);
+    },
+  });
+
+  const getTransactionsByCategory = useQuery({
+    queryKey: ['transactions', 'category', filters],
+    queryFn: () => cashFlowService.getTransactionsByCategory(filters.category!, filters),
+    enabled: !!filters.category,
+  });
+
+  const getTransactionsByDateRange = useQuery({
+    queryKey: ['transactions', 'date-range', filters],
+    queryFn: () => cashFlowService.getTransactionsByDateRange(
+      filters.startDate!,
+      filters.endDate!,
+      filters
+    ),
+    enabled: !!(filters.startDate && filters.endDate),
+  });
+
+  const getTransactionsByStore = useQuery({
+    queryKey: ['transactions', 'store', filters],
+    queryFn: () => cashFlowService.getTransactionsByStore(filters.storeId!, filters),
+    enabled: !!filters.storeId,
+  });
+
+  const getCashFlowStatistics = useQuery({
+    queryKey: ['transactions', 'statistics', filters],
+    queryFn: () => cashFlowService.getCashFlowStatistics(filters),
+  });
+
+  const exportTransactions = useMutation({
+    mutationFn: (exportFilters: TransactionsFilters) =>
+      cashFlowService.exportTransactions(exportFilters),
+    onSuccess: () => {
+      toast.success('Transações exportadas com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao exportar transações: ${error.message}`);
+    },
+  });
+
+  return {
+    transactions: response?.data.transactions ?? [],
+    total: response?.data.total ?? 0,
+    page: response?.data.page ?? 1,
+    totalPages: response?.data.totalPages ?? 1,
+    isLoading,
+    error,
+    refetch,
+    createTransaction: createTransactionMutation.mutateAsync,
+    updateTransaction: (id: string, data: UpdateTransactionRequest) =>
+      updateTransactionMutation.mutateAsync({ id, data }),
+    deleteTransaction: deleteTransactionMutation.mutateAsync,
+    transactionsByCategory: getTransactionsByCategory.data?.data ?? [],
+    transactionsByDateRange: getTransactionsByDateRange.data?.data ?? [],
+    transactionsByStore: getTransactionsByStore.data?.data ?? [],
+    statistics: getCashFlowStatistics.data?.data,
+    exportTransactions: exportTransactions.mutateAsync,
+    isCreating: createTransactionMutation.isPending,
+    isUpdating: updateTransactionMutation.isPending,
+    isDeleting: deleteTransactionMutation.isPending,
+    isExporting: exportTransactions.isPending,
   };
 }
 
 export function useTransactionById(id: string) {
-  const [transaction, setTransaction] = useState<Transaction | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const fetchTransaction = useCallback(async () => {
-    if (!id) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await cashFlowService.getTransactionById(id);
-      setTransaction(response.data);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar transação';
-      setError(errorMessage);
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id, toast]);
-
-  useEffect(() => {
-    fetchTransaction();
-  }, [fetchTransaction]);
-
-  return {
-    transaction,
+  const {
+    data: transaction,
     isLoading,
     error,
-    refresh: fetchTransaction,
+    refetch,
+  } = useQuery({
+    queryKey: ['transaction', id],
+    queryFn: () => cashFlowService.getTransactionById(id),
+    enabled: !!id,
+  });
+
+  const updateTransactionMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdateTransactionRequest }) =>
+      cashFlowService.updateTransaction(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transaction', id] });
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      toast.success('Transação atualizada com sucesso!');
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao atualizar transação: ${error.message}`);
+    },
+  });
+
+  return {
+    transaction: transaction?.data ?? null,
+    isLoading,
+    error,
+    refetch,
+    updateTransaction: (data: UpdateTransactionRequest) =>
+      updateTransactionMutation.mutateAsync({ id, data }),
+    isUpdating: updateTransactionMutation.isPending,
   };
 }
 
 export function useCashFlowSummary(filters: TransactionsFilters = {}) {
-  const [summary, setSummary] = useState<CashFlowSummary | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
-
-  const fetchSummary = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await cashFlowService.getCashFlowSummary(filters);
-      setSummary(response.data);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao carregar resumo do fluxo de caixa';
-      setError(errorMessage);
-      toast({
-        title: "Erro",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filters, toast]);
-
-  useEffect(() => {
-    fetchSummary();
-  }, [fetchSummary]);
-
-  return {
-    summary,
+  const {
+    data: summary,
     isLoading,
     error,
-    refresh: fetchSummary,
+    refetch,
+  } = useQuery({
+    queryKey: ['cashflow-summary', filters],
+    queryFn: () => cashFlowService.getCashFlowSummary(filters),
+  });
+
+  return {
+    summary: summary?.data ?? null,
+    isLoading,
+    error,
+    refetch,
   };
 }
