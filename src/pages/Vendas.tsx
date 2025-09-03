@@ -5,10 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, ShoppingCart, Edit, Trash2, Loader2, Eye } from "lucide-react";
 import { useSales } from "@/hooks/use-sales";
-import { Sale } from "@/services/sales.service";
+import { Sale, CreateSaleRequest, UpdateSaleRequest } from "@/services/sales.service";
+import { SaleModal } from "@/components/sales/SaleModal";
 
 export function Vendas() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingSale, setEditingSale] = useState<Sale | null>(null);
+
   const {
     sales,
     isLoading,
@@ -16,12 +20,16 @@ export function Vendas() {
     total,
     page,
     totalPages,
+    createSale,
+    updateSale,
     deleteSale,
     cancelSale,
     nextPage,
     prevPage,
     goToPage,
-    refresh
+    refresh,
+    isCreating,
+    isUpdating
   } = useSales();
 
   // Filtrar vendas baseado no termo de busca
@@ -49,6 +57,35 @@ export function Vendas() {
         console.error("Erro ao cancelar venda:", error);
       }
     }
+  };
+
+  const handleCreateSale = () => {
+    setEditingSale(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditSale = (sale: Sale) => {
+    setEditingSale(sale);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveSale = async (data: CreateSaleRequest | UpdateSaleRequest) => {
+    try {
+      if (editingSale) {
+        await updateSale(editingSale.id, data as UpdateSaleRequest);
+      } else {
+        await createSale(data as CreateSaleRequest);
+      }
+      setIsModalOpen(false);
+      setEditingSale(null);
+    } catch (error) {
+      console.error("Erro ao salvar venda:", error);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingSale(null);
   };
 
   const getStatusBadge = (status: string) => {
@@ -103,7 +140,10 @@ export function Vendas() {
             Gerencie suas vendas e pedidos
           </p>
         </div>
-        <Button className="bg-gradient-primary hover:opacity-90">
+        <Button
+          className="bg-gradient-primary hover:opacity-90"
+          onClick={handleCreateSale}
+        >
           <Plus className="mr-2 h-4 w-4" />
           Nova Venda
         </Button>
@@ -237,7 +277,12 @@ export function Vendas() {
                       <Eye className="mr-1 h-3 w-3" />
                       Visualizar
                     </Button>
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => handleEditSale(sale)}
+                    >
                       <Edit className="mr-1 h-3 w-3" />
                       Editar
                     </Button>
@@ -307,6 +352,15 @@ export function Vendas() {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal de Venda */}
+      <SaleModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveSale}
+        sale={editingSale}
+        isLoading={isCreating || isUpdating}
+      />
     </div>
   );
 }

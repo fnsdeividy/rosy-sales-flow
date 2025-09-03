@@ -76,7 +76,16 @@ class ApiService {
         throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
+      // Verificar se a resposta tem conteúdo antes de tentar fazer parse JSON
+      const contentType = response.headers.get('content-type');
+      let data = null;
+
+      if (contentType && contentType.includes('application/json')) {
+        const text = await response.text();
+        if (text.trim()) {
+          data = JSON.parse(text);
+        }
+      }
 
       // Log da resposta em modo debug
       if (APP_CONFIG.DEV.LOG_API_CALLS) {

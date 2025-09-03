@@ -1,64 +1,127 @@
-import { apiService } from './api';
-import { API_CONFIG } from '@/config/api';
+import { apiService, ApiResponse } from './api';
 
 export interface Product {
   id: string;
   name: string;
-  description: string;
+  description?: string;
+  sku?: string;
+  barcode?: string;
   price: number;
-  cost: number;
-  sku: string;
-  category: string;
+  costPrice?: number;
+  category?: string;
+  brand?: string;
+  weight?: number;
+  dimensions?: string;
+  isActive: boolean;
   storeId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreateProductData {
   name: string;
-  description: string;
+  description?: string;
+  sku?: string;
+  barcode?: string;
   price: number;
-  cost: number;
-  sku: string;
-  category: string;
+  costPrice?: number;
+  category?: string;
+  brand?: string;
+  weight?: number;
+  dimensions?: string;
   storeId: string;
 }
 
-export interface UpdateProductData extends Partial<CreateProductData> {
-  id: string;
+export interface UpdateProductData {
+  name?: string;
+  description?: string;
+  sku?: string;
+  barcode?: string;
+  price?: number;
+  costPrice?: number;
+  category?: string;
+  brand?: string;
+  weight?: number;
+  dimensions?: string;
+  isActive?: boolean;
 }
 
 export class ProductsService {
-  async getAll(): Promise<Product[]> {
-    const response = await apiService.get<Product[]>(API_CONFIG.ENDPOINTS.PRODUCTS);
-    return response.data;
+  private baseEndpoint = '/products';
+
+  getAll = async (): Promise<Product[]> => {
+    if (!apiService) {
+      throw new Error('API service not initialized');
+    }
+    const response = await apiService.get<Product[]>(this.baseEndpoint);
+    // O backend retorna um array diretamente, não um objeto com propriedade data
+    const products = Array.isArray(response.data) ? response.data : [];
+
+    // Convert string prices to numbers
+    return products.map(product => ({
+      ...product,
+      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+    }));
   }
 
-  async getById(id: string): Promise<Product> {
-    const response = await apiService.get<Product>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`);
-    return response.data;
+  getById = async (id: string): Promise<Product> => {
+    const response = await apiService.get<Product>(`${this.baseEndpoint}/${id}`);
+    const product = response.data;
+
+    // Convert string prices to numbers
+    return {
+      ...product,
+      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+    };
   }
 
-  async create(productData: CreateProductData): Promise<Product> {
-    const response = await apiService.post<Product>(API_CONFIG.ENDPOINTS.PRODUCTS, productData);
-    return response.data;
+  create = async (productData: CreateProductData): Promise<Product> => {
+    const response = await apiService.post<Product>(this.baseEndpoint, productData);
+    const product = response.data;
+
+    // Convert string prices to numbers
+    return {
+      ...product,
+      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+    };
   }
 
-  async update(productData: UpdateProductData): Promise<Product> {
-    const response = await apiService.put<Product>(
-      `${API_CONFIG.ENDPOINTS.PRODUCTS}/${productData.id}`,
-      productData
-    );
-    return response.data;
+  update = async (id: string, productData: UpdateProductData): Promise<Product> => {
+    const response = await apiService.put<Product>(`${this.baseEndpoint}/${id}`, productData);
+    const product = response.data;
+
+    // Convert string prices to numbers
+    return {
+      ...product,
+      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+    };
   }
 
-  async delete(id: string): Promise<void> {
-    await apiService.delete(`${API_CONFIG.ENDPOINTS.PRODUCTS}/${id}`);
+  delete = async (id: string): Promise<void> => {
+    try {
+      await apiService.delete(`${this.baseEndpoint}/${id}`);
+    } catch (error: any) {
+      if (error.message?.includes('404') || error.message?.includes('Not Found')) {
+        throw new Error('Produto não encontrado ou já foi deletado');
+      }
+      throw error;
+    }
   }
 
-  async getByStore(storeId: string): Promise<Product[]> {
-    const response = await apiService.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS}/store/${storeId}`);
-    return response.data;
+  getByStore = async (storeId: string): Promise<Product[]> => {
+    const response = await apiService.get<Product[]>(`${this.baseEndpoint}/store/${storeId}`);
+    const products = response.data;
+
+    // Convert string prices to numbers
+    return products.map(product => ({
+      ...product,
+      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+    }));
   }
 }
 

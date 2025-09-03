@@ -71,19 +71,79 @@ class SalesService {
     });
 
     const endpoint = `${this.baseEndpoint}?${params.toString()}`;
-    return apiService.get<SalesResponse>(endpoint);
+    const response = await apiService.get<SalesResponse>(endpoint);
+
+    // Convert string prices to numbers in sales data
+    if (response.data && response.data.sales) {
+      response.data.sales = response.data.sales.map(sale => ({
+        ...sale,
+        total: typeof sale.total === 'string' ? parseFloat(sale.total) : sale.total,
+        items: sale.items.map(item => ({
+          ...item,
+          price: typeof item.price === 'string' ? parseFloat(item.price) : item.price,
+          total: typeof item.total === 'string' ? parseFloat(item.total) : item.total,
+        }))
+      }));
+    }
+
+    return response;
   }
 
   async getSaleById(id: string): Promise<ApiResponse<Sale>> {
-    return apiService.get<Sale>(`${this.baseEndpoint}/${id}`);
+    const response = await apiService.get<Sale>(`${this.baseEndpoint}/${id}`);
+
+    // Convert string prices to numbers
+    if (response.data) {
+      response.data = {
+        ...response.data,
+        total: typeof response.data.total === 'string' ? parseFloat(response.data.total) : response.data.total,
+        items: response.data.items.map(item => ({
+          ...item,
+          price: typeof item.price === 'string' ? parseFloat(item.price) : item.price,
+          total: typeof item.total === 'string' ? parseFloat(item.total) : item.total,
+        }))
+      };
+    }
+
+    return response;
   }
 
   async createSale(saleData: CreateSaleRequest): Promise<ApiResponse<Sale>> {
-    return apiService.post<Sale>(this.baseEndpoint, saleData);
+    const response = await apiService.post<Sale>(this.baseEndpoint, saleData);
+
+    // Convert string prices to numbers
+    if (response.data) {
+      response.data = {
+        ...response.data,
+        total: typeof response.data.total === 'string' ? parseFloat(response.data.total) : response.data.total,
+        items: response.data.items.map(item => ({
+          ...item,
+          price: typeof item.price === 'string' ? parseFloat(item.price) : item.price,
+          total: typeof item.total === 'string' ? parseFloat(item.total) : item.total,
+        }))
+      };
+    }
+
+    return response;
   }
 
   async updateSale(id: string, saleData: UpdateSaleRequest): Promise<ApiResponse<Sale>> {
-    return apiService.put<Sale>(`${this.baseEndpoint}/${id}`, saleData);
+    const response = await apiService.put<Sale>(`${this.baseEndpoint}/${id}`, saleData);
+
+    // Convert string prices to numbers
+    if (response.data) {
+      response.data = {
+        ...response.data,
+        total: typeof response.data.total === 'string' ? parseFloat(response.data.total) : response.data.total,
+        items: response.data.items.map(item => ({
+          ...item,
+          price: typeof item.price === 'string' ? parseFloat(item.price) : item.price,
+          total: typeof item.total === 'string' ? parseFloat(item.total) : item.total,
+        }))
+      };
+    }
+
+    return response;
   }
 
   async deleteSale(id: string): Promise<ApiResponse<void>> {

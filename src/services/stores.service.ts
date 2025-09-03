@@ -3,30 +3,16 @@ import { apiService, ApiResponse } from './api';
 export interface Store {
   id: string;
   name: string;
-  address: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  phone: string;
+  description?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  phone?: string;
   email?: string;
-  status: 'active' | 'inactive' | 'maintenance';
-  type: 'main' | 'branch' | 'kiosk';
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
-  managerId?: string;
-  openingHours?: {
-    monday: { open: string; close: string };
-    tuesday: { open: string; close: string };
-    wednesday: { open: string; close: string };
-    thursday: { open: string; close: string };
-    friday: { open: string; close: string };
-    saturday: { open: string; close: string };
-    sunday: { open: string; close: string };
-  };
-  coordinates?: {
-    latitude: number;
-    longitude: number;
-  };
 }
 
 export interface CreateStoreRequest {
@@ -89,7 +75,20 @@ class StoresService {
     });
 
     const endpoint = `${this.baseEndpoint}?${params.toString()}`;
-    return apiService.get<StoresResponse>(endpoint);
+    const response = await apiService.get<Store[]>(endpoint);
+
+    // O backend retorna um array diretamente, vamos transformar para o formato esperado
+    const stores = Array.isArray(response.data) ? response.data : [];
+    return {
+      data: {
+        stores,
+        total: stores.length,
+        page: 1,
+        limit: stores.length,
+        totalPages: 1,
+      },
+      status: response.status,
+    };
   }
 
   async getStoreById(id: string): Promise<ApiResponse<Store>> {

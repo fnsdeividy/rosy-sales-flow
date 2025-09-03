@@ -27,7 +27,8 @@ export const useProducts = () => {
   });
 
   const updateProductMutation = useMutation({
-    mutationFn: productsService.update,
+    mutationFn: ({ id, data }: { id: string; data: UpdateProductData }) =>
+      productsService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['products'] });
       toast.success('Produto atualizado com sucesso!');
@@ -39,12 +40,23 @@ export const useProducts = () => {
 
   const deleteProductMutation = useMutation({
     mutationFn: productsService.delete,
-    onSuccess: () => {
+    onSuccess: (_, deletedId) => {
+      console.log('Produto deletado com sucesso, ID:', deletedId);
+
+      // Invalida a query para forçar refetch dos dados atualizados
       queryClient.invalidateQueries({ queryKey: ['products'] });
+
       toast.success('Produto excluído com sucesso!');
     },
     onError: (error: Error) => {
-      toast.error(`Erro ao excluir produto: ${error.message}`);
+      console.error('Erro ao deletar produto:', error);
+      if (error.message.includes('não encontrado')) {
+        toast.error('Produto não encontrado ou já foi deletado');
+        // Força atualização da lista se o produto não foi encontrado
+        queryClient.invalidateQueries({ queryKey: ['products'] });
+      } else {
+        toast.error(`Erro ao excluir produto: ${error.message}`);
+      }
     },
   });
 
@@ -52,8 +64,8 @@ export const useProducts = () => {
     return createProductMutation.mutateAsync(data);
   };
 
-  const updateProduct = (data: UpdateProductData) => {
-    return updateProductMutation.mutateAsync(data);
+  const updateProduct = (id: string, data: UpdateProductData) => {
+    return updateProductMutation.mutateAsync({ id, data });
   };
 
   const deleteProduct = (id: string) => {
@@ -88,7 +100,7 @@ export const useProduct = (id: string) => {
   });
 
   const updateProductMutation = useMutation({
-    mutationFn: productsService.update,
+    mutationFn: (data: UpdateProductData) => productsService.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['product', id] });
       queryClient.invalidateQueries({ queryKey: ['products'] });

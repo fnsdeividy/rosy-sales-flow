@@ -15,6 +15,29 @@ export function useSales(filters: SalesFilters = {}) {
     queryFn: () => salesService.getSales(filters),
   });
 
+  const nextPage = () => {
+    if (response?.data.page < response?.data.totalPages) {
+      // Implementar navegação para próxima página
+      console.log('Next page');
+    }
+  };
+
+  const prevPage = () => {
+    if (response?.data.page > 1) {
+      // Implementar navegação para página anterior
+      console.log('Previous page');
+    }
+  };
+
+  const goToPage = (page: number) => {
+    // Implementar navegação para página específica
+    console.log('Go to page:', page);
+  };
+
+  const refresh = () => {
+    refetch();
+  };
+
   const createSaleMutation = useMutation({
     mutationFn: (data: CreateSaleRequest) => salesService.createSale(data),
     onSuccess: () => {
@@ -79,8 +102,12 @@ export function useSales(filters: SalesFilters = {}) {
     page: response?.data.page ?? 1,
     totalPages: response?.data.totalPages ?? 1,
     isLoading,
-    error,
+    error: error?.message || null,
     refetch,
+    nextPage,
+    prevPage,
+    goToPage,
+    refresh,
     createSale: createSaleMutation.mutateAsync,
     updateSale: (id: string, data: UpdateSaleRequest) =>
       updateSaleMutation.mutateAsync({ id, data }),

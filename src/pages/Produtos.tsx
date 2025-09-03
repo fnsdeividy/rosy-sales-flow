@@ -5,27 +5,97 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, Package, Edit, Trash2, Loader2 } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
-import { Product } from "@/services/products.service";
+import { Product, CreateProductData, UpdateProductData } from "@/services/products.service";
+import { ProductModal } from "@/components/products/ProductModal";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
+import { useAuth } from "@/contexts/auth-context";
 
 export default function Produtos() {
   const [searchTerm, setSearchTerm] = useState("");
-  const { products, isLoading, error, deleteProduct, isDeleting } = useProducts();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+
+  const { user, isAuthenticated } = useAuth();
+  const {
+    products,
+    isLoading,
+    error,
+    createProduct,
+    updateProduct,
+    deleteProduct,
+    isCreating,
+    isUpdating,
+    isDeleting,
+    refetch
+  } = useProducts();
+
+  // Debug: verificar se o usuário está logado
+  console.log('Produtos - User:', user);
+  console.log('Produtos - IsAuthenticated:', isAuthenticated);
+  console.log('Produtos - Error:', error);
+
+
 
   // Filtrar produtos baseado no termo de busca
   const filteredProducts = products.filter((product: Product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    product.sku.toLowerCase().includes(searchTerm.toLowerCase())
+    (product.category && product.category.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (product.sku && product.sku.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  const handleDeleteProduct = async (id: string) => {
-    if (confirm("Tem certeza que deseja excluir este produto?")) {
-      try {
-        await deleteProduct(id);
-      } catch (error) {
-        console.error("Erro ao excluir produto:", error);
-      }
+  const handleDeleteProduct = (product: Product) => {
+    setProductToDelete(product);
+    setIsDeleteModalOpen(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+
+    try {
+      await deleteProduct(productToDelete.id);
+    } catch (error) {
+      console.error("Erro ao excluir produto:", error);
+      // O erro já é tratado no hook useProducts
+    } finally {
+      setIsDeleteModalOpen(false);
+      setProductToDelete(null);
     }
+  };
+
+  const cancelDeleteProduct = () => {
+    setIsDeleteModalOpen(false);
+    setProductToDelete(null);
+  };
+
+  const handleCreateProduct = () => {
+    setEditingProduct(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditProduct = (product: Product) => {
+    setEditingProduct(product);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveProduct = async (data: CreateProductData | UpdateProductData) => {
+    try {
+      if (editingProduct) {
+        await updateProduct(editingProduct.id, data as UpdateProductData);
+      } else {
+        await createProduct(data as CreateProductData);
+      }
+      setIsModalOpen(false);
+      setEditingProduct(null);
+    } catch (error) {
+      console.error("Erro ao salvar produto:", error);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingProduct(null);
   };
 
   if (error) {
@@ -33,6 +103,15 @@ export default function Produtos() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <p className="text-destructive mb-4">Erro ao carregar produtos</p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Erro: {error?.message || 'Erro desconhecido'}
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Usuário logado: {isAuthenticated ? 'Sim' : 'Não'}
+          </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Token: {localStorage.getItem('auth_token') ? 'Presente' : 'Ausente'}
+          </p>
           <Button onClick={() => window.location.reload()}>Tentar novamente</Button>
         </div>
       </div>
@@ -48,7 +127,10 @@ export default function Produtos() {
             Gerencie seu catálogo de produtos
           </p>
         </div>
-        <Button className="bg-gradient-primary hover:opacity-90">
+        <Button
+          className="bg-gradient-primary hover:opacity-90"
+          onClick={handleCreateProduct}
+        >
           <Plus className="mr-2 h-4 w-4" />
           Novo Produto
         </Button>
@@ -110,14 +192,21 @@ export default function Produtos() {
                     R$ {product.price.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">SKU:</span>
-                  <span className="font-medium text-sm">
-                    {product.sku}
-                  </span>
-                </div>
+                {product.sku && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-muted-foreground">SKU:</span>
+                    <span className="font-medium text-sm">
+                      {product.sku}
+                    </span>
+                  </div>
+                )}
                 <div className="flex gap-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => handleEditProduct(product)}
+                  >
                     <Edit className="mr-1 h-3 w-3" />
                     Editar
                   </Button>
@@ -125,7 +214,7 @@ export default function Produtos() {
                     variant="outline"
                     size="sm"
                     className="text-destructive hover:text-destructive"
-                    onClick={() => handleDeleteProduct(product.id)}
+                    onClick={() => handleDeleteProduct(product)}
                     disabled={isDeleting}
                   >
                     {isDeleting ? (
@@ -150,6 +239,28 @@ export default function Produtos() {
           </p>
         </div>
       )}
+
+      {/* Modal de Produto */}
+      <ProductModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveProduct}
+        product={editingProduct}
+        isLoading={isCreating || isUpdating}
+      />
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={cancelDeleteProduct}
+        onConfirm={confirmDeleteProduct}
+        title="Excluir Produto"
+        description={`Tem certeza que deseja excluir o produto "${productToDelete?.name}"? Esta ação não pode ser desfeita.`}
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        variant="destructive"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }
