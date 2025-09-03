@@ -128,10 +128,12 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
       brand: formData.brand || undefined,
       weight: formData.weight ? parseFloat(formData.weight) : undefined,
       dimensions: formData.dimensions || undefined,
+      // stock: removido - será gerenciado separadamente via API de stock
       storeId: formData.storeId,
       ...(product ? { isActive: formData.isActive } : {}),
     };
 
+    // Salvar o produto
     await onSave(productData);
   };
 

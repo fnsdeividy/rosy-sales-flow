@@ -7,15 +7,15 @@ export interface StockItem {
   storeId: string;
   quantity: number;
   minQuantity: number;
-  maxQuantity: number;
+  maxQuantity?: number;
   location?: string;
-  status: string;
+  status?: string;
   createdAt: Date;
   updatedAt: Date;
   product?: {
     id: string;
     name: string;
-    sku: string;
+    sku?: string;
     price: number;
   };
   store?: {
@@ -28,8 +28,8 @@ export interface CreateStockData {
   productId: string;
   storeId: string;
   quantity: number;
-  minQuantity?: number;
-  maxQuantity?: number;
+  minStockLevel: number;
+  maxStockLevel?: number;
   location?: string;
   status?: string;
 }
@@ -76,14 +76,35 @@ export class StockService {
   }
 
   async create(stockData: CreateStockData): Promise<StockItem> {
-    const response = await apiService.post<StockItem>(API_CONFIG.ENDPOINTS.STOCK, stockData);
+    // Converter os nomes dos campos para o formato esperado pelo backend
+    const backendData = {
+      productId: stockData.productId,
+      storeId: stockData.storeId,
+      quantity: stockData.quantity,
+      minStockLevel: stockData.minStockLevel,
+      maxStockLevel: stockData.maxStockLevel,
+      location: stockData.location,
+      status: stockData.status,
+    };
+
+    const response = await apiService.post<StockItem>(API_CONFIG.ENDPOINTS.STOCK, backendData);
     return response.data;
   }
 
   async update(stockData: UpdateStockData): Promise<StockItem> {
-    const response = await apiService.patch<StockItem>(
-      `${API_CONFIG.ENDPOINTS.STOCK}/${stockData.id}`,
-      stockData
+    const { id, ...data } = stockData;
+
+    // Converter os nomes dos campos para o formato esperado pelo backend
+    const backendData: any = {};
+    if (data.quantity !== undefined) backendData.quantity = data.quantity;
+    if (data.minStockLevel !== undefined) backendData.minStockLevel = data.minStockLevel;
+    if (data.maxStockLevel !== undefined) backendData.maxStockLevel = data.maxStockLevel;
+    if (data.location !== undefined) backendData.location = data.location;
+    if (data.status !== undefined) backendData.status = data.status;
+
+    const response = await apiService.put<StockItem>(
+      `${API_CONFIG.ENDPOINTS.STOCK}/${id}`,
+      backendData
     );
     return response.data;
   }
@@ -112,9 +133,9 @@ export class StockService {
     return response.data;
   }
 
-  async getLowStock(threshold?: number): Promise<StockItem[]> {
-    const endpoint = threshold
-      ? `${API_CONFIG.ENDPOINTS.STOCK}/low-stock?threshold=${threshold}`
+  async getLowStock(storeId?: string): Promise<StockItem[]> {
+    const endpoint = storeId
+      ? `${API_CONFIG.ENDPOINTS.STOCK}/low-stock?storeId=${storeId}`
       : `${API_CONFIG.ENDPOINTS.STOCK}/low-stock`;
 
     const response = await apiService.get<StockItem[]>(endpoint);
@@ -133,16 +154,16 @@ export class StockService {
     if (!data.productId) errors.push('Product ID is required');
     if (!data.storeId) errors.push('Store ID is required');
     if (data.quantity < 0) errors.push('Quantity cannot be negative');
-    if (data.minQuantity && data.minQuantity < 0) errors.push('Min quantity cannot be negative');
-    if (data.maxQuantity && data.maxQuantity < 0) errors.push('Max quantity cannot be negative');
-    if (data.minQuantity && data.maxQuantity && data.minQuantity > data.maxQuantity) {
-      errors.push('Min quantity cannot be greater than max quantity');
+    if (data.minStockLevel && data.minStockLevel < 0) errors.push('Min stock level cannot be negative');
+    if (data.maxStockLevel && data.maxStockLevel < 0) errors.push('Max stock level cannot be negative');
+    if (data.minStockLevel && data.maxStockLevel && data.minStockLevel > data.maxStockLevel) {
+      errors.push('Min stock level cannot be greater than max stock level');
     }
-    if (data.quantity < (data.minQuantity || 0)) {
-      errors.push('Quantity cannot be less than min quantity');
+    if (data.quantity < (data.minStockLevel || 0)) {
+      errors.push('Quantity cannot be less than min stock level');
     }
-    if (data.maxQuantity && data.quantity > data.maxQuantity) {
-      errors.push('Quantity cannot be greater than max quantity');
+    if (data.maxStockLevel && data.quantity > data.maxStockLevel) {
+      errors.push('Quantity cannot be greater than max stock level');
     }
 
     return errors;

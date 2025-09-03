@@ -1,19 +1,102 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { AlertTriangle, Package, TrendingDown, TrendingUp, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { AlertTriangle, Package, TrendingDown, TrendingUp, Loader2, Plus, Search, Edit, Trash2, Eye } from "lucide-react";
 import { useStock, useLowStock } from "@/hooks/use-stock";
-import { StockItem } from "@/services/stock.service";
+import { StockItem, CreateStockData, UpdateStockData } from "@/services/stock.service";
+import { StockModal } from "@/components/stock/StockModal";
+import { ViewStockModal } from "@/components/stock/ViewStockModal";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 export default function Estoque() {
-  const { stockItems, isLoading, error } = useStock();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingStock, setEditingStock] = useState<StockItem | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState<{
+    isOpen: boolean;
+    stockId: string | null;
+  }>({ isOpen: false, stockId: null });
+  const [viewStockId, setViewStockId] = useState<string | null>(null);
+
+  const {
+    stockItems,
+    isLoading,
+    error,
+    createStock,
+    updateStock,
+    deleteStock,
+    isCreating,
+    isUpdating,
+    isDeleting,
+    refetch
+  } = useStock();
   const { lowStockItems } = useLowStock();
+
+  // Filtrar itens de estoque baseado no termo de busca
+  const filteredStockItems = stockItems.filter((item: StockItem) =>
+    item.product?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.product?.sku?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   // Calcular estatísticas
   const totalProducts = stockItems.length;
   const lowStockCount = lowStockItems.length;
-  const totalValue = stockItems.reduce((sum, item) => sum + (item.quantity * 0), 0); // Preço seria calculado com produto
+  const totalValue = stockItems.reduce((sum, item) => sum + (item.quantity * (item.product?.price || 0)), 0);
+
+  const handleCreateStock = () => {
+    setEditingStock(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditStock = (stock: StockItem) => {
+    setEditingStock(stock);
+    setIsModalOpen(true);
+  };
+
+  const handleDeleteStock = (stockId: string) => {
+    setDeleteConfirmation({ isOpen: true, stockId });
+  };
+
+  const confirmDeleteStock = async () => {
+    if (deleteConfirmation.stockId) {
+      try {
+        await deleteStock(deleteConfirmation.stockId);
+        setDeleteConfirmation({ isOpen: false, stockId: null });
+      } catch (error) {
+        console.error("Erro ao excluir item de estoque:", error);
+      }
+    }
+  };
+
+  const cancelDeleteStock = () => {
+    setDeleteConfirmation({ isOpen: false, stockId: null });
+  };
+
+  const handleViewStock = (stockId: string) => {
+    setViewStockId(stockId);
+  };
+
+  const handleCloseViewModal = () => {
+    setViewStockId(null);
+  };
+
+  const handleSaveStock = async (data: CreateStockData | UpdateStockData) => {
+    try {
+      if (editingStock) {
+        await updateStock(data as UpdateStockData);
+      } else {
+        await createStock(data as CreateStockData);
+      }
+      setIsModalOpen(false);
+      setEditingStock(null);
+    } catch (error) {
+      console.error("Erro ao salvar item de estoque:", error);
+    }
+  };
 
   if (error) {
     return (
@@ -46,11 +129,29 @@ export default function Estoque() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold tracking-tight">Controle de Estoque</h2>
-        <p className="text-muted-foreground">
-          Monitore e gerencie seu estoque em tempo real
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">Controle de Estoque</h2>
+          <p className="text-muted-foreground">
+            Monitore e gerencie seu estoque em tempo real
+          </p>
+        </div>
+        <Button onClick={handleCreateStock} className="flex items-center gap-2">
+          <Plus className="h-4 w-4" />
+          Adicionar Item
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Input
+            placeholder="Buscar por produto, localização ou SKU..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -114,17 +215,19 @@ export default function Estoque() {
               <span className="ml-2">Carregando estoque...</span>
             </div>
           ) : (
-            <div className="space-y-6">
-              {stockItems.map((item: StockItem) => {
-                const percentage = (item.quantity / item.maxQuantity) * 100;
+            <div className="space-y-4">
+              {filteredStockItems.map((item: StockItem) => {
+                const percentage = item.maxQuantity ? (item.quantity / item.maxQuantity) * 100 : 0;
 
                 return (
                   <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg">
                     <div className="flex-1 space-y-1">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium">Produto ID: {item.productId}</p>
-                          <p className="text-sm text-muted-foreground">Localização: {item.location}</p>
+                          <p className="font-medium">{item.product?.name || `Produto ID: ${item.productId}`}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {item.location ? `Localização: ${item.location}` : 'Localização não especificada'}
+                          </p>
                         </div>
                         <Badge variant={getStatusBadge(item)}>
                           {getStatusText(item)}
@@ -134,32 +237,60 @@ export default function Estoque() {
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
                           <span>Estoque atual: <span className={getStatusColor(item)}>{item.quantity}</span></span>
-                          <span>Mín: {item.minQuantity} | Máx: {item.maxQuantity}</span>
+                          <span>Mín: {item.minQuantity} | Máx: {item.maxQuantity || 'N/A'}</span>
                         </div>
-                        <Progress
-                          value={percentage}
-                          className="h-2"
-                        />
+                        {item.maxQuantity && (
+                          <Progress
+                            value={percentage}
+                            className="h-2"
+                          />
+                        )}
                       </div>
 
                       <p className="text-xs text-muted-foreground">
-                        Última atualização: {new Date(item.lastUpdated).toLocaleDateString('pt-BR')}
+                        Última atualização: {new Date(item.updatedAt).toLocaleDateString('pt-BR')}
                       </p>
                     </div>
 
                     <div className="ml-4 flex gap-2">
-                      {getStatusText(item) !== "Normal" && (
-                        <Button size="sm" variant="outline" className="text-primary">
-                          Repor
-                        </Button>
-                      )}
-                      <Button size="sm" variant="outline">
-                        Detalhes
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleViewStock(item.id)}
+                      >
+                        <Eye className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleEditStock(item)}
+                        disabled={isUpdating}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => handleDeleteStock(item.id)}
+                        disabled={isDeleting}
+                      >
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {!isLoading && filteredStockItems.length === 0 && stockItems.length > 0 && (
+            <div className="text-center py-12">
+              <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium mb-2">Nenhum item encontrado</h3>
+              <p className="text-muted-foreground">
+                Tente ajustar os termos de busca
+              </p>
             </div>
           )}
 
@@ -170,10 +301,43 @@ export default function Estoque() {
               <p className="text-muted-foreground">
                 Comece adicionando produtos ao seu estoque
               </p>
+              <Button onClick={handleCreateStock} className="mt-4">
+                <Plus className="h-4 w-4 mr-2" />
+                Adicionar Primeiro Item
+              </Button>
             </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Modais */}
+      <StockModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingStock(null);
+        }}
+        onSave={handleSaveStock}
+        stock={editingStock}
+        isLoading={isCreating || isUpdating}
+      />
+
+      <ViewStockModal
+        isOpen={!!viewStockId}
+        onClose={handleCloseViewModal}
+        stockId={viewStockId}
+      />
+
+      <ConfirmationModal
+        isOpen={deleteConfirmation.isOpen}
+        onClose={cancelDeleteStock}
+        onConfirm={confirmDeleteStock}
+        title="Excluir Item de Estoque"
+        message="Tem certeza que deseja excluir este item de estoque? Esta ação não pode ser desfeita."
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

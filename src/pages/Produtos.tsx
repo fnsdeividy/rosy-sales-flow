@@ -177,9 +177,9 @@ export default function Produtos() {
                   <Package className="h-8 w-8 text-muted-foreground" />
                   <Badge
                     variant="default"
-                    className="bg-success"
+                    className={product.isActive ? "bg-success" : "bg-destructive"}
                   >
-                    Ativo
+                    {product.isActive ? "Ativo" : "Inativo"}
                   </Badge>
                 </div>
                 <CardTitle className="text-lg">{product.name}</CardTitle>
@@ -200,6 +200,7 @@ export default function Produtos() {
                     </span>
                   </div>
                 )}
+
                 <div className="flex gap-2 pt-2">
                   <Button
                     variant="outline"

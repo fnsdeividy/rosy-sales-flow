@@ -113,4 +113,44 @@ export const useLowStock = (storeId?: string) => {
     error,
     refetch,
   };
+};
+
+export const useStockById = (id: string) => {
+  const {
+    data: stock,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['stock', id],
+    queryFn: () => stockService.getById(id),
+    enabled: !!id,
+  });
+
+  return {
+    stock,
+    isLoading,
+    error,
+    refetch,
+  };
+};
+
+export const useStockByProduct = (productId: string) => {
+  const {
+    data: stockItems = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['stock', 'product', productId],
+    queryFn: () => stockService.getByProduct(productId),
+    enabled: !!productId,
+  });
+
+  return {
+    stockItems,
+    isLoading,
+    error,
+    refetch,
+  };
 }; 

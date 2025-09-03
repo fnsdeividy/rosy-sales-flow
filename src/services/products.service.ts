@@ -12,6 +12,7 @@ export interface Product {
   brand?: string;
   weight?: number;
   dimensions?: string;
+  stock?: number;
   isActive: boolean;
   storeId: string;
   createdAt: string;
@@ -29,6 +30,7 @@ export interface CreateProductData {
   brand?: string;
   weight?: number;
   dimensions?: string;
+  stock?: number;
   storeId: string;
 }
 
@@ -43,6 +45,7 @@ export interface UpdateProductData {
   brand?: string;
   weight?: number;
   dimensions?: string;
+  stock?: number;
   isActive?: boolean;
 }
 
@@ -58,11 +61,16 @@ export class ProductsService {
     const products = Array.isArray(response.data) ? response.data : [];
 
     // Convert string prices to numbers
-    return products.map(product => ({
-      ...product,
-      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
-      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
-    }));
+    return products.map(product => {
+      console.log('🔍 Product stock data:', product.stock);
+      return {
+        ...product,
+        price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+        costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+        stock: product.stock ? (typeof product.stock === 'object' ? product.stock.quantity : (typeof product.stock === 'string' ? parseInt(product.stock) : product.stock)) : 0,
+        isActive: product.isActive !== undefined ? product.isActive : true,
+      };
+    });
   }
 
   getById = async (id: string): Promise<Product> => {
@@ -74,6 +82,8 @@ export class ProductsService {
       ...product,
       price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
       costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+      stock: product.stock ? (typeof product.stock === 'object' ? product.stock.quantity : (typeof product.stock === 'string' ? parseInt(product.stock) : product.stock)) : 0,
+      isActive: product.isActive !== undefined ? product.isActive : true,
     };
   }
 
@@ -86,6 +96,8 @@ export class ProductsService {
       ...product,
       price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
       costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+      stock: product.stock ? (typeof product.stock === 'object' ? product.stock.quantity : (typeof product.stock === 'string' ? parseInt(product.stock) : product.stock)) : 0,
+      isActive: product.isActive !== undefined ? product.isActive : true,
     };
   }
 
@@ -98,6 +110,8 @@ export class ProductsService {
       ...product,
       price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
       costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+      stock: product.stock ? (typeof product.stock === 'object' ? product.stock.quantity : (typeof product.stock === 'string' ? parseInt(product.stock) : product.stock)) : 0,
+      isActive: product.isActive !== undefined ? product.isActive : true,
     };
   }
 
@@ -117,11 +131,16 @@ export class ProductsService {
     const products = response.data;
 
     // Convert string prices to numbers
-    return products.map(product => ({
-      ...product,
-      price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
-      costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
-    }));
+    return products.map(product => {
+      console.log('🔍 Product stock data:', product.stock);
+      return {
+        ...product,
+        price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
+        costPrice: product.costPrice && typeof product.costPrice === 'string' ? parseFloat(product.costPrice) : product.costPrice,
+        stock: product.stock ? (typeof product.stock === 'object' ? product.stock.quantity : (typeof product.stock === 'string' ? parseInt(product.stock) : product.stock)) : 0,
+        isActive: product.isActive !== undefined ? product.isActive : true,
+      };
+    });
   }
 }
 
