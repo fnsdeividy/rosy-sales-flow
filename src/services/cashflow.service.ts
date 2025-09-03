@@ -85,40 +85,40 @@ class CashFlowService {
       }
     });
 
-    const endpoint = `${this.baseEndpoint}/transactions?${params.toString()}`;
+    const endpoint = `${this.baseEndpoint}?${params.toString()}`;
     return apiService.get<TransactionsResponse>(endpoint);
   }
 
   async getTransactionById(id: string): Promise<ApiResponse<Transaction>> {
-    return apiService.get<Transaction>(`${this.baseEndpoint}/transactions/${id}`);
+    return apiService.get<Transaction>(`${this.baseEndpoint}/${id}`);
   }
 
   async createTransaction(transactionData: CreateTransactionRequest): Promise<ApiResponse<Transaction>> {
-    return apiService.post<Transaction>(`${this.baseEndpoint}/transactions`, transactionData);
+    return apiService.post<Transaction>(`${this.baseEndpoint}`, transactionData);
   }
 
   async updateTransaction(id: string, transactionData: UpdateTransactionRequest): Promise<ApiResponse<Transaction>> {
-    return apiService.put<Transaction>(`${this.baseEndpoint}/transactions/${id}`, transactionData);
+    return apiService.patch<Transaction>(`${this.baseEndpoint}/${id}`, transactionData);
   }
 
   async deleteTransaction(id: string): Promise<ApiResponse<void>> {
-    return apiService.delete<void>(`${this.baseEndpoint}/transactions/${id}`);
+    return apiService.delete<void>(`${this.baseEndpoint}/${id}`);
   }
 
   async getTransactionsByDateRange(startDate: string, endDate: string): Promise<ApiResponse<Transaction[]>> {
-    return apiService.get<Transaction[]>(`${this.baseEndpoint}/transactions/by-date-range?startDate=${startDate}&endDate=${endDate}`);
+    return apiService.get<Transaction[]>(`${this.baseEndpoint}/by-date-range?startDate=${startDate}&endDate=${endDate}`);
   }
 
   async getTransactionsByCategory(category: string): Promise<ApiResponse<Transaction[]>> {
-    return apiService.get<Transaction[]>(`${this.baseEndpoint}/transactions/by-category/${category}`);
+    return apiService.get<Transaction[]>(`${this.baseEndpoint}/by-category/${category}`);
   }
 
   async getTransactionsByStore(storeId: string): Promise<ApiResponse<Transaction[]>> {
-    return apiService.get<Transaction[]>(`${this.baseEndpoint}/transactions/by-store/${storeId}`);
+    return apiService.get<Transaction[]>(`${this.baseEndpoint}/by-store/${storeId}`);
   }
 
   async getTransactionsByUser(userId: string): Promise<ApiResponse<Transaction[]>> {
-    return apiService.get<Transaction[]>(`${this.baseEndpoint}/transactions/by-user/${userId}`);
+    return apiService.get<Transaction[]>(`${this.baseEndpoint}/by-user/${userId}`);
   }
 
   async getCashFlowSummary(filters: TransactionsFilters = {}): Promise<ApiResponse<CashFlowSummary>> {
@@ -130,7 +130,7 @@ class CashFlowService {
       }
     });
 
-    const endpoint = `${this.baseEndpoint}/summary?${params.toString()}`;
+    const endpoint = `${this.baseEndpoint}/summary/overview?${params.toString()}`;
     return apiService.get<CashFlowSummary>(endpoint);
   }
 
@@ -139,7 +139,7 @@ class CashFlowService {
   }
 
   async getCategories(): Promise<ApiResponse<string[]>> {
-    return apiService.get<string[]>(`${this.baseEndpoint}/categories`);
+    return apiService.get<string[]>(`${this.baseEndpoint}/categories/list`);
   }
 
   async getCashFlowStatistics(filters: TransactionsFilters = {}): Promise<ApiResponse<{
@@ -161,7 +161,7 @@ class CashFlowService {
       }
     });
 
-    const endpoint = `${this.baseEndpoint}/statistics?${params.toString()}`;
+    const endpoint = `${this.baseEndpoint}/statistics/overview?${params.toString()}`;
     return apiService.get(endpoint);
   }
 
@@ -175,7 +175,7 @@ class CashFlowService {
     });
 
     params.append('format', format);
-    const endpoint = `${this.baseEndpoint}/export?${params.toString()}`;
+    const endpoint = `${this.baseEndpoint}/export/transactions?${params.toString()}`;
     return apiService.get<{ downloadUrl: string }>(endpoint);
   }
 }

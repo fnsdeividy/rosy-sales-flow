@@ -5,10 +5,17 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, Users, Edit, Trash2, Loader2, Shield } from "lucide-react";
 import { useUsers } from "@/hooks/use-users";
-import { User } from "@/services/users.service";
+import { User, CreateUserRequest, UpdateUserRequest } from "@/services/users.service";
+import { UserModal } from "@/components/users/UserModal";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 export default function Usuarios() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+
   const {
     users,
     isLoading,
@@ -16,6 +23,8 @@ export default function Usuarios() {
     total,
     page,
     totalPages,
+    createUser,
+    updateUser,
     deleteUser,
     activateUser,
     deactivateUser,
@@ -23,7 +32,10 @@ export default function Usuarios() {
     nextPage,
     prevPage,
     goToPage,
-    refresh
+    refresh,
+    isCreating,
+    isUpdating,
+    isDeleting
   } = useUsers();
 
   const getRoleBadge = (role: string) => {
@@ -50,6 +62,57 @@ export default function Usuarios() {
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleCreateUser = () => {
+    setEditingUser(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditUser = (user: User) => {
+    setEditingUser(user);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveUser = async (data: CreateUserRequest | UpdateUserRequest) => {
+    try {
+      if (editingUser) {
+        await updateUser(editingUser.id, data as UpdateUserRequest);
+      } else {
+        await createUser(data as CreateUserRequest);
+      }
+      setIsModalOpen(false);
+      setEditingUser(null);
+    } catch (error) {
+      console.error("Erro ao salvar usuário:", error);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingUser(null);
+  };
+
+  const handleDeleteUser = (user: User) => {
+    setUserToDelete(user);
+    setIsDeleteModalOpen(true);
+  };
+
+  const confirmDeleteUser = async () => {
+    if (userToDelete) {
+      try {
+        await deleteUser(userToDelete.id);
+        setIsDeleteModalOpen(false);
+        setUserToDelete(null);
+      } catch (error) {
+        console.error("Erro ao excluir usuário:", error);
+      }
+    }
+  };
+
+  const cancelDeleteUser = () => {
+    setIsDeleteModalOpen(false);
+    setUserToDelete(null);
+  };
+
   if (error) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -70,7 +133,10 @@ export default function Usuarios() {
             Gestão de usuários do sistema
           </p>
         </div>
-        <Button className="bg-gradient-primary hover:opacity-90">
+        <Button
+          className="bg-gradient-primary hover:opacity-90"
+          onClick={handleCreateUser}
+        >
           <Plus className="mr-2 h-4 w-4" />
           Novo Usuário
         </Button>
@@ -184,7 +250,12 @@ export default function Usuarios() {
                   </div>
 
                   <div className="flex gap-2 pt-2">
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => handleEditUser(user)}
+                    >
                       <Edit className="mr-1 h-3 w-3" />
                       Editar
                     </Button>
@@ -211,9 +282,14 @@ export default function Usuarios() {
                       variant="outline"
                       size="sm"
                       className="text-destructive hover:text-destructive"
-                      onClick={() => deleteUser(user.id)}
+                      onClick={() => handleDeleteUser(user)}
+                      disabled={isDeleting}
                     >
-                      <Trash2 className="h-3 w-3" />
+                      {isDeleting ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3 w-3" />
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -263,6 +339,28 @@ export default function Usuarios() {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal de Usuário */}
+      <UserModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveUser}
+        user={editingUser}
+        isLoading={isCreating || isUpdating}
+      />
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={cancelDeleteUser}
+        onConfirm={confirmDeleteUser}
+        title="Excluir Usuário"
+        description={`Tem certeza que deseja excluir o usuário "${userToDelete?.name}"? Esta ação não pode ser desfeita.`}
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        variant="destructive"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

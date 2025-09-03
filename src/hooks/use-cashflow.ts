@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { cashFlowService, Transaction, TransactionsFilters, CreateTransactionRequest, UpdateTransactionRequest, CashFlowSummary } from '@/services/cashflow.service';
 import { toast } from 'sonner';
 
-export function useCashFlow(filters: TransactionsFilters = {}) {
+export function useCashFlow() {
   const queryClient = useQueryClient();
 
   const {
@@ -11,8 +11,8 @@ export function useCashFlow(filters: TransactionsFilters = {}) {
     error,
     refetch,
   } = useQuery({
-    queryKey: ['transactions', filters],
-    queryFn: () => cashFlowService.getTransactions(filters),
+    queryKey: ['transactions'],
+    queryFn: () => cashFlowService.getTransactions(),
   });
 
   const createTransactionMutation = useMutation({
@@ -49,65 +49,32 @@ export function useCashFlow(filters: TransactionsFilters = {}) {
     },
   });
 
-  const getTransactionsByCategory = useQuery({
-    queryKey: ['transactions', 'category', filters],
-    queryFn: () => cashFlowService.getTransactionsByCategory(filters.category!, filters),
-    enabled: !!filters.category,
-  });
+  const createTransaction = (data: CreateTransactionRequest) => {
+    return createTransactionMutation.mutateAsync(data);
+  };
 
-  const getTransactionsByDateRange = useQuery({
-    queryKey: ['transactions', 'date-range', filters],
-    queryFn: () => cashFlowService.getTransactionsByDateRange(
-      filters.startDate!,
-      filters.endDate!,
-      filters
-    ),
-    enabled: !!(filters.startDate && filters.endDate),
-  });
+  const updateTransaction = (id: string, data: UpdateTransactionRequest) => {
+    return updateTransactionMutation.mutateAsync({ id, data });
+  };
 
-  const getTransactionsByStore = useQuery({
-    queryKey: ['transactions', 'store', filters],
-    queryFn: () => cashFlowService.getTransactionsByStore(filters.storeId!, filters),
-    enabled: !!filters.storeId,
-  });
-
-  const getCashFlowStatistics = useQuery({
-    queryKey: ['transactions', 'statistics', filters],
-    queryFn: () => cashFlowService.getCashFlowStatistics(filters),
-  });
-
-  const exportTransactions = useMutation({
-    mutationFn: (exportFilters: TransactionsFilters) =>
-      cashFlowService.exportTransactions(exportFilters),
-    onSuccess: () => {
-      toast.success('Transações exportadas com sucesso!');
-    },
-    onError: (error: Error) => {
-      toast.error(`Erro ao exportar transações: ${error.message}`);
-    },
-  });
+  const deleteTransaction = (id: string) => {
+    return deleteTransactionMutation.mutateAsync(id);
+  };
 
   return {
-    transactions: response?.data.transactions ?? [],
-    total: response?.data.total ?? 0,
-    page: response?.data.page ?? 1,
-    totalPages: response?.data.totalPages ?? 1,
+    transactions: response?.data?.transactions ?? [],
+    total: response?.data?.total ?? 0,
+    page: response?.data?.page ?? 1,
+    totalPages: response?.data?.totalPages ?? 1,
     isLoading,
     error,
     refetch,
-    createTransaction: createTransactionMutation.mutateAsync,
-    updateTransaction: (id: string, data: UpdateTransactionRequest) =>
-      updateTransactionMutation.mutateAsync({ id, data }),
-    deleteTransaction: deleteTransactionMutation.mutateAsync,
-    transactionsByCategory: getTransactionsByCategory.data?.data ?? [],
-    transactionsByDateRange: getTransactionsByDateRange.data?.data ?? [],
-    transactionsByStore: getTransactionsByStore.data?.data ?? [],
-    statistics: getCashFlowStatistics.data?.data,
-    exportTransactions: exportTransactions.mutateAsync,
+    createTransaction,
+    updateTransaction,
+    deleteTransaction,
     isCreating: createTransactionMutation.isPending,
     isUpdating: updateTransactionMutation.isPending,
     isDeleting: deleteTransactionMutation.isPending,
-    isExporting: exportTransactions.isPending,
   };
 }
 

@@ -10,6 +10,7 @@ import { Vendas } from '@/pages/Vendas';
 import Produtos from '@/pages/Produtos';
 import Estoque from '@/pages/Estoque';
 import Caixa from '@/pages/Caixa';
+import CaixaRegistradora from '@/pages/CaixaRegistradora';
 import NotasFiscais from '@/pages/NotasFiscais';
 import Usuarios from '@/pages/Usuarios';
 import Lojas from '@/pages/Lojas';
@@ -78,6 +79,14 @@ function App() {
                 <AppLayout>
                   <Caixa />
                 </AppLayout>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/caixa-registradora"
+            element={
+              <PrivateRoute>
+                <CaixaRegistradora />
               </PrivateRoute>
             }
           />

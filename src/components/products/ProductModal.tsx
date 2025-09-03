@@ -194,7 +194,7 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
                       <SelectValue placeholder="Selecione uma loja" />
                     </SelectTrigger>
                     <SelectContent>
-                      {stores.map((store) => (
+                      {stores.filter(store => store.id && store.id.trim() !== '').map((store) => (
                         <SelectItem key={store.id} value={store.id}>
                           {store.name}
                         </SelectItem>

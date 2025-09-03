@@ -7,9 +7,11 @@ export interface Store {
   address?: string;
   city?: string;
   state?: string;
+  zipCode?: string;
   country?: string;
   phone?: string;
   email?: string;
+  type?: 'main' | 'branch' | 'kiosk';
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -75,18 +77,11 @@ class StoresService {
     });
 
     const endpoint = `${this.baseEndpoint}?${params.toString()}`;
-    const response = await apiService.get<Store[]>(endpoint);
+    const response = await apiService.get<StoresResponse>(endpoint);
 
-    // O backend retorna um array diretamente, vamos transformar para o formato esperado
-    const stores = Array.isArray(response.data) ? response.data : [];
+    // O backend agora retorna a estrutura correta
     return {
-      data: {
-        stores,
-        total: stores.length,
-        page: 1,
-        limit: stores.length,
-        totalPages: 1,
-      },
+      data: response.data,
       status: response.status,
     };
   }

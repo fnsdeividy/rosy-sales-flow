@@ -5,10 +5,17 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, Store, Edit, Trash2, Loader2, MapPin } from "lucide-react";
 import { useStores } from "@/hooks/use-stores";
-import { Store as StoreType } from "@/services/stores.service";
+import { Store as StoreType, CreateStoreRequest, UpdateStoreRequest } from "@/services/stores.service";
+import { StoreModal } from "@/components/stores/StoreModal";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 export default function Lojas() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingStore, setEditingStore] = useState<StoreType | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [storeToDelete, setStoreToDelete] = useState<StoreType | null>(null);
+
   const {
     stores,
     isLoading,
@@ -16,6 +23,8 @@ export default function Lojas() {
     total,
     page,
     totalPages,
+    createStore,
+    updateStore,
     deleteStore,
     activateStore,
     deactivateStore,
@@ -23,11 +32,14 @@ export default function Lojas() {
     nextPage,
     prevPage,
     goToPage,
-    refresh
+    refresh,
+    isCreating,
+    isUpdating,
+    isDeleting
   } = useStores();
 
-  const getStatusBadge = (status: string) => {
-    return status === 'active'
+  const getStatusBadge = (isActive: boolean) => {
+    return isActive
       ? <Badge className="bg-success">Ativa</Badge>
       : <Badge variant="destructive">Inativa</Badge>;
   };
@@ -36,6 +48,57 @@ export default function Lojas() {
     store.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     store.city.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  const handleCreateStore = () => {
+    setEditingStore(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEditStore = (store: StoreType) => {
+    setEditingStore(store);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveStore = async (data: CreateStoreRequest | UpdateStoreRequest) => {
+    try {
+      if (editingStore) {
+        await updateStore(editingStore.id, data as UpdateStoreRequest);
+      } else {
+        await createStore(data as CreateStoreRequest);
+      }
+      setIsModalOpen(false);
+      setEditingStore(null);
+    } catch (error) {
+      console.error("Erro ao salvar loja:", error);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setEditingStore(null);
+  };
+
+  const handleDeleteStore = (store: StoreType) => {
+    setStoreToDelete(store);
+    setIsDeleteModalOpen(true);
+  };
+
+  const confirmDeleteStore = async () => {
+    if (storeToDelete) {
+      try {
+        await deleteStore(storeToDelete.id);
+        setIsDeleteModalOpen(false);
+        setStoreToDelete(null);
+      } catch (error) {
+        console.error("Erro ao excluir loja:", error);
+      }
+    }
+  };
+
+  const cancelDeleteStore = () => {
+    setIsDeleteModalOpen(false);
+    setStoreToDelete(null);
+  };
 
   if (error) {
     return (
@@ -57,7 +120,10 @@ export default function Lojas() {
             Gestão de lojas e filiais
           </p>
         </div>
-        <Button className="bg-gradient-primary hover:opacity-90">
+        <Button
+          className="bg-gradient-primary hover:opacity-90"
+          onClick={handleCreateStore}
+        >
           <Plus className="mr-2 h-4 w-4" />
           Nova Loja
         </Button>
@@ -88,7 +154,7 @@ export default function Lojas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-success">
-              {stores.filter(store => store.status === 'active').length}
+              {stores.filter(store => store.isActive).length}
             </div>
             <p className="text-xs text-muted-foreground">
               lojas operacionais
@@ -160,7 +226,7 @@ export default function Lojas() {
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
-                    {getStatusBadge(store.status)}
+                    {getStatusBadge(store.isActive)}
                   </div>
                 </div>
               </CardHeader>
@@ -171,11 +237,16 @@ export default function Lojas() {
                   </div>
 
                   <div className="flex gap-2 pt-2">
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => handleEditStore(store)}
+                    >
                       <Edit className="mr-1 h-3 w-3" />
                       Editar
                     </Button>
-                    {store.status === 'active' ? (
+                    {store.isActive ? (
                       <Button
                         variant="outline"
                         size="sm"
@@ -184,7 +255,7 @@ export default function Lojas() {
                       >
                         Desativar
                       </Button>
-                    ) : store.status === 'inactive' ? (
+                    ) : (
                       <Button
                         variant="outline"
                         size="sm"
@@ -193,23 +264,19 @@ export default function Lojas() {
                       >
                         Ativar
                       </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-primary hover:text-primary"
-                        onClick={() => activateStore(store.id)}
-                      >
-                        Reativar
-                      </Button>
                     )}
                     <Button
                       variant="outline"
                       size="sm"
                       className="text-destructive hover:text-destructive"
-                      onClick={() => deleteStore(store.id)}
+                      onClick={() => handleDeleteStore(store)}
+                      disabled={isDeleting}
                     >
-                      <Trash2 className="h-3 w-3" />
+                      {isDeleting ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-3 w-3" />
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -259,6 +326,28 @@ export default function Lojas() {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal de Loja */}
+      <StoreModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveStore}
+        store={editingStore}
+        isLoading={isCreating || isUpdating}
+      />
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmationModal
+        isOpen={isDeleteModalOpen}
+        onClose={cancelDeleteStore}
+        onConfirm={confirmDeleteStore}
+        title="Excluir Loja"
+        description={`Tem certeza que deseja excluir a loja "${storeToDelete?.name}"? Esta ação não pode ser desfeita.`}
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        variant="destructive"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

@@ -287,7 +287,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
                       <SelectValue placeholder="Selecione um produto" />
                     </SelectTrigger>
                     <SelectContent>
-                      {products.map((product) => (
+                      {products.filter(product => product.id && product.id.trim() !== '').map((product) => (
                         <SelectItem key={product.id} value={product.id}>
                           {product.name} - R$ {product.price.toFixed(2)}
                         </SelectItem>

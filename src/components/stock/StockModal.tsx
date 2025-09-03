@@ -180,7 +180,7 @@ export function StockModal({ isOpen, onClose, onSave, stock, isLoading = false }
                     <SelectValue placeholder="Selecione um produto" />
                   </SelectTrigger>
                   <SelectContent>
-                    {products.map((product) => (
+                    {products.filter(product => product.id && product.id.trim() !== '').map((product) => (
                       <SelectItem key={product.id} value={product.id}>
                         {product.name} - R$ {product.price.toFixed(2)}
                       </SelectItem>
@@ -206,7 +206,7 @@ export function StockModal({ isOpen, onClose, onSave, stock, isLoading = false }
                     <SelectValue placeholder="Selecione uma loja" />
                   </SelectTrigger>
                   <SelectContent>
-                    {stores.map((store) => (
+                    {stores.filter(store => store.id && store.id.trim() !== '').map((store) => (
                       <SelectItem key={store.id} value={store.id}>
                         {store.name}
                       </SelectItem>
