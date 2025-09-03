@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Minus, Trash2, Loader2 } from 'lucide-react';
 import { Sale, CreateSaleRequest, UpdateSaleRequest } from '@/services/sales.service';
 import { useProducts } from '@/hooks/use-products';
+import { ValidationModal } from '@/components/ui/validation-modal';
 
 interface SaleModalProps {
   isOpen: boolean;
@@ -45,12 +46,17 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
     customerEmail: '',
     customerPhone: '',
     paymentMethod: 'cash' as const,
+    status: 'completed' as const,
     notes: '',
   });
 
   const [items, setItems] = useState<SaleItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [validationModal, setValidationModal] = useState<{
+    isOpen: boolean;
+    message: string;
+  }>({ isOpen: false, message: '' });
 
   const { products } = useProducts();
 
@@ -61,6 +67,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
         customerEmail: sale.customerEmail || '',
         customerPhone: sale.customerPhone || '',
         paymentMethod: sale.paymentMethod,
+        status: sale.status,
         notes: sale.notes || '',
       });
       setItems(sale.items.map(item => ({
@@ -75,6 +82,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
         customerEmail: '',
         customerPhone: '',
         paymentMethod: 'cash',
+        status: 'completed',
         notes: '',
       });
       setItems([]);
@@ -128,20 +136,43 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
   };
 
   const handleSave = async () => {
-    if (!formData.customerName.trim() || items.length === 0) {
-      alert('Preencha o nome do cliente e adicione pelo menos um item');
+    if (!formData.customerName.trim()) {
+      setValidationModal({
+        isOpen: true,
+        message: 'Por favor, preencha o nome do cliente.'
+      });
+      return;
+    }
+
+    if (items.length === 0) {
+      setValidationModal({
+        isOpen: true,
+        message: 'Por favor, adicione pelo menos um item à venda.'
+      });
       return;
     }
 
     const saleData = {
       ...formData,
+      storeId: 'c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a33', // Loja padrão
+      totalAmount: calculateTotal(),
       items: items.map(item => ({
         productId: item.productId,
+        productName: item.productName,
         quantity: item.quantity,
+        unitPrice: item.price,
+        price: item.price, // Para compatibilidade
       })),
+      total: calculateTotal(),
     };
 
+
+
     await onSave(saleData);
+  };
+
+  const closeValidationModal = () => {
+    setValidationModal({ isOpen: false, message: '' });
   };
 
   return (
@@ -207,6 +238,23 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
                       <SelectItem value="debit_card">Cartão de Débito</SelectItem>
                       <SelectItem value="pix">PIX</SelectItem>
                       <SelectItem value="transfer">Transferência</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="status">Status da Venda</Label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(value: any) => setFormData({ ...formData, status: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="completed">Concluída</SelectItem>
+                      <SelectItem value="pending">Pendente</SelectItem>
+                      <SelectItem value="cancelled">Cancelada</SelectItem>
+                      <SelectItem value="refunded">Reembolsada</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -335,6 +383,13 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Modal de Validação */}
+      <ValidationModal
+        isOpen={validationModal.isOpen}
+        onClose={closeValidationModal}
+        message={validationModal.message}
+      />
     </Dialog>
   );
 }

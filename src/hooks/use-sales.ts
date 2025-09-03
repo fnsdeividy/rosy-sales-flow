@@ -53,7 +53,9 @@ export function useSales(filters: SalesFilters = {}) {
     mutationFn: ({ id, data }: { id: string; data: UpdateSaleRequest }) =>
       salesService.updateSale(id, data),
     onSuccess: () => {
+      // Invalidar todas as queries relacionadas a vendas
       queryClient.invalidateQueries({ queryKey: ['sales'] });
+      queryClient.invalidateQueries({ queryKey: ['sale'] });
       toast.success('Venda atualizada com sucesso!');
     },
     onError: (error: Error) => {

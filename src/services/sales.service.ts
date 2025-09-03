@@ -27,12 +27,20 @@ export interface CreateSaleRequest {
   customerName: string;
   customerEmail?: string;
   customerPhone?: string;
+  customerId?: string;
+  storeId?: string;
   items: Array<{
     productId: string;
+    productName: string;
     quantity: number;
+    price: number;
+    unitPrice: number;
   }>;
   paymentMethod: 'credit_card' | 'debit_card' | 'cash' | 'pix' | 'transfer';
-  storeId?: string;
+  status?: 'pending' | 'completed' | 'cancelled' | 'refunded';
+  total?: number;
+  totalAmount?: number;
+  notes?: string;
 }
 
 export interface UpdateSaleRequest {

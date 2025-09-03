@@ -3,15 +3,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Plus, Search, ShoppingCart, Edit, Trash2, Loader2, Eye } from "lucide-react";
 import { useSales } from "@/hooks/use-sales";
 import { Sale, CreateSaleRequest, UpdateSaleRequest } from "@/services/sales.service";
 import { SaleModal } from "@/components/sales/SaleModal";
+import { ViewSaleModal } from "@/components/sales/ViewSaleModal";
+import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 export function Vendas() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSale, setEditingSale] = useState<Sale | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState<{
+    isOpen: boolean;
+    saleId: string | null;
+  }>({ isOpen: false, saleId: null });
+  const [viewSaleId, setViewSaleId] = useState<string | null>(null);
 
   const {
     sales,
@@ -29,7 +43,8 @@ export function Vendas() {
     goToPage,
     refresh,
     isCreating,
-    isUpdating
+    isUpdating,
+    isDeleting
   } = useSales();
 
   // Filtrar vendas baseado no termo de busca
@@ -38,26 +53,45 @@ export function Vendas() {
     sale.id.includes(searchTerm)
   );
 
-  const handleDeleteSale = async (id: string) => {
-    if (confirm("Tem certeza que deseja excluir esta venda?")) {
+  const handleDeleteSale = (id: string) => {
+    setDeleteConfirmation({ isOpen: true, saleId: id });
+  };
+
+  const confirmDeleteSale = async () => {
+    if (deleteConfirmation.saleId) {
       try {
-        await deleteSale(id);
+        await deleteSale(deleteConfirmation.saleId);
+        setDeleteConfirmation({ isOpen: false, saleId: null });
       } catch (error) {
         console.error("Erro ao excluir venda:", error);
       }
     }
   };
 
-  const handleCancelSale = async (id: string) => {
-    const reason = prompt("Motivo do cancelamento:");
-    if (reason) {
-      try {
-        await cancelSale(id, reason);
-      } catch (error) {
-        console.error("Erro ao cancelar venda:", error);
-      }
+  const cancelDeleteSale = () => {
+    setDeleteConfirmation({ isOpen: false, saleId: null });
+  };
+
+  const handleViewSale = (id: string) => {
+    setViewSaleId(id);
+  };
+
+  const handleCloseViewModal = () => {
+    setViewSaleId(null);
+  };
+
+  const handleStatusChange = async (saleId: string, newStatus: string) => {
+    try {
+      console.log(`Atualizando venda ${saleId} para status: ${newStatus}`);
+      await updateSale(saleId, { status: newStatus as any });
+      console.log('Status atualizado com sucesso');
+      // A invalidação das queries já é feita automaticamente pelo hook
+    } catch (error) {
+      console.error("Erro ao atualizar status da venda:", error);
     }
   };
+
+
 
   const handleCreateSale = () => {
     setEditingSale(null);
@@ -88,20 +122,7 @@ export function Vendas() {
     setEditingSale(null);
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return <Badge className="bg-success">Concluída</Badge>;
-      case 'pending':
-        return <Badge variant="secondary">Pendente</Badge>;
-      case 'cancelled':
-        return <Badge variant="destructive">Cancelada</Badge>;
-      case 'refunded':
-        return <Badge variant="outline">Reembolsada</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
-    }
-  };
+
 
   const getPaymentMethodText = (method: string) => {
     switch (method) {
@@ -174,7 +195,10 @@ export function Vendas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              R$ {sales.reduce((sum, sale) => sum + sale.total, 0).toFixed(2)}
+              R$ {sales
+                .filter(sale => sale.status === 'completed')
+                .reduce((sum, sale) => sum + sale.total, 0)
+                .toFixed(2)}
             </div>
             <p className="text-xs text-muted-foreground">
               valor total das vendas
@@ -245,7 +269,43 @@ export function Vendas() {
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
-                    {getStatusBadge(sale.status)}
+                    <div className="flex items-center gap-2">
+                      <Select
+                        value={sale.status}
+                        onValueChange={(value) => handleStatusChange(sale.id, value)}
+                        disabled={isUpdating}
+                      >
+                        <SelectTrigger className="w-32">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="pending">
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
+                              Pendente
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="completed">
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                              Concluída
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="cancelled">
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 rounded-full bg-red-500"></div>
+                              Cancelada
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="refunded">
+                            <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                              Reembolsada
+                            </div>
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                     <span className="text-lg font-bold text-primary">
                       R$ {sale.total.toFixed(2)}
                     </span>
@@ -273,7 +333,12 @@ export function Vendas() {
                   </div>
 
                   <div className="flex gap-2 pt-2">
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => handleViewSale(sale.id)}
+                    >
                       <Eye className="mr-1 h-3 w-3" />
                       Visualizar
                     </Button>
@@ -286,16 +351,6 @@ export function Vendas() {
                       <Edit className="mr-1 h-3 w-3" />
                       Editar
                     </Button>
-                    {sale.status === 'pending' && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-warning hover:text-warning"
-                        onClick={() => handleCancelSale(sale.id)}
-                      >
-                        Cancelar
-                      </Button>
-                    )}
                     <Button
                       variant="outline"
                       size="sm"
@@ -360,6 +415,26 @@ export function Vendas() {
         onSave={handleSaveSale}
         sale={editingSale}
         isLoading={isCreating || isUpdating}
+      />
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmationModal
+        isOpen={deleteConfirmation.isOpen}
+        onClose={cancelDeleteSale}
+        onConfirm={confirmDeleteSale}
+        title="Excluir Venda"
+        description="Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita."
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        variant="destructive"
+        isLoading={isDeleting}
+      />
+
+      {/* Modal de Visualização */}
+      <ViewSaleModal
+        isOpen={!!viewSaleId}
+        onClose={handleCloseViewModal}
+        saleId={viewSaleId}
       />
     </div>
   );
