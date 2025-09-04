@@ -23,8 +23,11 @@ class ApiService {
   }> = [];
 
   constructor() {
+    console.log('🔧 Debug - APP_CONFIG.API.BASE_URL:', APP_CONFIG.API.BASE_URL);
+    console.log('🔧 Debug - import.meta.env.VITE_API_URL:', import.meta.env.VITE_API_URL);
     this.baseURL = APP_CONFIG.API.BASE_URL;
     this.timeout = APP_CONFIG.API.TIMEOUT;
+    console.log('🔧 Debug - this.baseURL after assignment:', this.baseURL);
   }
 
   private processQueue(error: any = null, token: string | null = null) {
@@ -72,7 +75,12 @@ class ApiService {
     options: RequestInit = {},
     retryCount = 0
   ): Promise<ApiResponse<T>> {
+    console.log('🔧 Debug - this.baseURL:', this.baseURL);
+    console.log('🔧 Debug - endpoint:', endpoint);
+    console.log('🔧 Debug - endpoint type:', typeof endpoint);
+    console.log('🔧 Debug - endpoint value:', JSON.stringify(endpoint));
     const url = `${this.baseURL}${endpoint}`;
+    console.log('🔧 Debug - final URL:', url);
 
     const defaultHeaders: HeadersInit = {
       'Content-Type': 'application/json',

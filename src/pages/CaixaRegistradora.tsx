@@ -17,7 +17,13 @@ import {
   Check,
   X,
   Scan,
-  Star
+  Star,
+  LogIn,
+  LogOut,
+  ArrowDown,
+  User,
+  Lock,
+  Unlock
 } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
 import { useSales } from "@/hooks/use-sales";
@@ -33,6 +39,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/auth-context";
+import { useNavigate } from "react-router-dom";
+import { CardDescription } from "@/components/ui/card";
 
 interface CartItem {
   product: Product;
@@ -42,6 +51,9 @@ interface CartItem {
 }
 
 export default function CaixaRegistradora() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'cash' | 'credit_card' | 'debit_card' | 'pix'>('cash');
@@ -49,6 +61,20 @@ export default function CaixaRegistradora() {
   const [cashReceived, setCashReceived] = useState(0);
   const [customerName, setCustomerName] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // Estados para operações de caixa
+  const [cashRegisterStatus, setCashRegisterStatus] = useState<'open' | 'closed'>('closed');
+  const [openingBalance, setOpeningBalance] = useState(0);
+  const [isOpeningModalOpen, setIsOpeningModalOpen] = useState(false);
+  const [isClosingModalOpen, setIsClosingModalOpen] = useState(false);
+  const [isWithdrawalModalOpen, setIsWithdrawalModalOpen] = useState(false);
+  const [isBleedingModalOpen, setIsBleedingModalOpen] = useState(false);
+  const [openingAmount, setOpeningAmount] = useState("");
+  const [closingAmount, setClosingAmount] = useState("");
+  const [withdrawalAmount, setWithdrawalAmount] = useState("");
+  const [withdrawalReason, setWithdrawalReason] = useState("");
+  const [bleedingAmount, setBleedingAmount] = useState("");
+  const [bleedingReason, setBleedingReason] = useState("");
 
   const { products, isLoading: productsLoading } = useProducts();
   const { createSale, isCreating } = useSales();
@@ -139,8 +165,161 @@ export default function CaixaRegistradora() {
     setCustomerName("");
   };
 
+  // Função para logout
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  // Cálculo do saldo esperado do caixa
+  const expectedCash = openingBalance; // Em um sistema real, somaria vendas em dinheiro e outras transações
+
+  // Funções para operações de caixa
+  const handleOpenCashRegister = async () => {
+    if (!openingAmount || parseFloat(openingAmount) < 0) return;
+
+    try {
+      const amount = parseFloat(openingAmount);
+      setOpeningBalance(amount);
+      setCashRegisterStatus('open');
+
+      // Criar transação de abertura
+      await createTransaction({
+        type: 'income',
+        amount: amount,
+        description: 'Abertura de caixa',
+        category: 'Caixa',
+        date: new Date().toISOString()
+      });
+
+      setIsOpeningModalOpen(false);
+      setOpeningAmount("");
+
+      toast({
+        title: "Caixa Aberto",
+        description: `Caixa aberto com valor inicial de R$ ${amount.toFixed(2)}`,
+      });
+    } catch (error) {
+      console.error("Erro ao abrir caixa:", error);
+      toast({
+        title: "Erro",
+        description: "Erro ao abrir caixa. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleCloseCashRegister = async () => {
+    if (!closingAmount || parseFloat(closingAmount) < 0) return;
+
+    try {
+      const amount = parseFloat(closingAmount);
+      setCashRegisterStatus('closed');
+
+      // Calcular diferença
+      const difference = amount - expectedCash;
+      if (difference !== 0) {
+        await createTransaction({
+          type: difference > 0 ? 'income' : 'expense',
+          amount: Math.abs(difference),
+          description: `Fechamento de caixa - ${difference > 0 ? 'Sobra' : 'Falta'}`,
+          category: 'Caixa',
+          date: new Date().toISOString()
+        });
+      }
+
+      setIsClosingModalOpen(false);
+      setClosingAmount("");
+
+      toast({
+        title: "Caixa Fechado",
+        description: `Caixa fechado. ${difference === 0 ? 'Valores conferem' : difference > 0 ? `Sobra: R$ ${difference.toFixed(2)}` : `Falta: R$ ${Math.abs(difference).toFixed(2)}`}`,
+      });
+    } catch (error) {
+      console.error("Erro ao fechar caixa:", error);
+      toast({
+        title: "Erro",
+        description: "Erro ao fechar caixa. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleWithdrawal = async () => {
+    if (!withdrawalAmount || !withdrawalReason || parseFloat(withdrawalAmount) <= 0) return;
+
+    try {
+      const amount = parseFloat(withdrawalAmount);
+
+      await createTransaction({
+        type: 'expense',
+        amount: amount,
+        description: `Saída de caixa: ${withdrawalReason}`,
+        category: 'Saída',
+        date: new Date().toISOString()
+      });
+
+      setIsWithdrawalModalOpen(false);
+      setWithdrawalAmount("");
+      setWithdrawalReason("");
+
+      toast({
+        title: "Saída Registrada",
+        description: `Saída de R$ ${amount.toFixed(2)} registrada com sucesso`,
+      });
+    } catch (error) {
+      console.error("Erro ao registrar saída:", error);
+      toast({
+        title: "Erro",
+        description: "Erro ao registrar saída. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleBleeding = async () => {
+    if (!bleedingAmount || !bleedingReason || parseFloat(bleedingAmount) <= 0) return;
+
+    try {
+      const amount = parseFloat(bleedingAmount);
+
+      await createTransaction({
+        type: 'expense',
+        amount: amount,
+        description: `Sangria: ${bleedingReason}`,
+        category: 'Sangria',
+        date: new Date().toISOString()
+      });
+
+      setIsBleedingModalOpen(false);
+      setBleedingAmount("");
+      setBleedingReason("");
+
+      toast({
+        title: "Sangria Registrada",
+        description: `Sangria de R$ ${amount.toFixed(2)} registrada com sucesso`,
+      });
+    } catch (error) {
+      console.error("Erro ao registrar sangria:", error);
+      toast({
+        title: "Erro",
+        description: "Erro ao registrar sangria. Tente novamente.",
+        variant: "destructive"
+      });
+    }
+  };
+
   // Finalizar venda
   const handleCheckout = async () => {
+    if (cashRegisterStatus === 'closed') {
+      toast({
+        title: "Caixa Fechado",
+        description: "Abra o caixa para realizar vendas.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (cart.length === 0) {
       toast({
         title: "Carrinho vazio",
@@ -219,15 +398,80 @@ export default function CaixaRegistradora() {
       <div className="bg-green-600 text-white p-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <h1 className="text-2xl font-bold">Caixa Registradora</h1>
-          <Badge variant="secondary" className="bg-green-500 text-white">
-            <Check className="w-3 h-3 mr-1" />
-            Caixa Aberto
+          <Badge variant="secondary" className={`${cashRegisterStatus === 'open' ? 'bg-green-500' : 'bg-red-500'} text-white`}>
+            {cashRegisterStatus === 'open' ? (
+              <>
+                <Unlock className="w-3 h-3 mr-1" />
+                Caixa Aberto
+              </>
+            ) : (
+              <>
+                <Lock className="w-3 h-3 mr-1" />
+                Caixa Fechado
+              </>
+            )}
           </Badge>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="text-white border-white hover:bg-white hover:text-green-600">
-            <Receipt className="w-4 h-4 mr-1" />
-            Relatórios
+
+        <div className="flex items-center gap-3">
+          {/* Informações do usuário */}
+          <div className="flex items-center gap-2 text-sm">
+            <User className="h-4 w-4" />
+            <span>{user?.name}</span>
+          </div>
+
+          {/* Operações de Caixa */}
+          {cashRegisterStatus === 'closed' ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-white border-white hover:bg-white hover:text-green-600"
+              onClick={() => setIsOpeningModalOpen(true)}
+            >
+              <LogIn className="w-4 h-4 mr-1" />
+              Abrir Caixa
+            </Button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-white border-white hover:bg-white hover:text-green-600"
+                onClick={() => setIsWithdrawalModalOpen(true)}
+              >
+                <Minus className="w-4 h-4 mr-1" />
+                Saída
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-white border-white hover:bg-white hover:text-green-600"
+                onClick={() => setIsBleedingModalOpen(true)}
+              >
+                <ArrowDown className="w-4 h-4 mr-1" />
+                Sangria
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-white border-red-300 hover:bg-red-500 hover:text-white"
+                onClick={() => setIsClosingModalOpen(true)}
+              >
+                <LogOut className="w-4 h-4 mr-1" />
+                Fechar Caixa
+              </Button>
+            </div>
+          )}
+
+          {/* Botão de Logout */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-white border-red-300 hover:bg-red-500 hover:text-white"
+            onClick={handleLogout}
+          >
+            <LogOut className="w-4 h-4 mr-1" />
+            Sair
           </Button>
         </div>
       </div>
@@ -500,7 +744,7 @@ export default function CaixaRegistradora() {
             <Button
               className="w-full bg-green-600 hover:bg-green-700 text-white py-3 text-lg font-semibold"
               onClick={handleCheckout}
-              disabled={cart.length === 0 || isProcessing || isCreating}
+              disabled={cart.length === 0 || isProcessing || isCreating || cashRegisterStatus === 'closed'}
             >
               {isProcessing || isCreating ? (
                 <>
@@ -517,6 +761,229 @@ export default function CaixaRegistradora() {
           </div>
         </div>
       </div>
+
+      {/* Modais para Operações de Caixa */}
+
+      {/* Modal de Abertura de Caixa */}
+      {isOpeningModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <LogIn className="h-5 w-5 text-green-600" />
+                Abertura de Caixa
+              </CardTitle>
+              <CardDescription>
+                Informe o valor inicial em dinheiro para abertura do caixa
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Valor Inicial (R$)</label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0,00"
+                  value={openingAmount}
+                  onChange={(e) => setOpeningAmount(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsOpeningModalOpen(false);
+                    setOpeningAmount("");
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={handleOpenCashRegister}
+                  disabled={!openingAmount || parseFloat(openingAmount) < 0}
+                >
+                  Abrir Caixa
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Modal de Fechamento de Caixa */}
+      {isClosingModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <LogOut className="h-5 w-5 text-red-600" />
+                Fechamento de Caixa
+              </CardTitle>
+              <CardDescription>
+                Informe o valor real contado no caixa para fechamento
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-muted p-3 rounded-lg">
+                <p className="text-sm text-muted-foreground">Valor esperado:</p>
+                <p className="font-semibold text-lg">R$ {expectedCash.toFixed(2)}</p>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-2 block">Valor Contado (R$)</label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0,00"
+                  value={closingAmount}
+                  onChange={(e) => setClosingAmount(e.target.value)}
+                />
+              </div>
+              {closingAmount && parseFloat(closingAmount) !== expectedCash && (
+                <div className={`p-3 rounded-lg ${parseFloat(closingAmount) > expectedCash ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                  <p className={`text-sm font-medium ${parseFloat(closingAmount) > expectedCash ? 'text-green-800' : 'text-red-800'}`}>
+                    {parseFloat(closingAmount) > expectedCash ? 'Sobra' : 'Falta'}: R$ {Math.abs(parseFloat(closingAmount) - expectedCash).toFixed(2)}
+                  </p>
+                </div>
+              )}
+              <div className="flex gap-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsClosingModalOpen(false);
+                    setClosingAmount("");
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  className="bg-red-600 hover:bg-red-700"
+                  onClick={handleCloseCashRegister}
+                  disabled={!closingAmount || parseFloat(closingAmount) < 0}
+                >
+                  Fechar Caixa
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Modal de Saída de Caixa */}
+      {isWithdrawalModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Minus className="h-5 w-5 text-orange-600" />
+                Saída de Caixa
+              </CardTitle>
+              <CardDescription>
+                Registre uma saída de dinheiro do caixa
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Valor (R$)</label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0,00"
+                  value={withdrawalAmount}
+                  onChange={(e) => setWithdrawalAmount(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-2 block">Motivo da Saída</label>
+                <Input
+                  placeholder="Ex: Pagamento fornecedor, Despesas..."
+                  value={withdrawalReason}
+                  onChange={(e) => setWithdrawalReason(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsWithdrawalModalOpen(false);
+                    setWithdrawalAmount("");
+                    setWithdrawalReason("");
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  className="bg-orange-600 hover:bg-orange-700"
+                  onClick={handleWithdrawal}
+                  disabled={!withdrawalAmount || !withdrawalReason || parseFloat(withdrawalAmount) <= 0}
+                >
+                  Registrar Saída
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Modal de Sangria */}
+      {isBleedingModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ArrowDown className="h-5 w-5 text-purple-600" />
+                Sangria de Caixa
+              </CardTitle>
+              <CardDescription>
+                Retire parte do dinheiro do caixa para segurança
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Valor (R$)</label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0,00"
+                  value={bleedingAmount}
+                  onChange={(e) => setBleedingAmount(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-2 block">Motivo da Sangria</label>
+                <Input
+                  placeholder="Ex: Excesso de dinheiro, Segurança..."
+                  value={bleedingReason}
+                  onChange={(e) => setBleedingReason(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2 justify-end">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsBleedingModalOpen(false);
+                    setBleedingAmount("");
+                    setBleedingReason("");
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  className="bg-purple-600 hover:bg-purple-700"
+                  onClick={handleBleeding}
+                  disabled={!bleedingAmount || !bleedingReason || parseFloat(bleedingAmount) <= 0}
+                >
+                  Registrar Sangria
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

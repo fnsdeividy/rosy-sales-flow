@@ -74,7 +74,12 @@ export interface CashFlowSummary {
 }
 
 class CashFlowService {
-  private readonly baseEndpoint = '/api/v1/cashflow';
+  private readonly baseEndpoint: string;
+
+  constructor() {
+    this.baseEndpoint = '/api/v1/cashflow';
+    console.log('🔧 Debug - CashFlowService baseEndpoint initialized:', this.baseEndpoint);
+  }
 
   async getTransactions(filters: TransactionsFilters = {}): Promise<ApiResponse<TransactionsResponse>> {
     const params = new URLSearchParams();
@@ -94,7 +99,14 @@ class CashFlowService {
   }
 
   async createTransaction(transactionData: CreateTransactionRequest): Promise<ApiResponse<Transaction>> {
-    return apiService.post<Transaction>(`${this.baseEndpoint}`, transactionData);
+    console.log('🔧 Debug - baseEndpoint:', this.baseEndpoint);
+    console.log('🔧 Debug - transactionData:', transactionData);
+
+    // Test direto
+    const testEndpoint = '/api/v1/cashflow';
+    console.log('🔧 Debug - testEndpoint:', testEndpoint);
+
+    return apiService.post<Transaction>(testEndpoint, transactionData);
   }
 
   async updateTransaction(id: string, transactionData: UpdateTransactionRequest): Promise<ApiResponse<Transaction>> {
