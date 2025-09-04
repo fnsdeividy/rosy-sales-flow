@@ -130,6 +130,7 @@ export default function Produtos() {
         <Button
           className="bg-gradient-primary hover:opacity-90"
           onClick={handleCreateProduct}
+          data-testid="add-product"
         >
           <Plus className="mr-2 h-4 w-4" />
           Novo Produto
@@ -171,7 +172,7 @@ export default function Produtos() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredProducts.map((product: Product) => (
-            <Card key={product.id} className="transition-all hover:shadow-elegant hover:-translate-y-1">
+            <Card key={product.id} className="transition-all hover:shadow-elegant hover:-translate-y-1 product-card" data-testid={`product-card-${product.id}`}>
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <Package className="h-8 w-8 text-muted-foreground" />
@@ -207,6 +208,7 @@ export default function Produtos() {
                     size="sm"
                     className="flex-1"
                     onClick={() => handleEditProduct(product)}
+                    data-testid="edit-product"
                   >
                     <Edit className="mr-1 h-3 w-3" />
                     Editar
@@ -217,6 +219,7 @@ export default function Produtos() {
                     className="text-destructive hover:text-destructive"
                     onClick={() => handleDeleteProduct(product)}
                     disabled={isDeleting}
+                    data-testid="delete-product"
                   >
                     {isDeleting ? (
                       <Loader2 className="h-3 w-3 animate-spin" />

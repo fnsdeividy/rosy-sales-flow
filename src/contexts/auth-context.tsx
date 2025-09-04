@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { apiService } from '@/services/api';
+import { APP_CONFIG } from '@/config/app.config';
 
 interface User {
   id: string;
@@ -28,24 +29,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function checkAuth() {
     try {
-      const token = localStorage.getItem('auth_token');
+      const token = localStorage.getItem(APP_CONFIG.AUTH.TOKEN_KEY);
       if (!token) {
         setIsLoading(false);
         return;
       }
 
-      // For now, if we have a token, assume the user is authenticated
-      // This is a temporary fix until the auth endpoints are properly set up
-      const mockUser: User = {
-        id: '1',
-        email: 'admin@test.com',
-        name: 'Admin User',
-        role: 'admin'
-      };
-      setUser(mockUser);
+      // Fetch profile from backend to validate token and get role
+      const profile = await apiService.get<{ id: string; email: string; name: string; role: string; roles?: string[] }>(
+        '/auth/me'
+      );
+
+      if (profile?.data) {
+        const authenticatedUser: User = {
+          id: profile.data.id,
+          email: profile.data.email,
+          name: profile.data.name,
+          role: profile.data.role,
+        };
+        setUser(authenticatedUser);
+      } else {
+        localStorage.removeItem(APP_CONFIG.AUTH.TOKEN_KEY);
+        setUser(null);
+      }
     } catch (error) {
       console.error('Error checking auth:', error);
-      localStorage.removeItem('auth_token');
+      localStorage.removeItem(APP_CONFIG.AUTH.TOKEN_KEY);
       setUser(null);
     } finally {
       setIsLoading(false);
@@ -54,26 +63,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function login(email: string, password: string) {
     try {
-      // For now, create a mock login that always succeeds
-      // This is a temporary fix until the auth endpoints are properly set up
-      const mockUser: User = {
-        id: '1',
-        email: email,
-        name: 'Admin User',
-        role: 'admin'
-      };
-      const mockToken = 'mock-token-' + Date.now();
+      // Call backend login
+      const loginResp = await apiService.post<{ user: any; access_token: string }>(
+        '/auth/login',
+        { email, password }
+      );
 
-      localStorage.setItem('auth_token', mockToken);
-      setUser(mockUser);
+      const accessToken = loginResp?.data?.access_token;
+      if (!accessToken) {
+        throw new Error('Invalid login response');
+      }
+
+      localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, accessToken);
+
+      // Fetch profile to obtain normalized name and primary role
+      const profile = await apiService.get<{ id: string; email: string; name: string; role: string }>(
+        '/auth/me'
+      );
+
+      if (!profile?.data) {
+        throw new Error('Unable to load user profile');
+      }
+
+      const authenticatedUser: User = {
+        id: profile.data.id,
+        email: profile.data.email,
+        name: profile.data.name,
+        role: profile.data.role,
+      };
+
+      setUser(authenticatedUser);
     } catch (error) {
       console.error('Login error:', error);
+      localStorage.removeItem(APP_CONFIG.AUTH.TOKEN_KEY);
+      setUser(null);
       throw error;
     }
   }
 
   function logout() {
-    localStorage.removeItem('auth_token');
+    localStorage.removeItem(APP_CONFIG.AUTH.TOKEN_KEY);
     setUser(null);
   }
 

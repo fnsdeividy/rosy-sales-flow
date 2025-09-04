@@ -38,9 +38,11 @@ function App() {
             path="/dashboard"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Dashboard />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Dashboard />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
@@ -48,9 +50,11 @@ function App() {
             path="/vendas"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Vendas />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Vendas />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
@@ -58,9 +62,11 @@ function App() {
             path="/produtos"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Produtos />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Produtos />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
@@ -98,9 +104,11 @@ function App() {
             path="/notas-fiscais"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <NotasFiscais />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <NotasFiscais />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />

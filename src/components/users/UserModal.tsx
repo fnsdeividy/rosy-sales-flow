@@ -102,9 +102,9 @@ export function UserModal({ isOpen, onClose, onSave, user, isLoading }: UserModa
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px]" data-testid="user-modal">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle data-testid="user-modal-title">
             {user ? 'Editar Usuário' : 'Novo Usuário'}
           </DialogTitle>
           <DialogDescription>
@@ -125,6 +125,7 @@ export function UserModal({ isOpen, onClose, onSave, user, isLoading }: UserModa
                 <Label htmlFor="name">Nome *</Label>
                 <Input
                   id="name"
+                  data-testid="user-name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Nome completo"
@@ -136,6 +137,7 @@ export function UserModal({ isOpen, onClose, onSave, user, isLoading }: UserModa
                 <Input
                   id="email"
                   type="email"
+                  data-testid="user-email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="email@exemplo.com"
@@ -149,6 +151,7 @@ export function UserModal({ isOpen, onClose, onSave, user, isLoading }: UserModa
                 <Input
                   id="password"
                   type="password"
+                  data-testid="user-password"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   placeholder="Senha do usuário"
@@ -217,10 +220,10 @@ export function UserModal({ isOpen, onClose, onSave, user, isLoading }: UserModa
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} data-testid="user-cancel">
             Cancelar
           </Button>
-          <Button onClick={handleSave} disabled={isLoading}>
+          <Button onClick={handleSave} disabled={isLoading} data-testid="user-save">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {user ? 'Atualizar' : 'Criar'}
           </Button>

@@ -123,6 +123,7 @@ export default function Lojas() {
         <Button
           className="bg-gradient-primary hover:opacity-90"
           onClick={handleCreateStore}
+          data-testid="add-store"
         >
           <Plus className="mr-2 h-4 w-4" />
           Nova Loja
@@ -215,7 +216,7 @@ export default function Lojas() {
       ) : (
         <div className="space-y-4">
           {filteredStores.map((store) => (
-            <Card key={store.id} className="transition-all hover:shadow-elegant">
+            <Card key={store.id} className="transition-all hover:shadow-elegant store-card" data-testid={`store-card-${store.id}`}>
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
@@ -242,6 +243,7 @@ export default function Lojas() {
                       size="sm"
                       className="flex-1"
                       onClick={() => handleEditStore(store)}
+                      data-testid="edit-store"
                     >
                       <Edit className="mr-1 h-3 w-3" />
                       Editar
@@ -271,6 +273,7 @@ export default function Lojas() {
                       className="text-destructive hover:text-destructive"
                       onClick={() => handleDeleteStore(store)}
                       disabled={isDeleting}
+                      data-testid="delete-store"
                     >
                       {isDeleting ? (
                         <Loader2 className="h-3 w-3 animate-spin" />

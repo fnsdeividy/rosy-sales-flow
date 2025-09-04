@@ -106,9 +106,9 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[700px]">
+      <DialogContent className="sm:max-w-[700px]" data-testid="store-modal">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle data-testid="store-modal-title">
             {store ? 'Editar Loja' : 'Nova Loja'}
           </DialogTitle>
           <DialogDescription>
@@ -129,6 +129,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
                 <Label htmlFor="name">Nome da Loja *</Label>
                 <Input
                   id="name"
+                  data-testid="store-name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Nome da loja"
@@ -164,6 +165,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
               <Label htmlFor="address">Endereço *</Label>
               <Input
                 id="address"
+                data-testid="store-address"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 placeholder="Rua, número, bairro"
@@ -175,6 +177,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
                 <Label htmlFor="city">Cidade *</Label>
                 <Input
                   id="city"
+                  data-testid="store-city"
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   placeholder="Cidade"
@@ -185,6 +188,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
                 <Label htmlFor="state">Estado *</Label>
                 <Input
                   id="state"
+                  data-testid="store-state"
                   value={formData.state}
                   onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                   placeholder="Estado"
@@ -195,6 +199,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
                 <Label htmlFor="zipCode">CEP</Label>
                 <Input
                   id="zipCode"
+                  data-testid="store-zip"
                   value={formData.zipCode}
                   onChange={(e) => setFormData({ ...formData, zipCode: e.target.value })}
                   placeholder="00000-000"
@@ -212,6 +217,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
                 <Label htmlFor="phone">Telefone *</Label>
                 <Input
                   id="phone"
+                  data-testid="store-phone"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="(11) 99999-9999"
@@ -222,6 +228,7 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
                 <Label htmlFor="email">E-mail</Label>
                 <Input
                   id="email"
+                  data-testid="store-email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -249,10 +256,10 @@ export function StoreModal({ isOpen, onClose, onSave, store, isLoading }: StoreM
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} data-testid="store-cancel">
             Cancelar
           </Button>
-          <Button onClick={handleSave} disabled={isLoading}>
+          <Button onClick={handleSave} disabled={isLoading} data-testid="store-save">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {store ? 'Atualizar' : 'Criar'}
           </Button>
