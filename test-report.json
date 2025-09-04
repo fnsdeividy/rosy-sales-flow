@@ -1,0 +1,234 @@
+{
+  "summary": {
+    "totalTests": 35,
+    "passedTests": 15,
+    "failedTests": 20,
+    "successRate": "42.86%",
+    "timestamp": "2025-09-04T01:25:34.780Z"
+  },
+  "results": [
+    {
+      "test": "Login - Autenticação",
+      "success": true,
+      "details": "Login realizado com sucesso",
+      "timestamp": "2025-09-04T01:25:16.207Z"
+    },
+    {
+      "test": "Dashboard - Carregamento",
+      "success": true,
+      "details": "Dashboard carregado com sucesso",
+      "timestamp": "2025-09-04T01:25:16.501Z"
+    },
+    {
+      "test": "Dashboard - Cards",
+      "success": true,
+      "details": "Cards encontrados",
+      "timestamp": "2025-09-04T01:25:16.501Z"
+    },
+    {
+      "test": "Dashboard - Gráficos",
+      "success": false,
+      "details": "Gráficos não encontrados",
+      "timestamp": "2025-09-04T01:25:16.501Z"
+    },
+    {
+      "test": "Produtos - Página carregada",
+      "success": false,
+      "details": "Lista de produtos encontrada",
+      "timestamp": "2025-09-04T01:25:16.839Z"
+    },
+    {
+      "test": "Produtos - Erro",
+      "success": false,
+      "details": "SyntaxError: Failed to execute 'querySelector' on 'Document': 'button:has-text(\"Adicionar\"), button:has-text(\"Novo\"), button:has-text(\"Criar\"), [data-testid=\"add-product\"]' is not a valid selector.",
+      "timestamp": "2025-09-04T01:25:16.841Z"
+    },
+    {
+      "test": "Estoque - Página carregada",
+      "success": true,
+      "details": "Lista de estoque encontrada",
+      "timestamp": "2025-09-04T01:25:17.185Z"
+    },
+    {
+      "test": "Estoque - Erro",
+      "success": false,
+      "details": "SyntaxError: Failed to execute 'querySelector' on 'Document': 'button:has-text(\"Ajustar\"), button:has-text(\"Atualizar\"), [data-testid=\"adjust-stock\"]' is not a valid selector.",
+      "timestamp": "2025-09-04T01:25:17.186Z"
+    },
+    {
+      "test": "Lojas - Página carregada",
+      "success": true,
+      "details": "Lista de lojas encontrada",
+      "timestamp": "2025-09-04T01:25:17.509Z"
+    },
+    {
+      "test": "Lojas - Erro",
+      "success": false,
+      "details": "SyntaxError: Failed to execute 'querySelector' on 'Document': 'button:has-text(\"Adicionar\"), button:has-text(\"Nova Loja\"), [data-testid=\"add-store\"]' is not a valid selector.",
+      "timestamp": "2025-09-04T01:25:17.510Z"
+    },
+    {
+      "test": "Usuários - Página carregada",
+      "success": true,
+      "details": "Lista de usuários encontrada",
+      "timestamp": "2025-09-04T01:25:17.830Z"
+    },
+    {
+      "test": "Usuários - Erro",
+      "success": false,
+      "details": "SyntaxError: Failed to execute 'querySelector' on 'Document': 'button:has-text(\"Adicionar\"), button:has-text(\"Novo Usuário\"), [data-testid=\"add-user\"]' is not a valid selector.",
+      "timestamp": "2025-09-04T01:25:17.830Z"
+    },
+    {
+      "test": "Vendas - Página carregada",
+      "success": true,
+      "details": "Lista de vendas encontrada",
+      "timestamp": "2025-09-04T01:25:18.124Z"
+    },
+    {
+      "test": "Caixa - Página carregada",
+      "success": false,
+      "details": "Informações de caixa encontradas",
+      "timestamp": "2025-09-04T01:25:18.443Z"
+    },
+    {
+      "test": "Caixa - Erro",
+      "success": false,
+      "details": "SyntaxError: Failed to execute 'querySelector' on 'Document': 'button:has-text(\"Nova Movimentação\"), button:has-text(\"Adicionar\"), [data-testid=\"add-transaction\"]' is not a valid selector.",
+      "timestamp": "2025-09-04T01:25:18.444Z"
+    },
+    {
+      "test": "Configurações - Página carregada",
+      "success": false,
+      "details": "Formulário de configurações encontrado",
+      "timestamp": "2025-09-04T01:25:18.771Z"
+    },
+    {
+      "test": "API - Login API",
+      "success": false,
+      "details": "Status: 404",
+      "timestamp": "2025-09-04T01:25:18.773Z"
+    },
+    {
+      "test": "API - Products API",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2025-09-04T01:25:18.779Z"
+    },
+    {
+      "test": "API - Stores API",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2025-09-04T01:25:18.783Z"
+    },
+    {
+      "test": "API - Users API",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2025-09-04T01:25:18.786Z"
+    },
+    {
+      "test": "API - Sales API",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2025-09-04T01:25:18.789Z"
+    },
+    {
+      "test": "API - Cashflow API",
+      "success": true,
+      "details": "Status: 200",
+      "timestamp": "2025-09-04T01:25:18.793Z"
+    },
+    {
+      "test": "Logout - Erro",
+      "success": false,
+      "details": "this.page.$x is not a function",
+      "timestamp": "2025-09-04T01:25:18.793Z"
+    },
+    {
+      "test": "Login Caixa - Falha",
+      "success": false,
+      "details": "Não foi redirecionado para caixa registradora",
+      "timestamp": "2025-09-04T01:25:19.113Z"
+    },
+    {
+      "test": "Acesso Restrito - Dashboard",
+      "success": false,
+      "details": "Acesso não foi bloqueado",
+      "timestamp": "2025-09-04T01:25:29.302Z"
+    },
+    {
+      "test": "Acesso Restrito - Produtos",
+      "success": false,
+      "details": "Acesso não foi bloqueado",
+      "timestamp": "2025-09-04T01:25:30.416Z"
+    },
+    {
+      "test": "Acesso Restrito - Estoque",
+      "success": false,
+      "details": "Acesso não foi bloqueado",
+      "timestamp": "2025-09-04T01:25:31.419Z"
+    },
+    {
+      "test": "Acesso Restrito - Lojas",
+      "success": false,
+      "details": "Acesso não foi bloqueado",
+      "timestamp": "2025-09-04T01:25:32.277Z"
+    },
+    {
+      "test": "Acesso Restrito - Usuários",
+      "success": false,
+      "details": "Acesso não foi bloqueado",
+      "timestamp": "2025-09-04T01:25:33.422Z"
+    },
+    {
+      "test": "Acesso Restrito - Configurações",
+      "success": false,
+      "details": "Acesso não foi bloqueado",
+      "timestamp": "2025-09-04T01:25:34.423Z"
+    },
+    {
+      "test": "Caixa Registradora - Carregamento",
+      "success": true,
+      "details": "Caixa registradora carregada",
+      "timestamp": "2025-09-04T01:25:34.754Z"
+    },
+    {
+      "test": "Caixa Registradora - Busca",
+      "success": true,
+      "details": "Campo de busca encontrado",
+      "timestamp": "2025-09-04T01:25:34.754Z"
+    },
+    {
+      "test": "Caixa Registradora - Carrinho",
+      "success": true,
+      "details": "Carrinho encontrado",
+      "timestamp": "2025-09-04T01:25:34.754Z"
+    },
+    {
+      "test": "Caixa Registradora - Pagamento",
+      "success": false,
+      "details": "Opções de pagamento encontradas",
+      "timestamp": "2025-09-04T01:25:34.754Z"
+    },
+    {
+      "test": "Caixa Registradora - Erro",
+      "success": false,
+      "details": "this.page.waitForTimeout is not a function",
+      "timestamp": "2025-09-04T01:25:34.780Z"
+    }
+  ],
+  "screenshots": [
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-login-page-2025-09-04T01-25-15-373Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-after-login-2025-09-04T01-25-16-129Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-dashboard-2025-09-04T01-25-16-443Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-products-page-2025-09-04T01-25-16-752Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-page-2025-09-04T01-25-17-121Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stores-page-2025-09-04T01-25-17-424Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-users-page-2025-09-04T01-25-17-758Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-sales-page-2025-09-04T01-25-18-058Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-cash-page-2025-09-04T01-25-18-346Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-settings-page-2025-09-04T01-25-18-689Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-cash-register-2025-09-04T01-25-34-688Z.png"
+  ]
+}

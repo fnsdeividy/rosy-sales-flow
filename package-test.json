@@ -1,0 +1,25 @@
+{
+  "name": "rosy-sales-flow-tests",
+  "version": "1.0.0",
+  "description": "Testes automatizados para o sistema Rosy Sales Flow",
+  "main": "puppeteer-test-robot.js",
+  "scripts": {
+    "test": "node puppeteer-test-robot.js",
+    "test:headless": "node puppeteer-test-robot.js --headless",
+    "test:admin": "node puppeteer-test-robot.js --admin-only",
+    "test:cashier": "node puppeteer-test-robot.js --cashier-only"
+  },
+  "dependencies": {
+    "puppeteer": "^21.0.0"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "puppeteer",
+    "testing",
+    "automation",
+    "e2e",
+    "rosy-sales-flow"
+  ],
+  "author": "Deividy Ferreira",
+  "license": "MIT"
+}
