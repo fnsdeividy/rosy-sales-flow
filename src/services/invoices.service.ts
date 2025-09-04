@@ -100,7 +100,7 @@ export interface InvoicesResponse {
 }
 
 class InvoicesService {
-  private readonly baseEndpoint = '/invoices';
+  private readonly baseEndpoint = '/api/v1/invoices';
 
   async getInvoices(filters: InvoicesFilters = {}): Promise<ApiResponse<InvoicesResponse>> {
     const params = new URLSearchParams();

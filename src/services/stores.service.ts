@@ -65,7 +65,7 @@ export interface StoresResponse {
 }
 
 class StoresService {
-  private readonly baseEndpoint = '/stores';
+  private readonly baseEndpoint = '/api/v1/stores';
 
   async getStores(filters: StoresFilters = {}): Promise<ApiResponse<StoresResponse>> {
     const params = new URLSearchParams();

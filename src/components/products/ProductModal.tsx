@@ -158,13 +158,20 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="name">Nome do Produto *</Label>
+                  <Label htmlFor="name" className="text-sm font-medium">
+                    Nome do Produto <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Nome do produto"
+                    className={`${!formData.name.trim() ? 'border-red-300 focus:border-red-500' : 'border-gray-300'}`}
+                    required
                   />
+                  {!formData.name.trim() && (
+                    <p className="text-red-500 text-xs mt-1">Nome é obrigatório</p>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="category">Categoria</Label>
@@ -185,12 +192,14 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
                   />
                 </div>
                 <div>
-                  <Label htmlFor="storeId">Loja *</Label>
+                  <Label htmlFor="storeId" className="text-sm font-medium">
+                    Loja <span className="text-red-500">*</span>
+                  </Label>
                   <Select
                     value={formData.storeId}
                     onValueChange={(value) => setFormData({ ...formData, storeId: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className={`${!formData.storeId.trim() ? 'border-red-300 focus:border-red-500' : 'border-gray-300'}`}>
                       <SelectValue placeholder="Selecione uma loja" />
                     </SelectTrigger>
                     <SelectContent>
@@ -201,6 +210,9 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
                       ))}
                     </SelectContent>
                   </Select>
+                  {!formData.storeId.trim() && (
+                    <p className="text-red-500 text-xs mt-1">Loja é obrigatória</p>
+                  )}
                 </div>
               </div>
               <div>
@@ -253,7 +265,9 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="price">Preço de Venda *</Label>
+                  <Label htmlFor="price" className="text-sm font-medium">
+                    Preço de Venda <span className="text-red-500">*</span>
+                  </Label>
                   <Input
                     id="price"
                     type="number"
@@ -262,7 +276,12 @@ export function ProductModal({ isOpen, onClose, onSave, product, isLoading = fal
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="0.00"
+                    className={`${!formData.price.trim() ? 'border-red-300 focus:border-red-500' : 'border-gray-300'}`}
+                    required
                   />
+                  {!formData.price.trim() && (
+                    <p className="text-red-500 text-xs mt-1">Preço é obrigatório</p>
+                  )}
                 </div>
                 <div>
                   <Label htmlFor="costPrice">Preço de Custo</Label>

@@ -4,7 +4,7 @@
     "passedTests": 28,
     "failedTests": 16,
     "successRate": "63.64%",
-    "timestamp": "2025-09-04T04:28:46.535Z"
+    "timestamp": "2025-09-04T05:04:43.291Z"
   },
   "categories": [
     {
@@ -83,297 +83,297 @@
       "test": "Login - Autenticação",
       "success": true,
       "details": "Login realizado com sucesso",
-      "timestamp": "2025-09-04T04:26:40.795Z"
+      "timestamp": "2025-09-04T05:02:36.799Z"
     },
     {
       "test": "Dashboard - Carregamento",
       "success": true,
       "details": "Dashboard carregado com sucesso",
-      "timestamp": "2025-09-04T04:26:41.152Z"
+      "timestamp": "2025-09-04T05:02:37.445Z"
     },
     {
       "test": "Dashboard - Cards",
       "success": true,
       "details": "Cards encontrados",
-      "timestamp": "2025-09-04T04:26:41.152Z"
+      "timestamp": "2025-09-04T05:02:37.445Z"
     },
     {
       "test": "Dashboard - Gráficos",
       "success": true,
       "details": "Gráficos encontrados",
-      "timestamp": "2025-09-04T04:26:41.152Z"
+      "timestamp": "2025-09-04T05:02:37.445Z"
     },
     {
       "test": "Produtos - Página carregada",
       "success": true,
       "details": "Lista de produtos encontrada",
-      "timestamp": "2025-09-04T04:26:41.537Z"
+      "timestamp": "2025-09-04T05:02:37.859Z"
     },
     {
       "test": "Produtos - CREATE - Campos",
       "success": false,
       "details": "Campos obrigatórios não encontrados",
-      "timestamp": "2025-09-04T04:26:51.636Z"
+      "timestamp": "2025-09-04T05:02:47.961Z"
     },
     {
       "test": "Produtos - READ - Busca",
       "success": true,
       "details": "Funcionalidade de busca encontrada",
-      "timestamp": "2025-09-04T04:26:52.730Z"
+      "timestamp": "2025-09-04T05:02:49.064Z"
     },
     {
       "test": "Produtos - READ - Lista",
       "success": false,
       "details": "0 produtos encontrados",
-      "timestamp": "2025-09-04T04:26:52.748Z"
+      "timestamp": "2025-09-04T05:02:49.082Z"
     },
     {
       "test": "Produtos - UPDATE - Formulário",
       "success": false,
       "details": "Formulário de edição não encontrado",
-      "timestamp": "2025-09-04T04:26:52.749Z"
+      "timestamp": "2025-09-04T05:02:49.083Z"
     },
     {
       "test": "Produtos - DELETE - Sucesso",
       "success": true,
       "details": "Produto excluído com sucesso",
-      "timestamp": "2025-09-04T04:27:03.956Z"
+      "timestamp": "2025-09-04T05:03:00.285Z"
     },
     {
       "test": "Estoque - Página carregada",
       "success": true,
       "details": "Lista de estoque encontrada",
-      "timestamp": "2025-09-04T04:27:04.436Z"
+      "timestamp": "2025-09-04T05:03:00.709Z"
     },
     {
       "test": "Estoque - CREATE - Campos",
       "success": false,
       "details": "Campos de ajuste não encontrados",
-      "timestamp": "2025-09-04T04:27:14.537Z"
+      "timestamp": "2025-09-04T05:03:10.822Z"
     },
     {
       "test": "Estoque - READ - Lista",
       "success": false,
       "details": "0 itens de estoque encontrados",
-      "timestamp": "2025-09-04T04:27:14.539Z"
+      "timestamp": "2025-09-04T05:03:10.823Z"
     },
     {
       "test": "Estoque - READ - Filtros",
       "success": true,
       "details": "Opções de filtro encontradas",
-      "timestamp": "2025-09-04T04:27:14.541Z"
+      "timestamp": "2025-09-04T05:03:10.824Z"
     },
     {
       "test": "Lojas - Página carregada",
       "success": true,
       "details": "Lista de lojas encontrada",
-      "timestamp": "2025-09-04T04:27:25.088Z"
+      "timestamp": "2025-09-04T05:03:21.352Z"
     },
     {
       "test": "Lojas - CREATE - Campos",
       "success": false,
       "details": "Campos obrigatórios não encontrados",
-      "timestamp": "2025-09-04T04:27:35.224Z"
+      "timestamp": "2025-09-04T05:03:31.499Z"
     },
     {
       "test": "Lojas - READ - Busca",
       "success": true,
       "details": "Funcionalidade de busca encontrada",
-      "timestamp": "2025-09-04T04:27:36.502Z"
+      "timestamp": "2025-09-04T05:03:32.630Z"
     },
     {
       "test": "Lojas - READ - Lista",
       "success": true,
-      "details": "7 lojas encontradas",
-      "timestamp": "2025-09-04T04:27:36.516Z"
+      "details": "8 lojas encontradas",
+      "timestamp": "2025-09-04T05:03:32.647Z"
     },
     {
       "test": "Lojas - UPDATE - Formulário",
       "success": false,
       "details": "Formulário de edição não encontrado",
-      "timestamp": "2025-09-04T04:27:46.632Z"
+      "timestamp": "2025-09-04T05:03:42.781Z"
     },
     {
       "test": "Lojas - DELETE - Sucesso",
       "success": true,
       "details": "Loja excluída com sucesso",
-      "timestamp": "2025-09-04T04:27:57.827Z"
+      "timestamp": "2025-09-04T05:03:53.990Z"
     },
     {
       "test": "Usuários - Página carregada",
       "success": true,
       "details": "Lista de usuários encontrada",
-      "timestamp": "2025-09-04T04:27:58.220Z"
+      "timestamp": "2025-09-04T05:03:54.415Z"
     },
     {
       "test": "Vendas - Página carregada",
       "success": true,
       "details": "Lista de vendas encontrada",
-      "timestamp": "2025-09-04T04:27:58.552Z"
+      "timestamp": "2025-09-04T05:03:54.783Z"
     },
     {
       "test": "Caixa - Página carregada",
       "success": false,
       "details": "Informações de caixa encontradas",
-      "timestamp": "2025-09-04T04:27:58.911Z"
+      "timestamp": "2025-09-04T05:03:55.173Z"
     },
     {
       "test": "Configurações - Página carregada",
       "success": false,
       "details": "Formulário de configurações encontrado",
-      "timestamp": "2025-09-04T04:28:09.555Z"
+      "timestamp": "2025-09-04T05:04:05.704Z"
     },
     {
       "test": "UX - Empty Buttons",
       "success": false,
       "details": "5 ocorrências: Botões sem texto ou aria-label",
-      "timestamp": "2025-09-04T04:28:09.559Z"
+      "timestamp": "2025-09-04T05:04:05.706Z"
     },
     {
       "test": "API - Login API",
       "success": false,
       "details": "Status: 404",
-      "timestamp": "2025-09-04T04:28:09.569Z"
+      "timestamp": "2025-09-04T05:04:05.710Z"
     },
     {
       "test": "API - Products API",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-09-04T04:28:09.580Z"
+      "timestamp": "2025-09-04T05:04:05.715Z"
     },
     {
       "test": "API - Stores API",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-09-04T04:28:09.587Z"
+      "timestamp": "2025-09-04T05:04:05.720Z"
     },
     {
       "test": "API - Users API",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-09-04T04:28:09.592Z"
+      "timestamp": "2025-09-04T05:04:05.724Z"
     },
     {
       "test": "API - Sales API",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-09-04T04:28:09.597Z"
+      "timestamp": "2025-09-04T05:04:05.729Z"
     },
     {
       "test": "API - Cashflow API",
       "success": true,
       "details": "Status: 200",
-      "timestamp": "2025-09-04T04:28:09.601Z"
+      "timestamp": "2025-09-04T05:04:05.733Z"
     },
     {
       "test": "Logout - Forçado",
       "success": true,
       "details": "Navegação direta para login",
-      "timestamp": "2025-09-04T04:28:19.901Z"
+      "timestamp": "2025-09-04T05:04:15.975Z"
     },
     {
       "test": "Login Caixa - Falha",
       "success": false,
       "details": "Não foi redirecionado para caixa registradora",
-      "timestamp": "2025-09-04T04:28:30.253Z"
+      "timestamp": "2025-09-04T05:04:26.263Z"
     },
     {
       "test": "Acesso Restrito - Dashboard",
       "success": true,
       "details": "Redirecionado corretamente",
-      "timestamp": "2025-09-04T04:28:31.245Z"
+      "timestamp": "2025-09-04T05:04:27.255Z"
     },
     {
       "test": "Acesso Restrito - Produtos",
       "success": true,
       "details": "Redirecionado corretamente",
-      "timestamp": "2025-09-04T04:28:32.250Z"
+      "timestamp": "2025-09-04T05:04:28.211Z"
     },
     {
       "test": "Acesso Restrito - Estoque",
       "success": true,
       "details": "Redirecionado corretamente",
-      "timestamp": "2025-09-04T04:28:33.237Z"
+      "timestamp": "2025-09-04T05:04:29.117Z"
     },
     {
       "test": "Acesso Restrito - Lojas",
       "success": true,
       "details": "Redirecionado corretamente",
-      "timestamp": "2025-09-04T04:28:34.214Z"
+      "timestamp": "2025-09-04T05:04:30.360Z"
     },
     {
       "test": "Acesso Restrito - Usuários",
       "success": true,
       "details": "Redirecionado corretamente",
-      "timestamp": "2025-09-04T04:28:35.159Z"
+      "timestamp": "2025-09-04T05:04:31.216Z"
     },
     {
       "test": "Acesso Restrito - Configurações",
       "success": true,
       "details": "Redirecionado corretamente",
-      "timestamp": "2025-09-04T04:28:36.155Z"
+      "timestamp": "2025-09-04T05:04:32.878Z"
     },
     {
       "test": "Caixa Registradora - Carregamento",
       "success": true,
       "details": "Caixa registradora carregada",
-      "timestamp": "2025-09-04T04:28:46.532Z"
+      "timestamp": "2025-09-04T05:04:43.288Z"
     },
     {
       "test": "Caixa Registradora - Busca",
       "success": false,
       "details": "Campo de busca encontrado",
-      "timestamp": "2025-09-04T04:28:46.532Z"
+      "timestamp": "2025-09-04T05:04:43.288Z"
     },
     {
       "test": "Caixa Registradora - Carrinho",
       "success": false,
       "details": "Carrinho encontrado",
-      "timestamp": "2025-09-04T04:28:46.532Z"
+      "timestamp": "2025-09-04T05:04:43.288Z"
     },
     {
       "test": "Caixa Registradora - Pagamento",
       "success": false,
       "details": "Opções de pagamento encontradas",
-      "timestamp": "2025-09-04T04:28:46.532Z"
+      "timestamp": "2025-09-04T05:04:43.288Z"
     },
     {
       "test": "UX - Forms Without Validation",
       "success": false,
       "details": "1 ocorrências: Formulários com campos obrigatórios sem validação visual",
-      "timestamp": "2025-09-04T04:28:46.534Z"
+      "timestamp": "2025-09-04T05:04:43.290Z"
     }
   ],
   "screenshots": [
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-login-page-2025-09-04T04-26-39-322Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-after-login-2025-09-04T04-26-40-677Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-dashboard-2025-09-04T04-26-41-053Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-products-page-2025-09-04T04-26-41-463Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-form-create-2025-09-04T04-26-51-551Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-search-2025-09-04T04-26-52-671Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-delete-confirmation-2025-09-04T04-26-53-755Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-deleted-2025-09-04T04-27-03-849Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-page-2025-09-04T04-27-04-365Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-form-create-2025-09-04T04-27-14-451Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-form-edit-2025-09-04T04-27-24-565Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stores-page-2025-09-04T04-27-25-023Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-form-create-2025-09-04T04-27-35-122Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-search-2025-09-04T04-27-36-271Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-form-edit-2025-09-04T04-27-46-530Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-delete-confirmation-2025-09-04T04-27-47-647Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-deleted-2025-09-04T04-27-57-745Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-users-page-2025-09-04T04-27-58-152Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-sales-page-2025-09-04T04-27-58-506Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-cash-page-2025-09-04T04-27-58-846Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-transaction-form-2025-09-04T04-28-08-933Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-settings-page-2025-09-04T04-28-09-465Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-dashboard-2025-09-04T04-28-31-245Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-produtos-2025-09-04T04-28-32-250Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-estoque-2025-09-04T04-28-33-237Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-lojas-2025-09-04T04-28-34-214Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-usuários-2025-09-04T04-28-35-159Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-configurações-2025-09-04T04-28-36-155Z.png",
-    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-cash-register-2025-09-04T04-28-46-454Z.png"
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-login-page-2025-09-04T05-02-35-195Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-after-login-2025-09-04T05-02-36-662Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-dashboard-2025-09-04T05-02-37-093Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-products-page-2025-09-04T05-02-37-785Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-form-create-2025-09-04T05-02-47-868Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-search-2025-09-04T05-02-48-998Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-delete-confirmation-2025-09-04T05-02-50-087Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-product-deleted-2025-09-04T05-03-00-182Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-page-2025-09-04T05-03-00-633Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-form-create-2025-09-04T05-03-10-731Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stock-form-edit-2025-09-04T05-03-20-846Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-stores-page-2025-09-04T05-03-21-281Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-form-create-2025-09-04T05-03-31-385Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-search-2025-09-04T05-03-32-544Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-form-edit-2025-09-04T05-03-42-660Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-delete-confirmation-2025-09-04T05-03-43-794Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-store-deleted-2025-09-04T05-03-53-890Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-users-page-2025-09-04T05-03-54-347Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-sales-page-2025-09-04T05-03-54-706Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-cash-page-2025-09-04T05-03-55-105Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-transaction-form-2025-09-04T05-04-05-194Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-settings-page-2025-09-04T05-04-05-634Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-dashboard-2025-09-04T05-04-27-255Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-produtos-2025-09-04T05-04-28-211Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-estoque-2025-09-04T05-04-29-117Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-lojas-2025-09-04T05-04-30-360Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-usuários-2025-09-04T05-04-31-216Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-restricted-configurações-2025-09-04T05-04-32-878Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-cash-register-2025-09-04T05-04-43-210Z.png"
   ],
   "recommendations": [
     "Revisar implementação dos formulários CRUD - muitos testes de criação/edição/exclusão falharam",

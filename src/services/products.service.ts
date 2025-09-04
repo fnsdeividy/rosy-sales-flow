@@ -50,7 +50,7 @@ export interface UpdateProductData {
 }
 
 export class ProductsService {
-  private baseEndpoint = '/products';
+  private baseEndpoint = '/api/v1/products';
 
   getAll = async (): Promise<Product[]> => {
     if (!apiService) {

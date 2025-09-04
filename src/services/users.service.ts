@@ -54,7 +54,7 @@ export interface UsersResponse {
 }
 
 class UsersService {
-  private readonly baseEndpoint = '/users';
+  private readonly baseEndpoint = '/api/v1/users';
 
   async getUsers(filters: UsersFilters = {}): Promise<ApiResponse<UsersResponse>> {
     const params = new URLSearchParams();

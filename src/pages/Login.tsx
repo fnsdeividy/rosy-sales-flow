@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/use-toast';
 
 export function Login() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -23,7 +23,46 @@ export function Login() {
 
     try {
       await login(formData.email, formData.password);
-      navigate('/dashboard');
+
+      // Aguardar um momento para o contexto ser atualizado
+      setTimeout(() => {
+        // Tentar obter o role do token JWT
+        const authData = localStorage.getItem('auth_token');
+        let userRole = 'user'; // default
+
+        if (authData) {
+          try {
+            // Decodificar o JWT para obter o role
+            const tokenPayload = JSON.parse(atob(authData.split('.')[1]));
+            userRole = tokenPayload.role || 'user';
+          } catch (error) {
+            console.warn('Erro ao decodificar token JWT:', error);
+          }
+        }
+
+        // Redirecionamento baseado no role do usuário
+        if (userRole === 'cashier' || userRole === 'caixa' || userRole === 'operador') {
+          navigate('/caixa-registradora');
+          toast({
+            title: 'Login realizado com sucesso!',
+            description: 'Redirecionando para a caixa registradora...',
+          });
+        } else if (userRole === 'admin' || userRole === 'manager' || userRole === 'administrador') {
+          navigate('/dashboard');
+          toast({
+            title: 'Login realizado com sucesso!',
+            description: 'Redirecionando para o dashboard...',
+          });
+        } else {
+          // Role 'user' ou outros - vai para dashboard por padrão
+          navigate('/dashboard');
+          toast({
+            title: 'Login realizado com sucesso!',
+            description: 'Bem-vindo ao sistema!',
+          });
+        }
+      }, 200);
+
     } catch (error) {
       let errorMessage = 'Verifique suas credenciais e tente novamente.';
 

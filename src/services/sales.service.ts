@@ -67,7 +67,7 @@ export interface SalesResponse {
 }
 
 class SalesService {
-  private readonly baseEndpoint = '/sales';
+  private readonly baseEndpoint = '/api/v1/sales';
 
   async getSales(filters: SalesFilters = {}): Promise<ApiResponse<SalesResponse>> {
     const params = new URLSearchParams();

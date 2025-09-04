@@ -74,7 +74,7 @@ export interface CashFlowSummary {
 }
 
 class CashFlowService {
-  private readonly baseEndpoint = '/cashflow';
+  private readonly baseEndpoint = '/api/v1/cashflow';
 
   async getTransactions(filters: TransactionsFilters = {}): Promise<ApiResponse<TransactionsResponse>> {
     const params = new URLSearchParams();

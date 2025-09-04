@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Fetch profile from backend to validate token and get role
       const profile = await apiService.get<{ id: string; email: string; name: string; role: string; roles?: string[] }>(
-        '/auth/me'
+        '/api/v1/auth/me'
       );
 
       if (profile?.data) {
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       // Call backend login
       const loginResp = await apiService.post<{ user: any; token: string }>(
-        '/auth/login',
+        '/api/v1/auth/login',
         { email, password }
       );
 
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Se não, busque o perfil
       const profile = await apiService.get<{ id: string; email: string; name: string; role: string }>(
-        '/auth/me'
+        '/api/v1/auth/me'
       );
 
       if (!profile?.data) {

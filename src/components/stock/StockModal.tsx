@@ -176,14 +176,16 @@ export function StockModal({ isOpen, onClose, onSave, stock, isLoading = false }
           <div className="grid gap-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="productId">Produto *</Label>
+                <Label htmlFor="productId" className="text-sm font-medium">
+                  Produto <span className="text-red-500">*</span>
+                </Label>
                 <Select
                   value={formData.productId}
                   onValueChange={(value) =>
                     setFormData({ ...formData, productId: value })
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className={`${!formData.productId.trim() ? 'border-red-300 focus:border-red-500' : 'border-gray-300'}`}>
                     <SelectValue placeholder="Selecione um produto" />
                   </SelectTrigger>
                   <SelectContent>
@@ -194,6 +196,9 @@ export function StockModal({ isOpen, onClose, onSave, stock, isLoading = false }
                     ))}
                   </SelectContent>
                 </Select>
+                {!formData.productId.trim() && (
+                  <p className="text-red-500 text-xs mt-1">Produto é obrigatório</p>
+                )}
                 {selectedProduct && (
                   <p className="text-sm text-muted-foreground">
                     Categoria: {selectedProduct.category || "N/A"}

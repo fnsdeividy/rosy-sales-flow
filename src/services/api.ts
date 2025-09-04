@@ -72,7 +72,7 @@ class ApiService {
     options: RequestInit = {},
     retryCount = 0
   ): Promise<ApiResponse<T>> {
-    const url = `${this.baseURL}/api/v1${endpoint}`;
+    const url = `${this.baseURL}${endpoint}`;
 
     const defaultHeaders: HeadersInit = {
       'Content-Type': 'application/json',
@@ -203,7 +203,7 @@ class ApiService {
   // Método para verificar se a API está disponível
   async healthCheck(): Promise<boolean> {
     try {
-      const response = await fetch(`${this.baseURL}/health`, {
+      const response = await fetch(`${this.baseURL}/api/v1/health`, {
         method: 'GET',
         signal: AbortSignal.timeout(5000) // 5 segundos timeout
       });

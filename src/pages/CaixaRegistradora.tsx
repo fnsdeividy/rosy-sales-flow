@@ -21,8 +21,10 @@ import {
 } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
 import { useSales } from "@/hooks/use-sales";
+import { useCashFlow } from "@/hooks/use-cashflow";
 import { Product } from "@/services/products.service";
 import { CreateSaleRequest } from "@/services/sales.service";
+import { CreateTransactionRequest } from "@/services/cashflow.service";
 import {
   Select,
   SelectContent,
@@ -50,6 +52,7 @@ export default function CaixaRegistradora() {
 
   const { products, isLoading: productsLoading } = useProducts();
   const { createSale, isCreating } = useSales();
+  const { createTransaction } = useCashFlow();
 
 
 
@@ -174,7 +177,24 @@ export default function CaixaRegistradora() {
         notes: discount > 0 ? `Desconto aplicado: ${discount}%` : undefined
       };
 
-      await createSale(saleData);
+      const sale = await createSale(saleData);
+
+      // Criar transação automática no cashflow
+      try {
+        const transactionData: CreateTransactionRequest = {
+          type: 'income',
+          category: 'Vendas',
+          description: `Venda ${sale.data?.id || 'N/A'} - ${customerName || 'Cliente Avulso'}`,
+          amount: total,
+          date: new Date().toISOString().split('T')[0],
+          notes: `Método: ${selectedPaymentMethod}${discount > 0 ? ` | Desconto: ${discount}%` : ''}`
+        };
+
+        await createTransaction(transactionData);
+      } catch (transactionError) {
+        console.warn('Erro ao criar transação no cashflow:', transactionError);
+        // Não bloquear a venda por erro no cashflow
+      }
 
       toast({
         title: "Venda finalizada!",
@@ -194,7 +214,7 @@ export default function CaixaRegistradora() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="h-screen flex flex-col bg-gray-50" data-testid="cash-register">
       {/* Header */}
       <div className="bg-green-600 text-white p-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -225,6 +245,7 @@ export default function CaixaRegistradora() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 autoFocus
+                data-testid="product-search"
               />
             </div>
             <div className="flex gap-2 mt-3">
@@ -264,11 +285,12 @@ export default function CaixaRegistradora() {
                   return (
                     <Card
                       key={product.id}
-                      className={`cursor-pointer transition-shadow border-2 ${isAvailable
+                      className={`cursor-pointer transition-shadow border-2 product-card ${isAvailable
                         ? 'hover:shadow-md hover:border-green-500'
                         : 'opacity-50 cursor-not-allowed border-gray-300'
                         }`}
                       onClick={() => isAvailable && addToCart(product)}
+                      data-testid={`product-${product.id}`}
                     >
                       <CardContent className="p-3">
                         <div className="text-sm font-medium text-gray-900 truncate">
@@ -301,7 +323,7 @@ export default function CaixaRegistradora() {
         </div>
 
         {/* Painel do Carrinho (Direita) */}
-        <div className="w-1/2 bg-white flex flex-col">
+        <div className="w-1/2 bg-white flex flex-col" data-testid="cart">
           {/* Header do Carrinho */}
           <div className="p-4 border-b border-gray-200">
             <div className="flex items-center justify-between">
@@ -422,7 +444,7 @@ export default function CaixaRegistradora() {
             <div>
               <label className="text-sm font-medium text-gray-700">Forma de Pagamento</label>
               <Select value={selectedPaymentMethod} onValueChange={(value: any) => setSelectedPaymentMethod(value)}>
-                <SelectTrigger className="mt-1">
+                <SelectTrigger className="mt-1" data-testid="payment-method">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
