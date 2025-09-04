@@ -31,7 +31,6 @@ export interface CreateStockData {
   minStockLevel: number;
   maxStockLevel?: number;
   location?: string;
-  status?: string;
 }
 
 export interface UpdateStockData extends Partial<CreateStockData> {

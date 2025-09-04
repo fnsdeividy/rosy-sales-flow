@@ -20,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/auth-context";
 
 const menuItems = [
   {
@@ -74,6 +75,17 @@ const managementItems = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const { user } = useAuth();
+
+  // Filtrar itens baseado no role do usuário
+  const filteredMenuItems = menuItems.filter(item => {
+    if (item.title === "Estoque" && user?.role !== 'admin') {
+      return false;
+    }
+    return true;
+  });
+
+  const filteredManagementItems = user?.role === 'admin' ? managementItems : [];
 
   return (
     <Sidebar>
@@ -91,7 +103,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Principal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {filteredMenuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
@@ -113,7 +125,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Gestão</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {managementItems.map((item) => (
+              {filteredManagementItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild

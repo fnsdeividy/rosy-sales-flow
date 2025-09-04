@@ -3,6 +3,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/contexts/auth-context';
 import { PrivateRoute } from '@/components/layout/PrivateRoute';
 import { PublicRoute } from '@/components/layout/PublicRoute';
+import { RoleRoute } from '@/components/layout/RoleRoute';
+import { RoleBasedRedirect } from '@/components/layout/RoleBasedRedirect';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Login } from '@/pages/Login';
 import { Dashboard } from '@/pages/Dashboard';
@@ -66,9 +68,11 @@ function App() {
             path="/estoque"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Estoque />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Estoque />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
@@ -104,9 +108,11 @@ function App() {
             path="/usuarios"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Usuarios />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Usuarios />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
@@ -114,9 +120,11 @@ function App() {
             path="/lojas"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Lojas />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Lojas />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
@@ -124,16 +132,18 @@ function App() {
             path="/configuracoes"
             element={
               <PrivateRoute>
-                <AppLayout>
-                  <Configuracoes />
-                </AppLayout>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Configuracoes />
+                  </AppLayout>
+                </RoleRoute>
               </PrivateRoute>
             }
           />
 
           {/* Redirecionamentos */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<RoleBasedRedirect />} />
+          <Route path="*" element={<RoleBasedRedirect />} />
         </Routes>
         <Toaster />
       </AuthProvider>

@@ -135,7 +135,14 @@ export function StockModal({ isOpen, onClose, onSave, stock, isLoading = false }
     try {
       const stockData = stock
         ? { ...formData, id: stock.id } as UpdateStockData
-        : formData as CreateStockData;
+        : {
+          productId: formData.productId,
+          storeId: formData.storeId,
+          quantity: formData.quantity,
+          minStockLevel: formData.minStockLevel,
+          maxStockLevel: formData.maxStockLevel,
+          location: formData.location,
+        } as CreateStockData;
 
       await onSave(stockData);
       onClose();

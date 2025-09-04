@@ -78,11 +78,43 @@ class UsersService {
   }
 
   async createUser(userData: CreateUserRequest): Promise<ApiResponse<User>> {
-    return apiService.post<User>(this.baseEndpoint, userData);
+    // Converter name para firstName e lastName
+    const nameParts = userData.name.trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+
+    // Criar objeto com apenas campos válidos para o backend
+    const backendData = {
+      email: userData.email,
+      password: userData.password,
+      firstName,
+      lastName,
+      phone: userData.phone || undefined,
+    };
+
+    return apiService.post<User>(this.baseEndpoint, backendData);
   }
 
   async updateUser(id: string, userData: UpdateUserRequest): Promise<ApiResponse<User>> {
-    return apiService.put<User>(`${this.baseEndpoint}/${id}`, userData);
+    // Criar objeto com apenas campos válidos para o backend
+    const backendData: any = {};
+
+    // Adicionar campos válidos apenas se estiverem presentes
+    if (userData.email !== undefined) {
+      backendData.email = userData.email;
+    }
+
+    if (userData.name !== undefined) {
+      const nameParts = userData.name.trim().split(' ');
+      backendData.firstName = nameParts[0] || '';
+      backendData.lastName = nameParts.slice(1).join(' ') || '';
+    }
+
+    if (userData.status !== undefined) {
+      backendData.isActive = userData.status === 'active';
+    }
+
+    return apiService.put<User>(`${this.baseEndpoint}/${id}`, backendData);
   }
 
   async deleteUser(id: string): Promise<ApiResponse<void>> {
