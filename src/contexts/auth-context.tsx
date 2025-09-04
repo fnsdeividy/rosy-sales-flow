@@ -64,19 +64,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   async function login(email: string, password: string) {
     try {
       // Call backend login
-      const loginResp = await apiService.post<{ user: any; access_token: string }>(
+      const loginResp = await apiService.post<{ user: any; token: string }>(
         '/auth/login',
         { email, password }
       );
 
-      const accessToken = loginResp?.data?.access_token;
-      if (!accessToken) {
+      if (!loginResp?.data) {
         throw new Error('Invalid login response');
       }
 
-      localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, accessToken);
+      const { token, user: userData } = loginResp.data;
 
-      // Fetch profile to obtain normalized name and primary role
+      if (!token) {
+        throw new Error('Token not found in response');
+      }
+
+      localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, token);
+
+      // Se o usuário já veio na resposta do login, use-o
+      if (userData?.id && userData?.email && userData?.name && userData?.role) {
+        const authenticatedUser: User = {
+          id: userData.id,
+          email: userData.email,
+          name: userData.name,
+          role: userData.role,
+        };
+        setUser(authenticatedUser);
+        return;
+      }
+
+      // Se não, busque o perfil
       const profile = await apiService.get<{ id: string; email: string; name: string; role: string }>(
         '/auth/me'
       );

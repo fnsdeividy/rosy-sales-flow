@@ -25,11 +25,40 @@ export function Login() {
       await login(formData.email, formData.password);
       navigate('/dashboard');
     } catch (error) {
+      let errorMessage = 'Verifique suas credenciais e tente novamente.';
+
+      if (error instanceof Error) {
+        // Mensagens de erro específicas
+        switch (error.message) {
+          case 'Token not found in response':
+            errorMessage = 'Erro na resposta do servidor. Tente novamente.';
+            break;
+          case 'Unable to load user profile':
+            errorMessage = 'Não foi possível carregar o perfil do usuário.';
+            break;
+          case 'Invalid login response':
+            errorMessage = 'Resposta inválida do servidor.';
+            break;
+          case 'Credenciais inválidas':
+            errorMessage = 'Email ou senha incorretos.';
+            break;
+          default:
+            if (error.message.includes('Network Error')) {
+              errorMessage = 'Erro de conexão. Verifique sua internet.';
+            }
+        }
+      }
+
       toast({
         variant: 'destructive',
         title: 'Erro ao fazer login',
-        description: 'Verifique suas credenciais e tente novamente.',
+        description: errorMessage,
       });
+
+      // Log detalhado em desenvolvimento
+      if (import.meta.env.DEV) {
+        console.error('Login error details:', error);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -55,6 +84,8 @@ export function Login() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required
+                autoComplete="email"
+                disabled={isLoading}
               />
             </div>
             <div className="space-y-2">
@@ -65,6 +96,8 @@ export function Login() {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 required
+                autoComplete="current-password"
+                disabled={isLoading}
               />
             </div>
           </CardContent>

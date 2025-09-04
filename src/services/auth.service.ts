@@ -23,19 +23,23 @@ export interface AuthResponse {
 
 export class AuthService {
   async signIn(credentials: SignInData): Promise<AuthResponse> {
-    const response = await apiService.post<AuthResponse>('/auth/signin', credentials);
+    const response = await apiService.post<AuthResponse>('/auth/login', credentials);
 
-    // Salvar token no localStorage
-    localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, response.data.token);
+    if (response.data?.token) {
+      // Salvar token no localStorage
+      localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, response.data.token);
+    }
 
     return response.data;
   }
 
   async signUp(userData: SignUpData): Promise<AuthResponse> {
-    const response = await apiService.post<AuthResponse>('/auth/signup', userData);
+    const response = await apiService.post<AuthResponse>('/auth/register', userData);
 
-    // Salvar token no localStorage
-    localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, response.data.token);
+    if (response.data?.token) {
+      // Salvar token no localStorage
+      localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, response.data.token);
+    }
 
     return response.data;
   }
@@ -46,7 +50,11 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    return !!localStorage.getItem(APP_CONFIG.AUTH.TOKEN_KEY);
+    const token = this.getToken();
+    if (!token) return false;
+
+    // Verificar se o token está expirado
+    return !this.isTokenExpired();
   }
 
   getToken(): string | null {
@@ -67,6 +75,7 @@ export class AuthService {
       const expiry = payload.exp * 1000; // Converter para milissegundos
       return Date.now() >= expiry;
     } catch (error) {
+      console.error('Erro ao verificar expiração do token:', error);
       return true;
     }
   }
@@ -81,13 +90,27 @@ export class AuthService {
         refreshToken,
       });
 
-      localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, response.data.token);
-      return true;
+      if (response.data?.token) {
+        localStorage.setItem(APP_CONFIG.AUTH.TOKEN_KEY, response.data.token);
+        return true;
+      }
+      return false;
     } catch (error) {
+      console.error('Erro ao renovar token:', error);
       this.signOut();
+      return false;
+    }
+  }
+
+  // Verificar status da autenticação
+  async checkAuthStatus(): Promise<boolean> {
+    try {
+      const response = await apiService.get('/auth/status');
+      return response.status === 200;
+    } catch (error) {
       return false;
     }
   }
 }
 
-export const authService = new AuthService(); 
+export const authService = new AuthService();

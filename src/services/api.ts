@@ -1,4 +1,5 @@
 import { APP_CONFIG } from '@/config/app.config';
+import { authService } from './auth.service';
 
 export interface ApiResponse<T = any> {
   data: T;
@@ -15,15 +16,61 @@ export interface ApiError {
 class ApiService {
   private baseURL: string;
   private timeout: number;
+  private isRefreshing: boolean = false;
+  private failedQueue: Array<{
+    resolve: (token: string) => void;
+    reject: (error: any) => void;
+  }> = [];
 
   constructor() {
     this.baseURL = APP_CONFIG.API.BASE_URL;
     this.timeout = APP_CONFIG.API.TIMEOUT;
   }
 
+  private processQueue(error: any = null, token: string | null = null) {
+    this.failedQueue.forEach(promise => {
+      if (error) {
+        promise.reject(error);
+      } else if (token) {
+        promise.resolve(token);
+      }
+    });
+
+    this.failedQueue = [];
+  }
+
+  private async handleTokenRefresh(): Promise<string | null> {
+    try {
+      if (!this.isRefreshing) {
+        this.isRefreshing = true;
+        const success = await authService.refreshToken();
+        this.isRefreshing = false;
+
+        if (success) {
+          const newToken = authService.getToken();
+          this.processQueue(null, newToken);
+          return newToken;
+        } else {
+          this.processQueue(new Error('Failed to refresh token'));
+          return null;
+        }
+      }
+
+      // Se já estiver renovando, aguardar na fila
+      return new Promise((resolve, reject) => {
+        this.failedQueue.push({ resolve, reject });
+      });
+    } catch (error) {
+      this.isRefreshing = false;
+      this.processQueue(error);
+      throw error;
+    }
+  }
+
   private async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+    retryCount = 0
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseURL}/api/v1${endpoint}`;
 
@@ -64,6 +111,24 @@ class ApiService {
       });
 
       clearTimeout(timeoutId);
+
+      // Tratar erro de autenticação
+      if (response.status === 401) {
+        // Se não for uma rota de autenticação e o token estiver expirado
+        if (!endpoint.includes('/auth') && authService.isTokenExpired()) {
+          if (retryCount < APP_CONFIG.API.RETRY_ATTEMPTS) {
+            const newToken = await this.handleTokenRefresh();
+            if (newToken) {
+              // Tentar novamente com o novo token
+              return this.request<T>(endpoint, options, retryCount + 1);
+            }
+          }
+          // Se não conseguir renovar o token, fazer logout
+          authService.signOut();
+          window.location.href = '/login';
+          throw new Error('Sessão expirada. Por favor, faça login novamente.');
+        }
+      }
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -149,4 +214,4 @@ class ApiService {
   }
 }
 
-export const apiService = new ApiService(); 
+export const apiService = new ApiService();

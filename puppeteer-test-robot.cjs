@@ -116,7 +116,7 @@ class RosySalesFlowTestRobot {
 
       if (emailInput && passwordInput) {
         await emailInput.type('admin@example.com');
-        await passwordInput.type('password123');
+        await passwordInput.type('admin123');
 
         // Clicar no botão de login
         const loginButton = await this.page.$('button[type="submit"], button');
@@ -858,7 +858,7 @@ class RosySalesFlowTestRobot {
 
       if (emailInput && passwordInput) {
         await emailInput.type('caixa@example.com');
-        await passwordInput.type('password123');
+        await passwordInput.type('test123');
 
         // Clicar no botão de login
         const loginButton = await this.page.$('button[type="submit"], button');
