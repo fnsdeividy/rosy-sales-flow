@@ -78,7 +78,6 @@ class CashFlowService {
 
   constructor() {
     this.baseEndpoint = '/api/v1/cashflow';
-    console.log('🔧 Debug - CashFlowService baseEndpoint initialized:', this.baseEndpoint);
   }
 
   async getTransactions(filters: TransactionsFilters = {}): Promise<ApiResponse<TransactionsResponse>> {
@@ -99,14 +98,7 @@ class CashFlowService {
   }
 
   async createTransaction(transactionData: CreateTransactionRequest): Promise<ApiResponse<Transaction>> {
-    console.log('🔧 Debug - baseEndpoint:', this.baseEndpoint);
-    console.log('🔧 Debug - transactionData:', transactionData);
-
-    // Test direto
-    const testEndpoint = '/api/v1/cashflow';
-    console.log('🔧 Debug - testEndpoint:', testEndpoint);
-
-    return apiService.post<Transaction>(testEndpoint, transactionData);
+    return apiService.post<Transaction>(this.baseEndpoint, transactionData);
   }
 
   async updateTransaction(id: string, transactionData: UpdateTransactionRequest): Promise<ApiResponse<Transaction>> {

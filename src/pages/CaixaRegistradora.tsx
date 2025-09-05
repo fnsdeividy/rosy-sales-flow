@@ -228,41 +228,12 @@ export default function CaixaRegistradora() {
     .filter(t => t.type === 'expense') // Inclui sangrias e saídas
     .reduce((sum, t) => sum + t.amount, 0);
 
-  // Debug logs
-  console.log('🔧 Debug Caixa Registradora:');
-  console.log('- openingBalance:', openingBalance);
-  console.log('- cashSales:', cashSales);
-  console.log('- todayIncome:', todayIncome);
-  console.log('- todayExpenses:', todayExpenses);
-  console.log('- todayTransactions:', todayTransactions);
-  console.log('- transactions (all):', transactions);
-
-  // Debug específico para sangrias
+  // Calcular sangrias e saídas para o cálculo do caixa
   const sangrias = todayTransactions.filter(t => t.type === 'expense' && t.category === 'Sangria');
   const saidas = todayTransactions.filter(t => t.type === 'expense' && t.category === 'Saída');
-  console.log('🩸 Sangrias encontradas:', sangrias);
-  console.log('🚪 Saídas encontradas:', saidas);
-  console.log('💰 Total sangrias:', sangrias.reduce((sum, t) => sum + t.amount, 0));
-  console.log('💸 Total saídas:', saidas.reduce((sum, t) => sum + t.amount, 0));
-
-  // Função temporária para debug
-  const debugTransactions = () => {
-    console.log('🔍 DEBUG MANUAL - Data de hoje:', today);
-    console.log('🔍 DEBUG MANUAL - Todas as transações:', transactions);
-    console.log('🔍 DEBUG MANUAL - Transações de hoje:', todayTransactions);
-    console.log('🔍 DEBUG MANUAL - Sangrias:', sangrias);
-    console.log('🔍 DEBUG MANUAL - Saídas:', saidas);
-
-    // Debug das datas das transações
-    transactions.forEach((t, i) => {
-      const transactionDate = new Date(t.date).toISOString().split('T')[0];
-      console.log(`📅 Transação ${i + 1}: ${t.description} - Data: ${transactionDate} (hoje: ${today}) - Match: ${transactionDate === today}`);
-    });
-  };
 
   // Cálculo correto do saldo esperado: Abertura + Vendas em Dinheiro + Outras Entradas - Saídas/Sangrias
   const expectedCash = openingBalance + cashSales + todayIncome - todayExpenses;
-  console.log('- expectedCash:', expectedCash);
 
   // Funções para operações de caixa
   const handleOpenCashRegister = async () => {
@@ -572,13 +543,6 @@ export default function CaixaRegistradora() {
           )}
 
           {/* Botão de Logout */}
-          <Button
-            size="sm"
-            className="bg-purple-600 hover:bg-purple-700 text-white border-0 shadow-md mr-2"
-            onClick={debugTransactions}
-          >
-            Debug
-          </Button>
           <Button
             size="sm"
             className="bg-gray-700 hover:bg-gray-800 text-white border-0 shadow-md"

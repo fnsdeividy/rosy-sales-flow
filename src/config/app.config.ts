@@ -5,7 +5,7 @@ export const APP_CONFIG = {
 
   // Configurações da API
   API: {
-    BASE_URL: 'http://localhost:3001', // Temporariamente hardcoded para debug
+    BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:3001',
     TIMEOUT: 10000, // 10 segundos
     RETRY_ATTEMPTS: 3,
   },
