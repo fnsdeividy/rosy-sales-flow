@@ -43,7 +43,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <SidebarTrigger />
-              <h1 className="text-2xl font-bold text-gray-900">Rosy Sales Flow</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Produtos de Limpeza PDV</h1>
             </div>
 
             <div className="flex items-center space-x-4">

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Iniciando processo de deploy do Rosy Sales Flow..."
+echo "🚀 Iniciando processo de deploy do Produtos de Limpeza PDV..."
 
 # Cores para output
 RED='\033[0;31m'

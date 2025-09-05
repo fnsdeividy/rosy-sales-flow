@@ -1,4 +1,4 @@
-# Integração com Backend - Rosy Sales Flow
+# Integração com Backend - Produtos de Limpeza PDV
 
 Este documento descreve como configurar e integrar o frontend com o backend.
 

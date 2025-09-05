@@ -1,11 +1,11 @@
 export const APP_CONFIG = {
   // Configurações da aplicação
-  APP_NAME: 'Rosy Sales Flow',
+  APP_NAME: 'Produtos de Limpeza PDV',
   APP_VERSION: '1.0.0',
 
   // Configurações da API
   API: {
-    BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:3001',
+    BASE_URL: 'http://localhost:3001', // Temporariamente hardcoded para debug
     TIMEOUT: 10000, // 10 segundos
     RETRY_ATTEMPTS: 3,
   },

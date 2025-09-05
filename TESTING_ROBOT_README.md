@@ -1,6 +1,6 @@
-# 🤖 Robô de Testes Automatizados - Rosy Sales Flow
+# 🤖 Robô de Testes Automatizados - Produtos de Limpeza PDV
 
-Este robô em Puppeteer testa automaticamente toda a aplicação Rosy Sales Flow, simulando o comportamento de usuários reais e verificando todas as funcionalidades do sistema.
+Este robô em Puppeteer testa automaticamente toda a aplicação Produtos de Limpeza PDV, simulando o comportamento de usuários reais e verificando todas as funcionalidades do sistema.
 
 ## 📋 Funcionalidades Testadas
 

@@ -1,6 +1,6 @@
-# 🧪 Sistema de Testes - Rosy Sales Flow
+# 🧪 Sistema de Testes - Produtos de Limpeza PDV
 
-Este documento descreve o sistema completo de testes implementado para o projeto Rosy Sales Flow, desenvolvido com padrões de senior developer.
+Este documento descreve o sistema completo de testes implementado para o projeto Produtos de Limpeza PDV, desenvolvido com padrões de senior developer.
 
 ## 📋 Visão Geral
 

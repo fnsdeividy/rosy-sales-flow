@@ -1,4 +1,4 @@
-# 🚀 Guia de Deploy - Rosy Sales Flow
+# 🚀 Guia de Deploy - Produtos de Limpeza PDV
 
 ## 📋 Pré-requisitos
 
@@ -78,7 +78,7 @@ Na configuração do projeto, adicione:
 
 ```
 VITE_API_URL=https://rosy-sales-backend.onrender.com
-VITE_APP_NAME=Rosy Sales Flow
+VITE_APP_NAME=Produtos de Limpeza PDV
 VITE_APP_VERSION=1.0.0
 ```
 
@@ -170,7 +170,7 @@ No Render Dashboard, vá no seu serviço backend:
 
 ## 🎉 Deploy Concluído!
 
-Seu sistema Rosy Sales Flow está agora em produção:
+Seu sistema Produtos de Limpeza PDV está agora em produção:
 - **Frontend**: https://seu-projeto.vercel.app
 - **Backend**: https://rosy-sales-backend.onrender.com
 

@@ -1,4 +1,4 @@
-# 🚀 Deploy Rápido - Rosy Sales Flow
+# 🚀 Deploy Rápido - Produtos de Limpeza PDV
 
 ## ⚡ Deploy em 5 Minutos
 
