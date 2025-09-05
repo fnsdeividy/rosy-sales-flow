@@ -18,11 +18,20 @@ import {
   TrendingUp,
   Settings,
   Wallet,
+  Factory,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
 
-const menuItems = [
+interface MenuItem {
+  title: string;
+  url: string;
+  icon: any;
+  disabled?: boolean;
+  badge?: string;
+}
+
+const menuItems: MenuItem[] = [
   {
     title: "Dashboard",
     url: "/",
@@ -44,6 +53,11 @@ const menuItems = [
     icon: TrendingUp,
   },
   {
+    title: "Produção",
+    url: "/producao",
+    icon: Factory,
+  },
+  {
     title: "Caixa",
     url: "/caixa",
     icon: Wallet,
@@ -52,10 +66,12 @@ const menuItems = [
     title: "Notas Fiscais",
     url: "/notas-fiscais",
     icon: Receipt,
+    disabled: true,
+    badge: "(em breve)",
   },
 ];
 
-const managementItems = [
+const managementItems: MenuItem[] = [
   {
     title: "Usuários",
     url: "/usuarios",
@@ -79,7 +95,7 @@ export function AppSidebar() {
 
   // Filtrar itens baseado no role do usuário
   const filteredMenuItems = menuItems.filter(item => {
-    if (item.title === "Estoque" && user?.role !== 'admin') {
+    if ((item.title === "Estoque" || item.title === "Produção") && user?.role !== 'admin') {
       return false;
     }
     return true;
@@ -106,14 +122,26 @@ export function AppSidebar() {
               {filteredMenuItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    asChild
+                    asChild={!item.disabled}
                     isActive={location.pathname === item.url}
-                    className="transition-colors"
+                    className={`transition-colors ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
-                    <Link to={item.url} className="flex items-center gap-3">
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
-                    </Link>
+                    {item.disabled ? (
+                      <div className="flex items-center gap-3 justify-between w-full">
+                        <div className="flex items-center gap-3">
+                          <item.icon className="h-4 w-4" />
+                          <span>{item.title}</span>
+                        </div>
+                        {item.badge && (
+                          <span className="text-xs text-muted-foreground">{item.badge}</span>
+                        )}
+                      </div>
+                    ) : (
+                      <Link to={item.url} className="flex items-center gap-3">
+                        <item.icon className="h-4 w-4" />
+                        <span>{item.title}</span>
+                      </Link>
+                    )}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

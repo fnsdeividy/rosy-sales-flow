@@ -1,0 +1,547 @@
+{
+  "summary": {
+    "totalTests": 37,
+    "passedTests": 23,
+    "failedTests": 14,
+    "successRate": "62.16%",
+    "timestamp": "2025-09-05T16:29:51.380Z",
+    "module": "Produção e Apuração de Custo Unitário"
+  },
+  "categories": [
+    {
+      "category": "Acesso e Interface",
+      "total": 11,
+      "passed": 9,
+      "failed": 2,
+      "successRate": "81.82%",
+      "tests": [
+        {
+          "test": "Produção - Acesso",
+          "success": true,
+          "details": "Página de produção acessível",
+          "timestamp": "2025-09-05T16:29:45.999Z"
+        },
+        {
+          "test": "Produção - Interface",
+          "success": true,
+          "details": "Abas de navegação encontradas",
+          "timestamp": "2025-09-05T16:29:45.999Z"
+        },
+        {
+          "test": "Produção - Aba Matérias-Primas",
+          "success": true,
+          "details": "Aba Matérias-Primas encontrada",
+          "timestamp": "2025-09-05T16:29:46.000Z"
+        },
+        {
+          "test": "Produção - Aba Receitas",
+          "success": true,
+          "details": "Aba Receitas encontrada",
+          "timestamp": "2025-09-05T16:29:46.000Z"
+        },
+        {
+          "test": "Produção - Aba Ordens",
+          "success": true,
+          "details": "Aba Ordens encontrada",
+          "timestamp": "2025-09-05T16:29:46.001Z"
+        },
+        {
+          "test": "Produção - Aba Relatórios",
+          "success": true,
+          "details": "Aba Relatórios encontrada",
+          "timestamp": "2025-09-05T16:29:46.001Z"
+        },
+        {
+          "test": "Produção - BOM - Aba",
+          "success": true,
+          "details": "Aba de receitas acessível",
+          "timestamp": "2025-09-05T16:29:48.778Z"
+        },
+        {
+          "test": "Produção - Ordens - Aba",
+          "success": true,
+          "details": "Aba de ordens acessível",
+          "timestamp": "2025-09-05T16:29:49.839Z"
+        },
+        {
+          "test": "Produção - Ordens - Interface",
+          "success": false,
+          "details": "Interface de ordens encontrada",
+          "timestamp": "2025-09-05T16:29:49.840Z"
+        },
+        {
+          "test": "Produção - Relatórios - Aba",
+          "success": true,
+          "details": "Aba de relatórios acessível",
+          "timestamp": "2025-09-05T16:29:50.964Z"
+        },
+        {
+          "test": "Produção - Relatórios - Interface",
+          "success": false,
+          "details": "Interface de relatórios encontrada",
+          "timestamp": "2025-09-05T16:29:50.967Z"
+        }
+      ]
+    },
+    {
+      "category": "CRUD Matérias-Primas",
+      "total": 5,
+      "passed": 1,
+      "failed": 4,
+      "successRate": "20.00%",
+      "tests": [
+        {
+          "test": "Produção - Material CREATE - Campos",
+          "success": false,
+          "details": "Campos obrigatórios não encontrados",
+          "timestamp": "2025-09-05T16:29:47.218Z"
+        },
+        {
+          "test": "Produção - Material READ - Busca",
+          "success": false,
+          "details": "Campo de busca não encontrado",
+          "timestamp": "2025-09-05T16:29:47.219Z"
+        },
+        {
+          "test": "Produção - Material READ - Lista",
+          "success": true,
+          "details": "2 matérias-primas encontradas",
+          "timestamp": "2025-09-05T16:29:47.227Z"
+        },
+        {
+          "test": "Produção - Material UPDATE - Botão",
+          "success": false,
+          "details": "Botão de edição não encontrado",
+          "timestamp": "2025-09-05T16:29:47.229Z"
+        },
+        {
+          "test": "Produção - Material DELETE - Botão",
+          "success": false,
+          "details": "Botão de exclusão não encontrado",
+          "timestamp": "2025-09-05T16:29:47.230Z"
+        }
+      ]
+    },
+    {
+      "category": "Gestão de Lotes",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "successRate": "100.00%",
+      "tests": [
+        {
+          "test": "Produção - Lotes - Gestão",
+          "success": true,
+          "details": "Interface de lotes encontrada",
+          "timestamp": "2025-09-05T16:29:47.231Z"
+        }
+      ]
+    },
+    {
+      "category": "Receitas e BOM",
+      "total": 5,
+      "passed": 3,
+      "failed": 2,
+      "successRate": "60.00%",
+      "tests": [
+        {
+          "test": "Produção - BOM - Aba",
+          "success": true,
+          "details": "Aba de receitas acessível",
+          "timestamp": "2025-09-05T16:29:48.778Z"
+        },
+        {
+          "test": "Produção - BOM - Botão Adicionar",
+          "success": false,
+          "details": "Botão de nova receita encontrado",
+          "timestamp": "2025-09-05T16:29:48.778Z"
+        },
+        {
+          "test": "Produção - BOM - Botão Escalar",
+          "success": false,
+          "details": "Botão de escalar receita encontrado",
+          "timestamp": "2025-09-05T16:29:48.778Z"
+        },
+        {
+          "test": "API Produção - BOM Create API",
+          "success": true,
+          "details": "POST /production/bom - Status: 404 Not Found",
+          "timestamp": "2025-09-05T16:29:51.145Z"
+        },
+        {
+          "test": "API Produção - Recipe Scaling API",
+          "success": true,
+          "details": "POST /production/bom/scale-recipe - Status: 400 Bad Request",
+          "timestamp": "2025-09-05T16:29:51.157Z"
+        }
+      ]
+    },
+    {
+      "category": "Relatórios",
+      "total": 3,
+      "passed": 2,
+      "failed": 1,
+      "successRate": "66.67%",
+      "tests": [
+        {
+          "test": "Produção - Aba Relatórios",
+          "success": true,
+          "details": "Aba Relatórios encontrada",
+          "timestamp": "2025-09-05T16:29:46.001Z"
+        },
+        {
+          "test": "Produção - Relatórios - Aba",
+          "success": true,
+          "details": "Aba de relatórios acessível",
+          "timestamp": "2025-09-05T16:29:50.964Z"
+        },
+        {
+          "test": "Produção - Relatórios - Interface",
+          "success": false,
+          "details": "Interface de relatórios encontrada",
+          "timestamp": "2025-09-05T16:29:50.967Z"
+        }
+      ]
+    },
+    {
+      "category": "Conversões e Custos",
+      "total": 2,
+      "passed": 0,
+      "failed": 2,
+      "successRate": "0.00%",
+      "tests": [
+        {
+          "test": "Produção - Conversão Unidades - Seção",
+          "success": false,
+          "details": "Seção de conversões não encontrada",
+          "timestamp": "2025-09-05T16:29:50.969Z"
+        },
+        {
+          "test": "Produção - Custo Unitário",
+          "success": false,
+          "details": "Display de custo unitário encontrado",
+          "timestamp": "2025-09-05T16:29:50.973Z"
+        }
+      ]
+    },
+    {
+      "category": "APIs de Produção",
+      "total": 12,
+      "passed": 11,
+      "failed": 1,
+      "successRate": "91.67%",
+      "tests": [
+        {
+          "test": "API Produção - Materials List API",
+          "success": true,
+          "details": "GET /production/materials - Status: 200 OK",
+          "timestamp": "2025-09-05T16:29:51.058Z"
+        },
+        {
+          "test": "API Produção - Materials Create API",
+          "success": true,
+          "details": "POST /production/materials - Status: 201 Created",
+          "timestamp": "2025-09-05T16:29:51.099Z"
+        },
+        {
+          "test": "API Produção - Materials Low Stock API",
+          "success": true,
+          "details": "GET /production/materials/low-stock - Status: 200 OK",
+          "timestamp": "2025-09-05T16:29:51.117Z"
+        },
+        {
+          "test": "API Produção - Material Batches Create API",
+          "success": true,
+          "details": "POST /production/batches - Status: 400 Bad Request",
+          "timestamp": "2025-09-05T16:29:51.132Z"
+        },
+        {
+          "test": "API Produção - BOM Create API",
+          "success": true,
+          "details": "POST /production/bom - Status: 404 Not Found",
+          "timestamp": "2025-09-05T16:29:51.145Z"
+        },
+        {
+          "test": "API Produção - Recipe Scaling API",
+          "success": true,
+          "details": "POST /production/bom/scale-recipe - Status: 400 Bad Request",
+          "timestamp": "2025-09-05T16:29:51.157Z"
+        },
+        {
+          "test": "API Produção - Production Orders List API",
+          "success": true,
+          "details": "GET /production/orders - Status: 200 OK",
+          "timestamp": "2025-09-05T16:29:51.176Z"
+        },
+        {
+          "test": "API Produção - Production Orders Create API",
+          "success": true,
+          "details": "POST /production/orders - Status: 400 Bad Request",
+          "timestamp": "2025-09-05T16:29:51.187Z"
+        },
+        {
+          "test": "API Produção - Production Metrics API",
+          "success": true,
+          "details": "GET /production/orders/metrics - Status: 200 OK",
+          "timestamp": "2025-09-05T16:29:51.210Z"
+        },
+        {
+          "test": "API Produção - Cost History API",
+          "success": true,
+          "details": "GET /production/costs/history/test-product-id - Status: 400 Bad Request",
+          "timestamp": "2025-09-05T16:29:51.223Z"
+        },
+        {
+          "test": "API Produção - Unit Conversions List API",
+          "success": true,
+          "details": "GET /production/unit-conversions - Status: 200 OK",
+          "timestamp": "2025-09-05T16:29:51.243Z"
+        },
+        {
+          "test": "API Produção - Unit Conversions Create API",
+          "success": false,
+          "details": "POST /production/unit-conversions - Status: 500 Internal Server Error",
+          "timestamp": "2025-09-05T16:29:51.379Z"
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "test": "Produção - Acesso",
+      "success": true,
+      "details": "Página de produção acessível",
+      "timestamp": "2025-09-05T16:29:45.999Z"
+    },
+    {
+      "test": "Produção - Interface",
+      "success": true,
+      "details": "Abas de navegação encontradas",
+      "timestamp": "2025-09-05T16:29:45.999Z"
+    },
+    {
+      "test": "Produção - Conteúdo",
+      "success": true,
+      "details": "Conteúdo das abas encontrado",
+      "timestamp": "2025-09-05T16:29:45.999Z"
+    },
+    {
+      "test": "Produção - Aba Matérias-Primas",
+      "success": true,
+      "details": "Aba Matérias-Primas encontrada",
+      "timestamp": "2025-09-05T16:29:46.000Z"
+    },
+    {
+      "test": "Produção - Aba Receitas",
+      "success": true,
+      "details": "Aba Receitas encontrada",
+      "timestamp": "2025-09-05T16:29:46.000Z"
+    },
+    {
+      "test": "Produção - Aba Ordens",
+      "success": true,
+      "details": "Aba Ordens encontrada",
+      "timestamp": "2025-09-05T16:29:46.001Z"
+    },
+    {
+      "test": "Produção - Aba Relatórios",
+      "success": true,
+      "details": "Aba Relatórios encontrada",
+      "timestamp": "2025-09-05T16:29:46.001Z"
+    },
+    {
+      "test": "Produção - Material CREATE - Campos",
+      "success": false,
+      "details": "Campos obrigatórios não encontrados",
+      "timestamp": "2025-09-05T16:29:47.218Z"
+    },
+    {
+      "test": "Produção - Material READ - Busca",
+      "success": false,
+      "details": "Campo de busca não encontrado",
+      "timestamp": "2025-09-05T16:29:47.219Z"
+    },
+    {
+      "test": "Produção - Material READ - Lista",
+      "success": true,
+      "details": "2 matérias-primas encontradas",
+      "timestamp": "2025-09-05T16:29:47.227Z"
+    },
+    {
+      "test": "Produção - Material UPDATE - Botão",
+      "success": false,
+      "details": "Botão de edição não encontrado",
+      "timestamp": "2025-09-05T16:29:47.229Z"
+    },
+    {
+      "test": "Produção - Material DELETE - Botão",
+      "success": false,
+      "details": "Botão de exclusão não encontrado",
+      "timestamp": "2025-09-05T16:29:47.230Z"
+    },
+    {
+      "test": "Produção - Lotes - Gestão",
+      "success": true,
+      "details": "Interface de lotes encontrada",
+      "timestamp": "2025-09-05T16:29:47.231Z"
+    },
+    {
+      "test": "Produção - BOM - Aba",
+      "success": true,
+      "details": "Aba de receitas acessível",
+      "timestamp": "2025-09-05T16:29:48.778Z"
+    },
+    {
+      "test": "Produção - BOM - Botão Adicionar",
+      "success": false,
+      "details": "Botão de nova receita encontrado",
+      "timestamp": "2025-09-05T16:29:48.778Z"
+    },
+    {
+      "test": "Produção - BOM - Botão Escalar",
+      "success": false,
+      "details": "Botão de escalar receita encontrado",
+      "timestamp": "2025-09-05T16:29:48.778Z"
+    },
+    {
+      "test": "Produção - Ordens - Aba",
+      "success": true,
+      "details": "Aba de ordens acessível",
+      "timestamp": "2025-09-05T16:29:49.839Z"
+    },
+    {
+      "test": "Produção - Ordens - Interface",
+      "success": false,
+      "details": "Interface de ordens encontrada",
+      "timestamp": "2025-09-05T16:29:49.840Z"
+    },
+    {
+      "test": "Produção - Relatórios - Aba",
+      "success": true,
+      "details": "Aba de relatórios acessível",
+      "timestamp": "2025-09-05T16:29:50.964Z"
+    },
+    {
+      "test": "Produção - Relatórios - Interface",
+      "success": false,
+      "details": "Interface de relatórios encontrada",
+      "timestamp": "2025-09-05T16:29:50.967Z"
+    },
+    {
+      "test": "Produção - Conversão Unidades - Seção",
+      "success": false,
+      "details": "Seção de conversões não encontrada",
+      "timestamp": "2025-09-05T16:29:50.969Z"
+    },
+    {
+      "test": "Produção - Método FIFO",
+      "success": false,
+      "details": "Opção FIFO disponível",
+      "timestamp": "2025-09-05T16:29:50.973Z"
+    },
+    {
+      "test": "Produção - Método WAC",
+      "success": false,
+      "details": "Opção WAC disponível",
+      "timestamp": "2025-09-05T16:29:50.973Z"
+    },
+    {
+      "test": "Produção - Custo Unitário",
+      "success": false,
+      "details": "Display de custo unitário encontrado",
+      "timestamp": "2025-09-05T16:29:50.973Z"
+    },
+    {
+      "test": "Produção - Disponibilidade Materiais",
+      "success": false,
+      "details": "Verificação de disponibilidade de materiais",
+      "timestamp": "2025-09-05T16:29:50.973Z"
+    },
+    {
+      "test": "API Produção - Materials List API",
+      "success": true,
+      "details": "GET /production/materials - Status: 200 OK",
+      "timestamp": "2025-09-05T16:29:51.058Z"
+    },
+    {
+      "test": "API Produção - Materials Create API",
+      "success": true,
+      "details": "POST /production/materials - Status: 201 Created",
+      "timestamp": "2025-09-05T16:29:51.099Z"
+    },
+    {
+      "test": "API Produção - Materials Low Stock API",
+      "success": true,
+      "details": "GET /production/materials/low-stock - Status: 200 OK",
+      "timestamp": "2025-09-05T16:29:51.117Z"
+    },
+    {
+      "test": "API Produção - Material Batches Create API",
+      "success": true,
+      "details": "POST /production/batches - Status: 400 Bad Request",
+      "timestamp": "2025-09-05T16:29:51.132Z"
+    },
+    {
+      "test": "API Produção - BOM Create API",
+      "success": true,
+      "details": "POST /production/bom - Status: 404 Not Found",
+      "timestamp": "2025-09-05T16:29:51.145Z"
+    },
+    {
+      "test": "API Produção - Recipe Scaling API",
+      "success": true,
+      "details": "POST /production/bom/scale-recipe - Status: 400 Bad Request",
+      "timestamp": "2025-09-05T16:29:51.157Z"
+    },
+    {
+      "test": "API Produção - Production Orders List API",
+      "success": true,
+      "details": "GET /production/orders - Status: 200 OK",
+      "timestamp": "2025-09-05T16:29:51.176Z"
+    },
+    {
+      "test": "API Produção - Production Orders Create API",
+      "success": true,
+      "details": "POST /production/orders - Status: 400 Bad Request",
+      "timestamp": "2025-09-05T16:29:51.187Z"
+    },
+    {
+      "test": "API Produção - Production Metrics API",
+      "success": true,
+      "details": "GET /production/orders/metrics - Status: 200 OK",
+      "timestamp": "2025-09-05T16:29:51.210Z"
+    },
+    {
+      "test": "API Produção - Cost History API",
+      "success": true,
+      "details": "GET /production/costs/history/test-product-id - Status: 400 Bad Request",
+      "timestamp": "2025-09-05T16:29:51.223Z"
+    },
+    {
+      "test": "API Produção - Unit Conversions List API",
+      "success": true,
+      "details": "GET /production/unit-conversions - Status: 200 OK",
+      "timestamp": "2025-09-05T16:29:51.243Z"
+    },
+    {
+      "test": "API Produção - Unit Conversions Create API",
+      "success": false,
+      "details": "POST /production/unit-conversions - Status: 500 Internal Server Error",
+      "timestamp": "2025-09-05T16:29:51.379Z"
+    }
+  ],
+  "screenshots": [
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-production-page-2025-09-05T16-29-45-920Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-materials-tab-2025-09-05T16-29-47-002Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-material-form-create-2025-09-05T16-29-47-116Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-recipes-tab-2025-09-05T16-29-48-233Z.png",
+    "/Users/deividyferreira/DlSoftware/rosy-sales-flow/screenshots/screenshot-orders-tab-2025-09-05T16-29-49-779Z.png"
+  ],
+  "recommendations": [
+    "Revisar implementação do CRUD de matérias-primas - adicionar data-testid para melhor identificação",
+    "Implementar testes mais robustos para receitas e BOM - verificar seletores de produto e material",
+    "Verificar endpoints da API de produção - alguns podem ainda não estar implementados",
+    "Implementar cálculos de custo FIFO/WAC e exibição de preços sugeridos",
+    "Desenvolver relatórios de produção com gráficos e tabelas de histórico de custos"
+  ]
+}

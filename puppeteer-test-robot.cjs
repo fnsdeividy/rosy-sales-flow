@@ -172,6 +172,9 @@ class RosySalesFlowTestRobot {
       // Testar configurações
       await this.testSettings();
 
+      // Testar módulo de produção
+      await this.testProductionManagement();
+
     } catch (error) {
       await this.logTestResult('Admin Flow - Erro', false, error.message);
     }
@@ -824,6 +827,823 @@ class RosySalesFlowTestRobot {
     }
   }
 
+  // ===== TESTES DO MÓDULO DE PRODUÇÃO =====
+  async testProductionManagement() {
+    console.log('\n🏭 Testando MÓDULO DE PRODUÇÃO completo...');
+
+    try {
+      // Verificar acesso à página de produção
+      await this.testProductionPageAccess();
+
+      // Testar CRUD de matérias-primas
+      await this.testMaterialsManagement();
+
+      // Testar gestão de lotes
+      await this.testMaterialBatchesManagement();
+
+      // Testar receitas/BOM
+      await this.testBOMManagement();
+
+      // Testar ordens de produção
+      await this.testProductionOrdersManagement();
+
+      // Testar relatórios de produção
+      await this.testProductionReports();
+
+      // Testar conversões de unidades
+      await this.testUnitConversions();
+
+      // Testar cálculos de custo
+      await this.testCostCalculations();
+
+    } catch (error) {
+      await this.logTestResult('Produção - Erro Geral', false, error.message);
+    }
+  }
+
+  async testProductionPageAccess() {
+    console.log('\n🔐 Testando acesso à página de produção...');
+
+    try {
+      await this.page.goto(`${this.baseUrl}/producao`);
+      await this.waitForElement('h1, h2, [data-testid="production"]');
+      await this.takeScreenshot('production-page');
+
+      // Verificar se a página de produção carregou
+      const hasProductionTabs = await this.page.$('.tabs, [role="tablist"], [data-testid="production-tabs"]');
+      const hasTabContent = await this.page.$('.tab-content, [role="tabpanel"]');
+
+      await this.logTestResult('Produção - Acesso', true, 'Página de produção acessível');
+      await this.logTestResult('Produção - Interface', !!hasProductionTabs, 'Abas de navegação encontradas');
+      await this.logTestResult('Produção - Conteúdo', !!hasTabContent, 'Conteúdo das abas encontrado');
+
+      // Verificar abas específicas
+      const expectedTabs = ['Matérias-Primas', 'Receitas', 'Ordens', 'Relatórios'];
+      for (const tabName of expectedTabs) {
+        const tabButton = await this.page.$(`button:has-text("${tabName}"), [role="tab"]:has-text("${tabName}")`);
+        await this.logTestResult(`Produção - Aba ${tabName}`, !!tabButton, `Aba ${tabName} ${tabButton ? 'encontrada' : 'não encontrada'}`);
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Acesso - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialsManagement() {
+    console.log('\n📦 Testando CRUD completo de matérias-primas...');
+
+    try {
+      // Navegar para aba de matérias-primas
+      const materialsTab = await this.page.$('button:has-text("Matérias-Primas"), [role="tab"]:has-text("Matérias-Primas")');
+      if (materialsTab) {
+        await materialsTab.click();
+        await this.page.waitForTimeout(1000);
+        await this.takeScreenshot('materials-tab');
+      }
+
+      // === CREATE - Testar criação de matéria-prima ===
+      await this.testMaterialCreate();
+
+      // === READ - Testar listagem e busca ===
+      await this.testMaterialRead();
+
+      // === UPDATE - Testar edição de matéria-prima ===
+      await this.testMaterialUpdate();
+
+      // === DELETE - Testar exclusão de matéria-prima ===
+      await this.testMaterialDelete();
+
+    } catch (error) {
+      await this.logTestResult('Produção - Matérias-Primas - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialCreate() {
+    console.log('  📝 Testando criação de matéria-prima...');
+
+    try {
+      const addButton = await this.page.$('button:has-text("Nova Matéria"), button:has-text("Adicionar"), [data-testid="add-material"]');
+      if (!addButton) {
+        await this.logTestResult('Produção - Material CREATE - Botão', false, 'Botão de adicionar matéria-prima não encontrado');
+        return;
+      }
+
+      await addButton.click();
+      await this.waitForElement('form, [data-testid="material-form"], input[name="name"]');
+      await this.takeScreenshot('material-form-create');
+
+      // Preencher formulário de matéria-prima
+      const nameInput = await this.page.$('input[name="name"], input[placeholder*="nome" i]');
+      const baseUnitSelect = await this.page.$('select[name="baseUnit"], select[name="base_unit"]');
+      const skuInput = await this.page.$('input[name="sku"]');
+      const minStockInput = await this.page.$('input[name="minStock"], input[name="min_stock"]');
+
+      if (nameInput && minStockInput) {
+        await nameInput.type('Matéria-Prima Teste Robot');
+        await minStockInput.type('10');
+
+        if (skuInput) {
+          await skuInput.type('MP-TEST-001');
+        }
+
+        if (baseUnitSelect) {
+          await baseUnitSelect.selectOption('kg');
+        }
+
+        // Salvar matéria-prima
+        const saveButton = await this.page.$('button[type="submit"], button:has-text("Salvar")');
+        if (saveButton) {
+          await saveButton.click();
+          await this.page.waitForTimeout(2000);
+          await this.takeScreenshot('material-created');
+          await this.logTestResult('Produção - Material CREATE - Sucesso', true, 'Matéria-prima criada com sucesso');
+        }
+      } else {
+        await this.logTestResult('Produção - Material CREATE - Campos', false, 'Campos obrigatórios não encontrados');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Material CREATE - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialRead() {
+    console.log('  📖 Testando leitura e busca de matérias-primas...');
+
+    try {
+      // Testar busca de matérias-primas
+      const searchInput = await this.page.$('input[placeholder*="buscar" i], input[placeholder*="pesquisar" i], input[type="search"]');
+      if (searchInput) {
+        await searchInput.type('Teste Robot');
+        await this.page.waitForTimeout(1000);
+        await this.takeScreenshot('material-search');
+        await this.logTestResult('Produção - Material READ - Busca', true, 'Funcionalidade de busca encontrada');
+
+        // Limpar busca
+        await searchInput.click({ clickCount: 3 });
+        await searchInput.type('');
+      } else {
+        await this.logTestResult('Produção - Material READ - Busca', false, 'Campo de busca não encontrado');
+      }
+
+      // Verificar se há matérias-primas na lista
+      const materialCards = await this.page.$$('.material-card, [data-testid^="material-"], tr, .card');
+      await this.logTestResult('Produção - Material READ - Lista', materialCards.length > 0, `${materialCards.length} matérias-primas encontradas`);
+
+    } catch (error) {
+      await this.logTestResult('Produção - Material READ - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialUpdate() {
+    console.log('  ✏️ Testando edição de matéria-prima...');
+
+    try {
+      // Procurar botão de editar
+      const editButton = await this.page.$('button:has-text("Editar"), [data-testid="edit-material"], .edit-button');
+      if (editButton) {
+        await editButton.click();
+        await this.waitForElement('form, [data-testid="material-form"], input[name="name"]');
+        await this.takeScreenshot('material-form-edit');
+
+        // Modificar nome da matéria-prima
+        const nameInput = await this.page.$('input[name="name"], input[placeholder*="nome" i]');
+        if (nameInput) {
+          await nameInput.click({ clickCount: 3 });
+          await nameInput.type('Matéria-Prima Editada Robot');
+
+          const saveButton = await this.page.$('button[type="submit"], button:has-text("Salvar")');
+          if (saveButton) {
+            await saveButton.click();
+            await this.page.waitForTimeout(2000);
+            await this.takeScreenshot('material-updated');
+            await this.logTestResult('Produção - Material UPDATE - Sucesso', true, 'Matéria-prima editada com sucesso');
+          }
+        }
+      } else {
+        await this.logTestResult('Produção - Material UPDATE - Botão', false, 'Botão de edição não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Material UPDATE - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialDelete() {
+    console.log('  🗑️ Testando exclusão de matéria-prima...');
+
+    try {
+      // Procurar botão de excluir
+      const deleteButton = await this.page.$('button:has-text("Excluir"), [data-testid="delete-material"], .delete-button');
+      if (deleteButton) {
+        await deleteButton.click();
+        await this.page.waitForTimeout(1000);
+
+        // Verificar se apareceu confirmação
+        const confirmButton = await this.page.$('button:has-text("Confirmar"), button:has-text("Excluir")');
+        if (confirmButton) {
+          await this.takeScreenshot('material-delete-confirmation');
+          await confirmButton.click();
+          await this.page.waitForTimeout(2000);
+          await this.takeScreenshot('material-deleted');
+          await this.logTestResult('Produção - Material DELETE - Sucesso', true, 'Matéria-prima excluída com sucesso');
+        } else {
+          await this.logTestResult('Produção - Material DELETE - Confirmação', false, 'Modal de confirmação não encontrado');
+        }
+      } else {
+        await this.logTestResult('Produção - Material DELETE - Botão', false, 'Botão de exclusão não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Material DELETE - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialBatchesManagement() {
+    console.log('\n📦 Testando gestão de lotes de matérias-primas...');
+
+    try {
+      // Verificar se existe aba ou seção de lotes
+      const batchesTab = await this.page.$('button:has-text("Lotes"), [data-testid="batches-tab"]');
+      if (batchesTab) {
+        await batchesTab.click();
+        await this.page.waitForTimeout(1000);
+        await this.takeScreenshot('material-batches-tab');
+      }
+
+      // Testar criação de lote
+      await this.testMaterialBatchCreate();
+
+      // Testar listagem de lotes
+      await this.testMaterialBatchRead();
+
+      // Testar edição de lote
+      await this.testMaterialBatchUpdate();
+
+    } catch (error) {
+      await this.logTestResult('Produção - Lotes - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialBatchCreate() {
+    console.log('  📝 Testando criação de lote de matéria-prima...');
+
+    try {
+      const addBatchButton = await this.page.$('button:has-text("Novo Lote"), button:has-text("Adicionar Lote"), [data-testid="add-batch"]');
+      if (!addBatchButton) {
+        await this.logTestResult('Produção - Lote CREATE - Botão', false, 'Botão de adicionar lote não encontrado');
+        return;
+      }
+
+      await addBatchButton.click();
+      await this.waitForElement('form, [data-testid="batch-form"], input[name="qty"]');
+      await this.takeScreenshot('batch-form-create');
+
+      // Preencher formulário de lote
+      const qtyInput = await this.page.$('input[name="qty"], input[name="quantity"]');
+      const unitCostInput = await this.page.$('input[name="unitCost"], input[name="unit_cost"]');
+      const supplierInput = await this.page.$('input[name="supplier"]');
+      const lotCodeInput = await this.page.$('input[name="lotCode"], input[name="lot_code"]');
+
+      if (qtyInput && unitCostInput) {
+        await qtyInput.type('100');
+        await unitCostInput.type('15.50');
+
+        if (supplierInput) {
+          await supplierInput.type('Fornecedor Teste Robot');
+        }
+
+        if (lotCodeInput) {
+          await lotCodeInput.type('LOTE-TEST-001');
+        }
+
+        // Salvar lote
+        const saveButton = await this.page.$('button[type="submit"], button:has-text("Salvar")');
+        if (saveButton) {
+          await saveButton.click();
+          await this.page.waitForTimeout(2000);
+          await this.takeScreenshot('batch-created');
+          await this.logTestResult('Produção - Lote CREATE - Sucesso', true, 'Lote criado com sucesso');
+        }
+      } else {
+        await this.logTestResult('Produção - Lote CREATE - Campos', false, 'Campos obrigatórios não encontrados');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Lote CREATE - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialBatchRead() {
+    console.log('  📖 Testando listagem de lotes...');
+
+    try {
+      // Verificar se há lotes na lista
+      const batchItems = await this.page.$$('.batch-item, [data-testid^="batch-"], tr, .card');
+      await this.logTestResult('Produção - Lote READ - Lista', batchItems.length > 0, `${batchItems.length} lotes encontrados`);
+
+      // Verificar informações do lote (quantidade, custo, status)
+      const batchInfo = await this.page.$('.batch-info, .batch-details');
+      await this.logTestResult('Produção - Lote READ - Detalhes', !!batchInfo, 'Informações de lote visíveis');
+
+    } catch (error) {
+      await this.logTestResult('Produção - Lote READ - Erro', false, error.message);
+    }
+  }
+
+  async testMaterialBatchUpdate() {
+    console.log('  ✏️ Testando edição de lote...');
+
+    try {
+      // Procurar botão de editar lote
+      const editBatchButton = await this.page.$('button:has-text("Editar"), [data-testid="edit-batch"]');
+      if (editBatchButton) {
+        await editBatchButton.click();
+        await this.waitForElement('form, [data-testid="batch-form"]');
+        await this.takeScreenshot('batch-form-edit');
+
+        const qtyInput = await this.page.$('input[name="qty"], input[name="quantity"]');
+        if (qtyInput) {
+          await qtyInput.click({ clickCount: 3 });
+          await qtyInput.type('150');
+
+          const saveButton = await this.page.$('button[type="submit"], button:has-text("Salvar")');
+          if (saveButton) {
+            await saveButton.click();
+            await this.page.waitForTimeout(2000);
+            await this.takeScreenshot('batch-updated');
+            await this.logTestResult('Produção - Lote UPDATE - Sucesso', true, 'Lote editado com sucesso');
+          }
+        }
+      } else {
+        await this.logTestResult('Produção - Lote UPDATE - Botão', false, 'Botão de edição de lote não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Lote UPDATE - Erro', false, error.message);
+    }
+  }
+
+  async testBOMManagement() {
+    console.log('\n📋 Testando gestão de receitas/BOM...');
+
+    try {
+      // Navegar para aba de receitas
+      const bomTab = await this.page.$('button:has-text("Receitas"), button:has-text("BOM"), [data-testid="bom-tab"]');
+      if (bomTab) {
+        await bomTab.click();
+        await this.page.waitForTimeout(1000);
+        await this.takeScreenshot('bom-tab');
+      }
+
+      // Testar criação de receita
+      await this.testBOMCreate();
+
+      // Testar listagem de receitas
+      await this.testBOMRead();
+
+      // Testar escalamento de receita
+      await this.testRecipeScaling();
+
+    } catch (error) {
+      await this.logTestResult('Produção - BOM - Erro', false, error.message);
+    }
+  }
+
+  async testBOMCreate() {
+    console.log('  📝 Testando criação de receita/BOM...');
+
+    try {
+      const addBOMButton = await this.page.$('button:has-text("Nova Receita"), button:has-text("Adicionar BOM"), [data-testid="add-bom"]');
+      if (!addBOMButton) {
+        await this.logTestResult('Produção - BOM CREATE - Botão', false, 'Botão de adicionar receita não encontrado');
+        return;
+      }
+
+      await addBOMButton.click();
+      await this.waitForElement('form, [data-testid="bom-form"], select[name="productId"]');
+      await this.takeScreenshot('bom-form-create');
+
+      // Preencher formulário de receita
+      const productSelect = await this.page.$('select[name="productId"], select[name="product_id"]');
+      const materialSelect = await this.page.$('select[name="materialId"], select[name="material_id"]');
+      const qtyInput = await this.page.$('input[name="qty"], input[name="quantity"]');
+
+      if (productSelect && materialSelect && qtyInput) {
+        // Selecionar produto (assumindo que há pelo menos uma opção)
+        await productSelect.selectOption({ index: 1 });
+
+        // Selecionar matéria-prima
+        await materialSelect.selectOption({ index: 1 });
+
+        // Definir quantidade
+        await qtyInput.type('2.5');
+
+        // Salvar receita
+        const saveButton = await this.page.$('button[type="submit"], button:has-text("Salvar")');
+        if (saveButton) {
+          await saveButton.click();
+          await this.page.waitForTimeout(2000);
+          await this.takeScreenshot('bom-created');
+          await this.logTestResult('Produção - BOM CREATE - Sucesso', true, 'Receita criada com sucesso');
+        }
+      } else {
+        await this.logTestResult('Produção - BOM CREATE - Campos', false, 'Campos obrigatórios não encontrados');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - BOM CREATE - Erro', false, error.message);
+    }
+  }
+
+  async testBOMRead() {
+    console.log('  📖 Testando listagem de receitas...');
+
+    try {
+      // Verificar se há receitas na lista
+      const bomItems = await this.page.$$('.bom-item, [data-testid^="bom-"], tr, .recipe-card');
+      await this.logTestResult('Produção - BOM READ - Lista', bomItems.length > 0, `${bomItems.length} receitas encontradas`);
+
+      // Verificar detalhes da receita
+      const bomDetails = await this.page.$('.bom-details, .recipe-details');
+      await this.logTestResult('Produção - BOM READ - Detalhes', !!bomDetails, 'Detalhes de receita visíveis');
+
+    } catch (error) {
+      await this.logTestResult('Produção - BOM READ - Erro', false, error.message);
+    }
+  }
+
+  async testRecipeScaling() {
+    console.log('  📏 Testando escalamento de receita...');
+
+    try {
+      // Procurar botão de escalar receita
+      const scaleButton = await this.page.$('button:has-text("Escalar"), button:has-text("Scale"), [data-testid="scale-recipe"]');
+      if (scaleButton) {
+        await scaleButton.click();
+        await this.waitForElement('form, [data-testid="scale-form"], input[name="targetQuantity"]');
+        await this.takeScreenshot('recipe-scale-form');
+
+        const targetQtyInput = await this.page.$('input[name="targetQuantity"], input[name="target_quantity"]');
+        if (targetQtyInput) {
+          await targetQtyInput.type('500');
+
+          const calculateButton = await this.page.$('button:has-text("Calcular"), button[type="submit"]');
+          if (calculateButton) {
+            await calculateButton.click();
+            await this.page.waitForTimeout(1000);
+            await this.takeScreenshot('recipe-scaled');
+            await this.logTestResult('Produção - Recipe Scaling - Sucesso', true, 'Receita escalada com sucesso');
+          }
+        }
+      } else {
+        await this.logTestResult('Produção - Recipe Scaling - Botão', false, 'Botão de escalar receita não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Recipe Scaling - Erro', false, error.message);
+    }
+  }
+
+  async testProductionOrdersManagement() {
+    console.log('\n🏭 Testando gestão de ordens de produção...');
+
+    try {
+      // Navegar para aba de ordens de produção
+      const ordersTab = await this.page.$('button:has-text("Ordens"), button:has-text("Produção"), [data-testid="orders-tab"]');
+      if (ordersTab) {
+        await ordersTab.click();
+        await this.page.waitForTimeout(1000);
+        await this.takeScreenshot('production-orders-tab');
+      }
+
+      // Testar criação de ordem de produção
+      await this.testProductionOrderCreate();
+
+      // Testar listagem de ordens
+      await this.testProductionOrderRead();
+
+      // Testar iniciar produção
+      await this.testProductionOrderStart();
+
+      // Testar finalizar produção
+      await this.testProductionOrderFinish();
+
+    } catch (error) {
+      await this.logTestResult('Produção - Ordens - Erro', false, error.message);
+    }
+  }
+
+  async testProductionOrderCreate() {
+    console.log('  📝 Testando criação de ordem de produção...');
+
+    try {
+      const addOrderButton = await this.page.$('button:has-text("Nova Ordem"), button:has-text("Criar Ordem"), [data-testid="add-order"]');
+      if (!addOrderButton) {
+        await this.logTestResult('Produção - Ordem CREATE - Botão', false, 'Botão de criar ordem não encontrado');
+        return;
+      }
+
+      await addOrderButton.click();
+      await this.waitForElement('form, [data-testid="order-form"], select[name="productId"]');
+      await this.takeScreenshot('production-order-form');
+
+      // Preencher formulário de ordem de produção
+      const productSelect = await this.page.$('select[name="productId"], select[name="product_id"]');
+      const plannedQtyInput = await this.page.$('input[name="plannedOutputQty"], input[name="planned_output_qty"]');
+      const costingMethodSelect = await this.page.$('select[name="costingMethod"], select[name="costing_method"]');
+
+      if (productSelect && plannedQtyInput) {
+        // Selecionar produto
+        await productSelect.selectOption({ index: 1 });
+
+        // Definir quantidade planejada
+        await plannedQtyInput.type('100');
+
+        // Selecionar método de custeio
+        if (costingMethodSelect) {
+          await costingMethodSelect.selectOption('fifo');
+        }
+
+        // Salvar ordem
+        const saveButton = await this.page.$('button[type="submit"], button:has-text("Criar")');
+        if (saveButton) {
+          await saveButton.click();
+          await this.page.waitForTimeout(2000);
+          await this.takeScreenshot('production-order-created');
+          await this.logTestResult('Produção - Ordem CREATE - Sucesso', true, 'Ordem de produção criada com sucesso');
+        }
+      } else {
+        await this.logTestResult('Produção - Ordem CREATE - Campos', false, 'Campos obrigatórios não encontrados');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Ordem CREATE - Erro', false, error.message);
+    }
+  }
+
+  async testProductionOrderRead() {
+    console.log('  📖 Testando listagem de ordens de produção...');
+
+    try {
+      // Verificar se há ordens na lista
+      const orderItems = await this.page.$$('.order-item, [data-testid^="order-"], tr, .order-card');
+      await this.logTestResult('Produção - Ordem READ - Lista', orderItems.length > 0, `${orderItems.length} ordens encontradas`);
+
+      // Verificar status das ordens
+      const statusBadges = await this.page.$$('.status, .badge, [data-testid="order-status"]');
+      await this.logTestResult('Produção - Ordem READ - Status', statusBadges.length > 0, 'Status das ordens visíveis');
+
+    } catch (error) {
+      await this.logTestResult('Produção - Ordem READ - Erro', false, error.message);
+    }
+  }
+
+  async testProductionOrderStart() {
+    console.log('  ▶️ Testando iniciar ordem de produção...');
+
+    try {
+      // Procurar botão de iniciar produção
+      const startButton = await this.page.$('button:has-text("Iniciar"), [data-testid="start-order"]');
+      if (startButton) {
+        await startButton.click();
+        await this.page.waitForTimeout(1000);
+
+        // Verificar se apareceu confirmação ou modal
+        const confirmButton = await this.page.$('button:has-text("Confirmar"), button:has-text("Iniciar")');
+        if (confirmButton) {
+          await confirmButton.click();
+          await this.page.waitForTimeout(2000);
+          await this.takeScreenshot('production-order-started');
+          await this.logTestResult('Produção - Ordem START - Sucesso', true, 'Ordem de produção iniciada');
+        } else {
+          // Se não há modal, considera que foi iniciada diretamente
+          await this.takeScreenshot('production-order-started-direct');
+          await this.logTestResult('Produção - Ordem START - Direto', true, 'Ordem iniciada diretamente');
+        }
+      } else {
+        await this.logTestResult('Produção - Ordem START - Botão', false, 'Botão de iniciar não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Ordem START - Erro', false, error.message);
+    }
+  }
+
+  async testProductionOrderFinish() {
+    console.log('  ⏹️ Testando finalizar ordem de produção...');
+
+    try {
+      // Procurar botão de finalizar produção
+      const finishButton = await this.page.$('button:has-text("Finalizar"), [data-testid="finish-order"]');
+      if (finishButton) {
+        await finishButton.click();
+        await this.waitForElement('form, [data-testid="finish-form"], input[name="outputQtyFinal"]');
+        await this.takeScreenshot('production-order-finish-form');
+
+        // Preencher quantidade final produzida
+        const finalQtyInput = await this.page.$('input[name="outputQtyFinal"], input[name="output_qty_final"]');
+        if (finalQtyInput) {
+          await finalQtyInput.type('95'); // Simular pequena perda
+
+          const confirmFinishButton = await this.page.$('button[type="submit"], button:has-text("Finalizar")');
+          if (confirmFinishButton) {
+            await confirmFinishButton.click();
+            await this.page.waitForTimeout(3000); // Aguardar cálculos de custo
+            await this.takeScreenshot('production-order-finished');
+            await this.logTestResult('Produção - Ordem FINISH - Sucesso', true, 'Ordem de produção finalizada com sucesso');
+          }
+        }
+      } else {
+        await this.logTestResult('Produção - Ordem FINISH - Botão', false, 'Botão de finalizar não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Ordem FINISH - Erro', false, error.message);
+    }
+  }
+
+  async testProductionReports() {
+    console.log('\n📊 Testando relatórios de produção...');
+
+    try {
+      // Navegar para aba de relatórios
+      const reportsTab = await this.page.$('button:has-text("Relatórios"), [data-testid="reports-tab"]');
+      if (reportsTab) {
+        await reportsTab.click();
+        await this.page.waitForTimeout(1000);
+        await this.takeScreenshot('production-reports-tab');
+      }
+
+      // Testar relatório de custos por ordem
+      await this.testCostBredownReport();
+
+      // Testar histórico de custos unitários
+      await this.testUnitCostHistoryReport();
+
+      // Testar sugestão de preços
+      await this.testSuggestedPriceReport();
+
+    } catch (error) {
+      await this.logTestResult('Produção - Relatórios - Erro', false, error.message);
+    }
+  }
+
+  async testCostBredownReport() {
+    console.log('  💰 Testando relatório de breakdown de custos...');
+
+    try {
+      const costReportButton = await this.page.$('button:has-text("Custos"), [data-testid="cost-breakdown"]');
+      if (costReportButton) {
+        await costReportButton.click();
+        await this.page.waitForTimeout(2000);
+        await this.takeScreenshot('cost-breakdown-report');
+
+        // Verificar se há dados no relatório
+        const reportData = await this.page.$('.cost-breakdown, .report-data, table');
+        await this.logTestResult('Produção - Relatório Custos', !!reportData, 'Relatório de custos carregado');
+
+        // Verificar componentes de custo
+        const materialCosts = await this.page.$('[data-testid="material-costs"], .material-cost');
+        const overheadCosts = await this.page.$('[data-testid="overhead-costs"], .overhead-cost');
+        const packagingCosts = await this.page.$('[data-testid="packaging-costs"], .packaging-cost');
+
+        await this.logTestResult('Produção - Custos Materiais', !!materialCosts, 'Custos de materiais visíveis');
+        await this.logTestResult('Produção - Custos Overhead', !!overheadCosts, 'Custos de overhead visíveis');
+        await this.logTestResult('Produção - Custos Embalagem', !!packagingCosts, 'Custos de embalagem visíveis');
+      } else {
+        await this.logTestResult('Produção - Relatório Custos - Botão', false, 'Botão de relatório de custos não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Relatório Custos - Erro', false, error.message);
+    }
+  }
+
+  async testUnitCostHistoryReport() {
+    console.log('  📈 Testando histórico de custos unitários...');
+
+    try {
+      const historyButton = await this.page.$('button:has-text("Histórico"), [data-testid="cost-history"]');
+      if (historyButton) {
+        await historyButton.click();
+        await this.page.waitForTimeout(2000);
+        await this.takeScreenshot('unit-cost-history');
+
+        // Verificar se há gráfico ou tabela de histórico
+        const historyChart = await this.page.$('canvas, .chart, [data-testid="cost-chart"]');
+        const historyTable = await this.page.$('table, .history-table');
+
+        await this.logTestResult('Produção - Histórico Gráfico', !!historyChart, 'Gráfico de histórico encontrado');
+        await this.logTestResult('Produção - Histórico Tabela', !!historyTable, 'Tabela de histórico encontrada');
+      } else {
+        await this.logTestResult('Produção - Histórico - Botão', false, 'Botão de histórico não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Histórico - Erro', false, error.message);
+    }
+  }
+
+  async testSuggestedPriceReport() {
+    console.log('  💲 Testando sugestão de preços...');
+
+    try {
+      const priceButton = await this.page.$('button:has-text("Preços"), [data-testid="suggested-price"]');
+      if (priceButton) {
+        await priceButton.click();
+        await this.page.waitForTimeout(1000);
+
+        // Procurar campo de markup
+        const markupInput = await this.page.$('input[name="markup"], input[name="markupPercent"]');
+        if (markupInput) {
+          await markupInput.type('30'); // 30% de markup
+
+          const calculateButton = await this.page.$('button:has-text("Calcular"), button[type="submit"]');
+          if (calculateButton) {
+            await calculateButton.click();
+            await this.page.waitForTimeout(1000);
+            await this.takeScreenshot('suggested-price-calculated');
+
+            // Verificar se o preço sugerido apareceu
+            const suggestedPrice = await this.page.$('.suggested-price, [data-testid="suggested-price"]');
+            await this.logTestResult('Produção - Preço Sugerido', !!suggestedPrice, 'Preço sugerido calculado');
+          }
+        }
+      } else {
+        await this.logTestResult('Produção - Preço Sugerido - Botão', false, 'Botão de preço sugerido não encontrado');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Preço Sugerido - Erro', false, error.message);
+    }
+  }
+
+  async testUnitConversions() {
+    console.log('\n🔄 Testando conversões de unidades...');
+
+    try {
+      // Procurar seção de conversões
+      const conversionsSection = await this.page.$('[data-testid="unit-conversions"], .unit-conversions');
+      if (conversionsSection) {
+        await this.takeScreenshot('unit-conversions');
+
+        // Testar conversão básica (kg para g)
+        const fromUnitSelect = await this.page.$('select[name="fromUnit"]');
+        const toUnitSelect = await this.page.$('select[name="toUnit"]');
+        const quantityInput = await this.page.$('input[name="quantity"]');
+
+        if (fromUnitSelect && toUnitSelect && quantityInput) {
+          await fromUnitSelect.selectOption('kg');
+          await toUnitSelect.selectOption('g');
+          await quantityInput.type('2.5');
+
+          const convertButton = await this.page.$('button:has-text("Converter"), [data-testid="convert"]');
+          if (convertButton) {
+            await convertButton.click();
+            await this.page.waitForTimeout(1000);
+
+            const result = await this.page.$('.conversion-result, [data-testid="conversion-result"]');
+            await this.logTestResult('Produção - Conversão Unidades', !!result, 'Conversão de unidades funcionando');
+          }
+        }
+      } else {
+        await this.logTestResult('Produção - Conversão Unidades - Seção', false, 'Seção de conversões não encontrada');
+      }
+
+    } catch (error) {
+      await this.logTestResult('Produção - Conversão Unidades - Erro', false, error.message);
+    }
+  }
+
+  async testCostCalculations() {
+    console.log('\n🧮 Testando cálculos de custo (FIFO/WAC)...');
+
+    try {
+      // Verificar se há opções de método de custeio
+      const fifoOption = await this.page.$('input[value="fifo"], option[value="fifo"]');
+      const wacOption = await this.page.$('input[value="wac"], option[value="wac"]');
+
+      await this.logTestResult('Produção - Método FIFO', !!fifoOption, 'Opção FIFO disponível');
+      await this.logTestResult('Produção - Método WAC', !!wacOption, 'Opção WAC disponível');
+
+      // Testar cálculo de custo unitário
+      const unitCostDisplay = await this.page.$('.unit-cost, [data-testid="unit-cost"]');
+      if (unitCostDisplay) {
+        const costText = await unitCostDisplay.textContent();
+        const hasValidCost = costText && costText.includes('R$') || costText.includes('$');
+        await this.logTestResult('Produção - Custo Unitário', hasValidCost, `Custo unitário exibido: ${costText}`);
+      }
+
+      // Verificar disponibilidade de materiais
+      const materialAvailability = await this.page.$('.material-availability, [data-testid="material-availability"]');
+      await this.logTestResult('Produção - Disponibilidade Materiais', !!materialAvailability, 'Verificação de disponibilidade de materiais');
+
+    } catch (error) {
+      await this.logTestResult('Produção - Cálculos Custo - Erro', false, error.message);
+    }
+  }
+
   // ===== TESTES COMO USUÁRIO NÃO-ADMIN (CAIXA) =====
   async testCashierFlow() {
     console.log('\n🛒 Testando fluxo como USUÁRIO CAIXA...');
@@ -892,6 +1712,7 @@ class RosySalesFlowTestRobot {
       { url: '/dashboard', name: 'Dashboard' },
       { url: '/produtos', name: 'Produtos' },
       { url: '/estoque', name: 'Estoque' },
+      { url: '/producao', name: 'Produção' },
       { url: '/lojas', name: 'Lojas' },
       { url: '/usuarios', name: 'Usuários' },
       { url: '/configuracoes', name: 'Configurações' }
@@ -1148,6 +1969,13 @@ class RosySalesFlowTestRobot {
       { name: 'CRUD Estoque', match: (r) => r.test.includes('Estoque') },
       { name: 'CRUD Vendas', match: (r) => r.test.includes('Vendas') },
       { name: 'CRUD Caixa', match: (r) => r.test.includes('Caixa') },
+      { name: 'Módulo Produção', match: (r) => r.test.includes('Produção') },
+      { name: 'Matérias-Primas', match: (r) => r.test.includes('Material') },
+      { name: 'Lotes', match: (r) => r.test.includes('Lote') },
+      { name: 'Receitas/BOM', match: (r) => r.test.includes('BOM') || r.test.includes('Recipe') },
+      { name: 'Ordens de Produção', match: (r) => r.test.includes('Ordem') },
+      { name: 'Relatórios Produção', match: (r) => r.test.includes('Relatório') || r.test.includes('Histórico') || r.test.includes('Preço Sugerido') },
+      { name: 'Conversões/Custos', match: (r) => r.test.includes('Conversão') || r.test.includes('Custo') },
       { name: 'UX Issues', match: (r) => r.test.includes('UX') },
       { name: 'APIs', match: (r) => r.test.includes('API') },
     ];

@@ -1,0 +1,136 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Material, Unit } from '@/services/production';
+
+interface MaterialFormProps {
+  material?: Material | null;
+  onSave: (data: any) => void;
+  onCancel: () => void;
+}
+
+export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) {
+  const [formData, setFormData] = useState({
+    name: '',
+    baseUnit: Unit.kg,
+    densityGPerMl: '',
+    sku: '',
+    minStock: '0',
+  });
+
+  useEffect(() => {
+    if (material) {
+      setFormData({
+        name: material.name,
+        baseUnit: material.baseUnit,
+        densityGPerMl: material.densityGPerMl?.toString() || '',
+        sku: material.sku || '',
+        minStock: material.minStock.toString(),
+      });
+    }
+  }, [material]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const data = {
+      name: formData.name,
+      baseUnit: formData.baseUnit,
+      densityGPerMl: formData.densityGPerMl ? parseFloat(formData.densityGPerMl) : null,
+      sku: formData.sku || null,
+      minStock: parseFloat(formData.minStock),
+    };
+
+    onSave(data);
+  };
+
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="name">Nome do Material *</Label>
+        <Input
+          id="name"
+          value={formData.name}
+          onChange={(e) => handleChange('name', e.target.value)}
+          placeholder="Ex: Lauril Sulfato de Sódio 70%"
+          required
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="baseUnit">Unidade Base *</Label>
+          <Select
+            value={formData.baseUnit}
+            onValueChange={(value) => handleChange('baseUnit', value)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={Unit.g}>Gramas (g)</SelectItem>
+              <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
+              <SelectItem value={Unit.ml}>Mililitros (ml)</SelectItem>
+              <SelectItem value={Unit.L}>Litros (L)</SelectItem>
+              <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="minStock">Estoque Mínimo *</Label>
+          <Input
+            id="minStock"
+            type="number"
+            step="0.001"
+            min="0"
+            value={formData.minStock}
+            onChange={(e) => handleChange('minStock', e.target.value)}
+            required
+          />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="sku">SKU</Label>
+        <Input
+          id="sku"
+          value={formData.sku}
+          onChange={(e) => handleChange('sku', e.target.value)}
+          placeholder="Código do produto"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="densityGPerMl">Densidade (g/ml)</Label>
+        <Input
+          id="densityGPerMl"
+          type="number"
+          step="0.0001"
+          min="0"
+          value={formData.densityGPerMl}
+          onChange={(e) => handleChange('densityGPerMl', e.target.value)}
+          placeholder="Para conversões massa/volume"
+        />
+        <p className="text-xs text-muted-foreground">
+          Necessário apenas para conversões entre massa e volume
+        </p>
+      </div>
+
+      <div className="flex justify-end gap-2 pt-4">
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancelar
+        </Button>
+        <Button type="submit">
+          {material ? 'Atualizar' : 'Criar'} Material
+        </Button>
+      </div>
+    </form>
+  );
+}

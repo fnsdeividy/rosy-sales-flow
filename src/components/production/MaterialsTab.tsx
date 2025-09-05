@@ -1,0 +1,435 @@
+import { useState, useEffect } from 'react';
+import { Plus, Edit, Trash2, Package, AlertTriangle, Eye } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { MaterialForm } from './MaterialForm';
+import { MaterialBatchForm } from './MaterialBatchForm';
+import { BomManagement } from './BomManagement';
+import { materialsApi, Material, MaterialBatch, Unit } from '@/services/production';
+import { useToast } from '@/hooks/use-toast';
+
+export function MaterialsTab() {
+  const [materials, setMaterials] = useState<Material[]>([]);
+  const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null);
+  const [materialBatches, setMaterialBatches] = useState<MaterialBatch[]>([]);
+  const [lowStockMaterials, setLowStockMaterials] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [batchDialogOpen, setBatchDialogOpen] = useState(false);
+  const [bomDialogOpen, setBomDialogOpen] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadMaterials();
+    loadLowStockMaterials();
+  }, []);
+
+  const loadMaterials = async () => {
+    try {
+      setLoading(true);
+      const response = await materialsApi.getAllMaterials();
+      setMaterials(response.data);
+    } catch (error) {
+      console.error('Error loading materials:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao carregar matérias-primas',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadLowStockMaterials = async () => {
+    try {
+      const response = await materialsApi.getLowStockMaterials();
+      setLowStockMaterials(response.data);
+    } catch (error) {
+      console.error('Error loading low stock materials:', error);
+    }
+  };
+
+  const loadMaterialBatches = async (materialId: string) => {
+    try {
+      const response = await materialsApi.getMaterialBatches(materialId);
+      setMaterialBatches(response.data);
+    } catch (error) {
+      console.error('Error loading material batches:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao carregar lotes do material',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleMaterialSave = async (data: any) => {
+    try {
+      if (editingMaterial) {
+        await materialsApi.updateMaterial(editingMaterial.id, data);
+        toast({
+          title: 'Sucesso',
+          description: 'Material atualizado com sucesso',
+        });
+      } else {
+        await materialsApi.createMaterial(data);
+        toast({
+          title: 'Sucesso',
+          description: 'Material criado com sucesso',
+        });
+      }
+      setDialogOpen(false);
+      setEditingMaterial(null);
+      loadMaterials();
+      loadLowStockMaterials();
+    } catch (error) {
+      console.error('Error saving material:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao salvar material',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleMaterialDelete = async (id: string) => {
+    if (!confirm('Tem certeza que deseja excluir este material?')) return;
+
+    try {
+      await materialsApi.deleteMaterial(id);
+      toast({
+        title: 'Sucesso',
+        description: 'Material excluído com sucesso',
+      });
+      loadMaterials();
+      loadLowStockMaterials();
+    } catch (error) {
+      console.error('Error deleting material:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao excluir material',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleBatchSave = async (data: any) => {
+    try {
+      await materialsApi.createBatch({
+        ...data,
+        materialId: selectedMaterial!.id,
+      });
+      toast({
+        title: 'Sucesso',
+        description: 'Lote adicionado com sucesso',
+      });
+      setBatchDialogOpen(false);
+      if (selectedMaterial) {
+        loadMaterialBatches(selectedMaterial.id);
+      }
+      loadMaterials();
+      loadLowStockMaterials();
+    } catch (error) {
+      console.error('Error saving batch:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao salvar lote',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const openMaterialDetails = (material: Material) => {
+    setSelectedMaterial(material);
+    loadMaterialBatches(material.id);
+  };
+
+  const getStockStatus = (material: Material) => {
+    const lowStock = lowStockMaterials.find(ls => ls.id === material.id);
+    if (lowStock) {
+      return (
+        <Badge variant="destructive" className="flex items-center gap-1">
+          <AlertTriangle className="h-3 w-3" />
+          Baixo Estoque
+        </Badge>
+      );
+    }
+    return <Badge variant="outline">Normal</Badge>;
+  };
+
+  const getTotalStock = (material: Material) => {
+    if (!material.batches) return 0;
+    return material.batches.reduce((total, batch) => {
+      if (batch.status === 'available') {
+        return total + batch.qty;
+      }
+      return total;
+    }, 0);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Low Stock Alert */}
+      {lowStockMaterials.length > 0 && (
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            {lowStockMaterials.length} material(is) com estoque baixo.{' '}
+            <button className="underline">Ver detalhes</button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold">Matérias-Primas</h2>
+          <p className="text-muted-foreground">
+            Gerencie matérias-primas, lotes de compra e receitas
+          </p>
+        </div>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button onClick={() => setEditingMaterial(null)} data-testid="add-material">
+              <Plus className="h-4 w-4 mr-2" />
+              Nova Matéria-Prima
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {editingMaterial ? 'Editar Matéria-Prima' : 'Nova Matéria-Prima'}
+              </DialogTitle>
+            </DialogHeader>
+            <MaterialForm
+              material={editingMaterial}
+              onSave={handleMaterialSave}
+              onCancel={() => setDialogOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Materials List */}
+        <div className="lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Lista de Materiais</CardTitle>
+              <CardDescription>
+                {materials.length} material(is) cadastrado(s)
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Material</TableHead>
+                    <TableHead>Unidade</TableHead>
+                    <TableHead>Estoque</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center">
+                        Carregando...
+                      </TableCell>
+                    </TableRow>
+                  ) : materials.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center">
+                        Nenhum material cadastrado
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    materials.map((material) => (
+                      <TableRow key={material.id}>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium">{material.name}</div>
+                            {material.sku && (
+                              <div className="text-sm text-muted-foreground">
+                                SKU: {material.sku}
+                              </div>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>{material.baseUnit}</TableCell>
+                        <TableCell>
+                          <div>
+                            <div>{getTotalStock(material).toFixed(3)} {material.baseUnit}</div>
+                            <div className="text-sm text-muted-foreground">
+                              Min: {material.minStock} {material.baseUnit}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>{getStockStatus(material)}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => openMaterialDetails(material)}
+                              aria-label={`Ver detalhes do material ${material.name}`}
+                              data-testid="view-material"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingMaterial(material);
+                                setDialogOpen(true);
+                              }}
+                              aria-label={`Editar material ${material.name}`}
+                              data-testid="edit-material"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleMaterialDelete(material.id)}
+                              aria-label={`Excluir material ${material.name}`}
+                              data-testid="delete-material"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Material Details */}
+        <div>
+          {selectedMaterial ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Package className="h-5 w-5" />
+                  {selectedMaterial.name}
+                </CardTitle>
+                <CardDescription>
+                  Detalhes e lotes do material
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Tabs defaultValue="batches">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="batches">Lotes</TabsTrigger>
+                    <TabsTrigger value="bom">Receitas</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="batches" className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h4 className="font-medium">Lotes Disponíveis</h4>
+                      <Dialog open={batchDialogOpen} onOpenChange={setBatchDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button size="sm">
+                            <Plus className="h-4 w-4 mr-1" />
+                            Lote
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Novo Lote - {selectedMaterial.name}</DialogTitle>
+                          </DialogHeader>
+                          <MaterialBatchForm
+                            material={selectedMaterial}
+                            onSave={handleBatchSave}
+                            onCancel={() => setBatchDialogOpen(false)}
+                          />
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+
+                    <div className="space-y-2">
+                      {materialBatches.length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-4">
+                          Nenhum lote disponível
+                        </p>
+                      ) : (
+                        materialBatches.map((batch) => (
+                          <div
+                            key={batch.id}
+                            className="p-3 border rounded-lg space-y-1"
+                          >
+                            <div className="flex justify-between items-start">
+                              <div className="text-sm">
+                                <div className="font-medium">
+                                  {batch.qty} {batch.unit}
+                                </div>
+                                <div className="text-muted-foreground">
+                                  R$ {batch.unitCost.toFixed(4)}/{batch.unit}
+                                </div>
+                              </div>
+                              <Badge
+                                variant={
+                                  batch.status === 'available'
+                                    ? 'default'
+                                    : batch.status === 'reserved'
+                                      ? 'secondary'
+                                      : 'outline'
+                                }
+                              >
+                                {batch.status}
+                              </Badge>
+                            </div>
+                            {batch.lotCode && (
+                              <div className="text-xs text-muted-foreground">
+                                Lote: {batch.lotCode}
+                              </div>
+                            )}
+                            {batch.supplier && (
+                              <div className="text-xs text-muted-foreground">
+                                Fornecedor: {batch.supplier}
+                              </div>
+                            )}
+                            {batch.expiryDate && (
+                              <div className="text-xs text-muted-foreground">
+                                Validade: {new Date(batch.expiryDate).toLocaleDateString()}
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="bom" className="space-y-4">
+                    <BomManagement materialId={selectedMaterial.id} />
+                  </TabsContent>
+                </Tabs>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="flex items-center justify-center h-64">
+                <div className="text-center text-muted-foreground">
+                  <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>Selecione um material para ver os detalhes</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
