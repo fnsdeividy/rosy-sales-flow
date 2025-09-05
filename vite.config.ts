@@ -8,14 +8,7 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 5173,
-    proxy: {
-      // Proxy para o backend em desenvolvimento
-      '/api': {
-        target: 'http://localhost:3001',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-    },
+    // Proxy removido para usar configuração de API do app.config.ts
   },
   plugins: [
     react(),

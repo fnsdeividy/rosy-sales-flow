@@ -77,7 +77,7 @@ git push origin main
 Na configuração do projeto, adicione:
 
 ```
-VITE_API_URL=https://rosy-sales-backend.onrender.com
+VITE_API_URL=https://cloro-pdv-back.onrender.com
 VITE_APP_NAME=Produtos de Limpeza PDV
 VITE_APP_VERSION=1.0.0
 ```
@@ -172,6 +172,6 @@ No Render Dashboard, vá no seu serviço backend:
 
 Seu sistema Produtos de Limpeza PDV está agora em produção:
 - **Frontend**: https://seu-projeto.vercel.app
-- **Backend**: https://rosy-sales-backend.onrender.com
+- **Backend**: https://cloro-pdv-back.onrender.com
 
 Para atualizações futuras, basta fazer push para o repositório que o deploy será automático!
