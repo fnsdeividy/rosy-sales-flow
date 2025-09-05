@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -52,8 +52,14 @@ export default function Caixa() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-  const [cashRegisterStatus, setCashRegisterStatus] = useState<'open' | 'closed'>('closed');
-  const [openingBalance, setOpeningBalance] = useState(0);
+  const [cashRegisterStatus, setCashRegisterStatus] = useState<'open' | 'closed'>(() => {
+    const saved = localStorage.getItem('cashRegisterStatus');
+    return (saved as 'open' | 'closed') || 'closed';
+  });
+  const [openingBalance, setOpeningBalance] = useState(() => {
+    const saved = localStorage.getItem('openingBalance');
+    return saved ? parseFloat(saved) : 0;
+  });
   const [closingBalance, setClosingBalance] = useState(0);
   const [isOpeningModalOpen, setIsOpeningModalOpen] = useState(false);
   const [isClosingModalOpen, setIsClosingModalOpen] = useState(false);
@@ -179,8 +185,8 @@ export default function Caixa() {
 
     try {
       const amount = parseFloat(openingAmount);
-      setOpeningBalance(amount);
-      setCashRegisterStatus('open');
+      updateOpeningBalance(amount);
+      updateCashRegisterStatus('open');
 
       // Criar transação de abertura
       await createTransaction({
@@ -204,7 +210,9 @@ export default function Caixa() {
     try {
       const amount = parseFloat(closingAmount);
       setClosingBalance(amount);
-      setCashRegisterStatus('closed');
+      updateCashRegisterStatus('closed');
+      // Reset do saldo para o próximo dia
+      updateOpeningBalance(0);
 
       // Calcular diferença
       const difference = amount - expectedCash;
@@ -275,11 +283,35 @@ export default function Caixa() {
     navigate('/login');
   };
 
+  // Funções para persistir estado no localStorage
+  const updateCashRegisterStatus = (status: 'open' | 'closed') => {
+    setCashRegisterStatus(status);
+    localStorage.setItem('cashRegisterStatus', status);
+  };
+
+  const updateOpeningBalance = (balance: number) => {
+    setOpeningBalance(balance);
+    localStorage.setItem('openingBalance', balance.toString());
+  };
+
+  // Verificar se é um novo dia e resetar o estado se necessário
+  React.useEffect(() => {
+    const lastDate = localStorage.getItem('lastCashDate');
+    const today = new Date().toISOString().split('T')[0];
+
+    if (lastDate !== today) {
+      // Novo dia - resetar estado do caixa
+      updateCashRegisterStatus('closed');
+      updateOpeningBalance(0);
+      localStorage.setItem('lastCashDate', today);
+    }
+  }, []);
+
   if (error) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
-          <p className="text-destructive mb-4">Erro ao carregar transações: {error}</p>
+          <p className="text-destructive mb-4">Erro ao carregar transações: {error?.toString()}</p>
           <Button onClick={() => window.location.reload()}>Tentar novamente</Button>
         </div>
       </div>
@@ -372,7 +404,7 @@ export default function Caixa() {
             Nova Movimentação
           </Button>
 
-         
+
         </div>
       </div>
 

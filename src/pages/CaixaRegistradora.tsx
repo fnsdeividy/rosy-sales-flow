@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,6 +42,7 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { useNavigate } from "react-router-dom";
 import { CardDescription } from "@/components/ui/card";
+import { useQueryClient } from '@tanstack/react-query';
 
 interface CartItem {
   product: Product;
@@ -53,6 +54,7 @@ interface CartItem {
 export default function CaixaRegistradora() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const queryClient = useQueryClient();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -62,9 +64,15 @@ export default function CaixaRegistradora() {
   const [customerName, setCustomerName] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
-  // Estados para operações de caixa
-  const [cashRegisterStatus, setCashRegisterStatus] = useState<'open' | 'closed'>('closed');
-  const [openingBalance, setOpeningBalance] = useState(0);
+  // Estados para operações de caixa - com persistência localStorage
+  const [cashRegisterStatus, setCashRegisterStatus] = useState<'open' | 'closed'>(() => {
+    const saved = localStorage.getItem('cashRegisterStatus');
+    return (saved as 'open' | 'closed') || 'closed';
+  });
+  const [openingBalance, setOpeningBalance] = useState(() => {
+    const saved = localStorage.getItem('openingBalance');
+    return saved ? parseFloat(saved) : 0;
+  });
   const [isOpeningModalOpen, setIsOpeningModalOpen] = useState(false);
   const [isClosingModalOpen, setIsClosingModalOpen] = useState(false);
   const [isWithdrawalModalOpen, setIsWithdrawalModalOpen] = useState(false);
@@ -77,8 +85,8 @@ export default function CaixaRegistradora() {
   const [bleedingReason, setBleedingReason] = useState("");
 
   const { products, isLoading: productsLoading } = useProducts();
-  const { createSale, isCreating } = useSales();
-  const { createTransaction } = useCashFlow();
+  const { createSale, isCreating, sales } = useSales();
+  const { createTransaction, transactions, refetch } = useCashFlow();
 
 
 
@@ -171,8 +179,90 @@ export default function CaixaRegistradora() {
     navigate('/login');
   };
 
-  // Cálculo do saldo esperado do caixa
-  const expectedCash = openingBalance; // Em um sistema real, somaria vendas em dinheiro e outras transações
+  // Funções para persistir estado no localStorage
+  const updateCashRegisterStatus = (status: 'open' | 'closed') => {
+    setCashRegisterStatus(status);
+    localStorage.setItem('cashRegisterStatus', status);
+  };
+
+  const updateOpeningBalance = (balance: number) => {
+    setOpeningBalance(balance);
+    localStorage.setItem('openingBalance', balance.toString());
+  };
+
+  // Verificar se é um novo dia e resetar o estado se necessário
+  React.useEffect(() => {
+    const lastDate = localStorage.getItem('lastCashDate');
+    const today = new Date().toISOString().split('T')[0];
+
+    if (lastDate !== today) {
+      // Novo dia - resetar estado do caixa
+      updateCashRegisterStatus('closed');
+      updateOpeningBalance(0);
+      localStorage.setItem('lastCashDate', today);
+    }
+  }, []);
+
+  // Filtrar transações e vendas do dia atual
+  const today = new Date().toISOString().split('T')[0];
+  const todayTransactions = transactions.filter(transaction =>
+    new Date(transaction.date).toISOString().split('T')[0] === today
+  );
+
+  // Calcular vendas em dinheiro do dia
+  const todaySales = sales.filter(sale =>
+    new Date(sale.createdAt).toISOString().split('T')[0] === today &&
+    sale.status === 'completed'
+  );
+
+  const cashSales = todaySales
+    .filter(sale => sale.paymentMethod === 'cash')
+    .reduce((sum, sale) => sum + sale.total, 0);
+
+  // Calcular entradas e saídas do dia
+  const todayIncome = todayTransactions
+    .filter(t => t.type === 'income' && t.category !== 'Caixa') // Excluir abertura de caixa
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const todayExpenses = todayTransactions
+    .filter(t => t.type === 'expense') // Inclui sangrias e saídas
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  // Debug logs
+  console.log('🔧 Debug Caixa Registradora:');
+  console.log('- openingBalance:', openingBalance);
+  console.log('- cashSales:', cashSales);
+  console.log('- todayIncome:', todayIncome);
+  console.log('- todayExpenses:', todayExpenses);
+  console.log('- todayTransactions:', todayTransactions);
+  console.log('- transactions (all):', transactions);
+
+  // Debug específico para sangrias
+  const sangrias = todayTransactions.filter(t => t.type === 'expense' && t.category === 'Sangria');
+  const saidas = todayTransactions.filter(t => t.type === 'expense' && t.category === 'Saída');
+  console.log('🩸 Sangrias encontradas:', sangrias);
+  console.log('🚪 Saídas encontradas:', saidas);
+  console.log('💰 Total sangrias:', sangrias.reduce((sum, t) => sum + t.amount, 0));
+  console.log('💸 Total saídas:', saidas.reduce((sum, t) => sum + t.amount, 0));
+
+  // Função temporária para debug
+  const debugTransactions = () => {
+    console.log('🔍 DEBUG MANUAL - Data de hoje:', today);
+    console.log('🔍 DEBUG MANUAL - Todas as transações:', transactions);
+    console.log('🔍 DEBUG MANUAL - Transações de hoje:', todayTransactions);
+    console.log('🔍 DEBUG MANUAL - Sangrias:', sangrias);
+    console.log('🔍 DEBUG MANUAL - Saídas:', saidas);
+
+    // Debug das datas das transações
+    transactions.forEach((t, i) => {
+      const transactionDate = new Date(t.date).toISOString().split('T')[0];
+      console.log(`📅 Transação ${i + 1}: ${t.description} - Data: ${transactionDate} (hoje: ${today}) - Match: ${transactionDate === today}`);
+    });
+  };
+
+  // Cálculo correto do saldo esperado: Abertura + Vendas em Dinheiro + Outras Entradas - Saídas/Sangrias
+  const expectedCash = openingBalance + cashSales + todayIncome - todayExpenses;
+  console.log('- expectedCash:', expectedCash);
 
   // Funções para operações de caixa
   const handleOpenCashRegister = async () => {
@@ -180,8 +270,8 @@ export default function CaixaRegistradora() {
 
     try {
       const amount = parseFloat(openingAmount);
-      setOpeningBalance(amount);
-      setCashRegisterStatus('open');
+      updateOpeningBalance(amount);
+      updateCashRegisterStatus('open');
 
       // Criar transação de abertura
       await createTransaction({
@@ -191,6 +281,10 @@ export default function CaixaRegistradora() {
         category: 'Caixa',
         date: new Date().toISOString()
       });
+
+      // Invalidar cache e forçar atualização imediata
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      await refetch();
 
       setIsOpeningModalOpen(false);
       setOpeningAmount("");
@@ -214,7 +308,9 @@ export default function CaixaRegistradora() {
 
     try {
       const amount = parseFloat(closingAmount);
-      setCashRegisterStatus('closed');
+      updateCashRegisterStatus('closed');
+      // Reset do saldo para o próximo dia
+      updateOpeningBalance(0);
 
       // Calcular diferença
       const difference = amount - expectedCash;
@@ -251,13 +347,21 @@ export default function CaixaRegistradora() {
     try {
       const amount = parseFloat(withdrawalAmount);
 
-      await createTransaction({
-        type: 'expense',
+      const transactionData = {
+        type: 'expense' as const,
         amount: amount,
         description: `Saída de caixa: ${withdrawalReason}`,
         category: 'Saída',
         date: new Date().toISOString()
-      });
+      };
+
+      console.log('🔧 Debug - Creating withdrawal transaction:', transactionData);
+
+      await createTransaction(transactionData);
+
+      // Invalidar cache e forçar atualização imediata
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      await refetch();
 
       setIsWithdrawalModalOpen(false);
       setWithdrawalAmount("");
@@ -283,13 +387,21 @@ export default function CaixaRegistradora() {
     try {
       const amount = parseFloat(bleedingAmount);
 
-      await createTransaction({
-        type: 'expense',
+      const transactionData = {
+        type: 'expense' as const,
         amount: amount,
         description: `Sangria: ${bleedingReason}`,
         category: 'Sangria',
         date: new Date().toISOString()
-      });
+      };
+
+      console.log('🔧 Debug - Creating bleeding transaction:', transactionData);
+
+      await createTransaction(transactionData);
+
+      // Invalidar cache e forçar atualização imediata
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      await refetch();
 
       setIsBleedingModalOpen(false);
       setBleedingAmount("");
@@ -423,9 +535,8 @@ export default function CaixaRegistradora() {
           {/* Operações de Caixa */}
           {cashRegisterStatus === 'closed' ? (
             <Button
-              variant="outline"
               size="sm"
-              className="text-white border-white hover:bg-white hover:text-green-600"
+              className="bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-md"
               onClick={() => setIsOpeningModalOpen(true)}
             >
               <LogIn className="w-4 h-4 mr-1" />
@@ -434,27 +545,24 @@ export default function CaixaRegistradora() {
           ) : (
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
                 size="sm"
-                className="text-white border-white hover:bg-white hover:text-green-600"
+                className="bg-orange-600 hover:bg-orange-700 text-white border-0 shadow-md"
                 onClick={() => setIsWithdrawalModalOpen(true)}
               >
                 <Minus className="w-4 h-4 mr-1" />
                 Saída
               </Button>
               <Button
-                variant="outline"
                 size="sm"
-                className="text-white border-white hover:bg-white hover:text-green-600"
+                className="bg-purple-600 hover:bg-purple-700 text-white border-0 shadow-md"
                 onClick={() => setIsBleedingModalOpen(true)}
               >
                 <ArrowDown className="w-4 h-4 mr-1" />
                 Sangria
               </Button>
               <Button
-                variant="outline"
                 size="sm"
-                className="text-white border-red-300 hover:bg-red-500 hover:text-white"
+                className="bg-red-600 hover:bg-red-700 text-white border-0 shadow-md"
                 onClick={() => setIsClosingModalOpen(true)}
               >
                 <LogOut className="w-4 h-4 mr-1" />
@@ -465,9 +573,15 @@ export default function CaixaRegistradora() {
 
           {/* Botão de Logout */}
           <Button
-            variant="outline"
             size="sm"
-            className="text-white border-red-300 hover:bg-red-500 hover:text-white"
+            className="bg-purple-600 hover:bg-purple-700 text-white border-0 shadow-md mr-2"
+            onClick={debugTransactions}
+          >
+            Debug
+          </Button>
+          <Button
+            size="sm"
+            className="bg-gray-700 hover:bg-gray-800 text-white border-0 shadow-md"
             onClick={handleLogout}
           >
             <LogOut className="w-4 h-4 mr-1" />
@@ -529,9 +643,9 @@ export default function CaixaRegistradora() {
                   return (
                     <Card
                       key={product.id}
-                      className={`cursor-pointer transition-shadow border-2 product-card ${isAvailable
-                        ? 'hover:shadow-md hover:border-green-500'
-                        : 'opacity-50 cursor-not-allowed border-gray-300'
+                      className={`cursor-pointer transition-all duration-200 border-2 product-card ${isAvailable
+                        ? 'hover:shadow-lg hover:border-green-500 hover:scale-105 bg-white hover:bg-green-50'
+                        : 'opacity-50 cursor-not-allowed border-gray-300 bg-gray-50'
                         }`}
                       onClick={() => isAvailable && addToCart(product)}
                       data-testid={`product-${product.id}`}
@@ -573,8 +687,8 @@ export default function CaixaRegistradora() {
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Carrinho de Compras</h2>
               <Button
-                variant="outline"
                 size="sm"
+                className="bg-red-500 hover:bg-red-600 text-white border-0 shadow-md disabled:bg-gray-300 disabled:text-gray-500"
                 onClick={clearCart}
                 disabled={cart.length === 0}
               >
@@ -607,16 +721,16 @@ export default function CaixaRegistradora() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Button
-                            variant="outline"
                             size="sm"
+                            className="bg-red-500 hover:bg-red-600 text-white border-0 h-8 w-8 p-0"
                             onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
                           >
                             <Minus className="w-3 h-3" />
                           </Button>
-                          <span className="w-8 text-center font-medium">{item.quantity}</span>
+                          <span className="w-8 text-center font-medium bg-gray-100 px-2 py-1 rounded">{item.quantity}</span>
                           <Button
-                            variant="outline"
                             size="sm"
+                            className="bg-green-500 hover:bg-green-600 text-white border-0 h-8 w-8 p-0"
                             onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
                           >
                             <Plus className="w-3 h-3" />
@@ -742,7 +856,7 @@ export default function CaixaRegistradora() {
 
             {/* Botão Finalizar */}
             <Button
-              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 text-lg font-semibold"
+              className="w-full bg-green-600 hover:bg-green-700 text-white py-3 text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-200 disabled:bg-gray-400 disabled:text-gray-200 disabled:shadow-none"
               onClick={handleCheckout}
               disabled={cart.length === 0 || isProcessing || isCreating || cashRegisterStatus === 'closed'}
             >
@@ -827,8 +941,31 @@ export default function CaixaRegistradora() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="bg-muted p-3 rounded-lg">
-                <p className="text-sm text-muted-foreground">Valor esperado:</p>
-                <p className="font-semibold text-lg">R$ {expectedCash.toFixed(2)}</p>
+                <p className="text-sm text-muted-foreground mb-2">Detalhamento do cálculo:</p>
+                <div className="space-y-1 text-xs">
+                  <div className="flex justify-between">
+                    <span>Abertura do caixa:</span>
+                    <span>+ R$ {openingBalance.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Vendas em dinheiro:</span>
+                    <span>+ R$ {cashSales.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Outras entradas:</span>
+                    <span>+ R$ {todayIncome.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Saídas/Sangrias:</span>
+                    <span>- R$ {todayExpenses.toFixed(2)}</span>
+                  </div>
+                  <div className="border-t pt-1 mt-2">
+                    <div className="flex justify-between font-semibold">
+                      <span>Valor esperado:</span>
+                      <span>R$ {expectedCash.toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div>
                 <label className="text-sm font-medium mb-2 block">Valor Contado (R$)</label>
