@@ -29,10 +29,7 @@ export default function Usuarios() {
     activateUser,
     deactivateUser,
     suspendUser,
-    nextPage,
-    prevPage,
-    goToPage,
-    refresh,
+    refetch,
     isCreating,
     isUpdating,
     isDeleting
@@ -118,7 +115,7 @@ export default function Usuarios() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <p className="text-destructive mb-4">Erro ao carregar usuários: {error}</p>
-          <Button onClick={refresh}>Tentar novamente</Button>
+          <Button onClick={() => refetch()}>Tentar novamente</Button>
         </div>
       </div>
     );
@@ -309,35 +306,11 @@ export default function Usuarios() {
         </div>
       )}
 
-      {/* Paginação */}
-      {totalPages > 1 && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div className="text-sm text-muted-foreground">
-                Página {page} de {totalPages} ({total} usuários)
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={prevPage}
-                  disabled={page === 1}
-                >
-                  Anterior
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={nextPage}
-                  disabled={page === totalPages}
-                >
-                  Próxima
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Informações de total */}
+      {users.length > 0 && (
+        <div className="text-center text-sm text-muted-foreground">
+          Total de {users.length} usuários encontrados
+        </div>
       )}
 
       {/* Modal de Usuário */}

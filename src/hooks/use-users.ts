@@ -111,10 +111,10 @@ export function useUsers(filters: UsersFilters = {}) {
   });
 
   return {
-    users: response?.data.users ?? [],
-    total: response?.data.total ?? 0,
-    page: response?.data.page ?? 1,
-    totalPages: response?.data.totalPages ?? 1,
+    users: Array.isArray(response?.data) ? response.data : [],
+    total: Array.isArray(response?.data) ? response.data.length : 0,
+    page: 1,
+    totalPages: 1,
     isLoading,
     error,
     refetch,
