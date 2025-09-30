@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { safeToFixed } from "@/lib/number-utils";
 import {
   Select,
   SelectContent,
@@ -195,10 +196,9 @@ export function Vendas() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              R$ {sales
+              R$ {safeToFixed(sales
                 .filter(sale => sale.status === 'completed')
-                .reduce((sum, sale) => sum + sale.total, 0)
-                .toFixed(2)}
+                .reduce((sum, sale) => sum + sale.total, 0), 2)}
             </div>
             <p className="text-xs text-muted-foreground">
               valor total das vendas
@@ -307,7 +307,7 @@ export function Vendas() {
                       </Select>
                     </div>
                     <span className="text-lg font-bold text-primary">
-                      R$ {sale.total.toFixed(2)}
+                      R$ {safeToFixed(sale.total, 2)}
                     </span>
                   </div>
                 </div>
@@ -327,7 +327,7 @@ export function Vendas() {
                     {sale.items.map((item, index) => (
                       <div key={index} className="flex justify-between text-sm">
                         <span>{item.productName} x{item.quantity}</span>
-                        <span>R$ {item.price.toFixed(2)}</span>
+                        <span>R$ {safeToFixed(item.price, 2)}</span>
                       </div>
                     ))}
                   </div>

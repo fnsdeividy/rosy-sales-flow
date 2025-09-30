@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { safeToFixed } from "@/lib/number-utils";
 import {
   Search,
   ShoppingCart,
@@ -623,7 +624,7 @@ export default function CaixaRegistradora() {
                         </div>
                         <div className={`text-lg font-bold mt-2 ${isAvailable ? 'text-green-600' : 'text-gray-400'
                           }`}>
-                          R$ {(product.price || 0).toFixed(2)}
+                          R$ {safeToFixed(product.price || 0, 2)}
                         </div>
                         {product.stock !== undefined && (
                           <div className="text-xs text-gray-400 mt-1">
@@ -680,7 +681,7 @@ export default function CaixaRegistradora() {
                         <div className="flex-1">
                           <div className="font-medium text-sm">{item.product.name}</div>
                           <div className="text-xs text-gray-500">
-                            R$ {item.unitPrice.toFixed(2)} cada
+                            R$ {safeToFixed(item.unitPrice, 2)} cada
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
@@ -701,7 +702,7 @@ export default function CaixaRegistradora() {
                           </Button>
                           <div className="ml-4 text-right">
                             <div className="font-bold text-green-600">
-                              R$ {item.total.toFixed(2)}
+                              R$ {safeToFixed(item.total, 2)}
                             </div>
                           </div>
                         </div>
@@ -748,7 +749,7 @@ export default function CaixaRegistradora() {
             <div className="bg-gray-50 p-3 rounded-lg space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Subtotal:</span>
-                <span>R$ {subtotal.toFixed(2)}</span>
+                <span>R$ {safeToFixed(subtotal, 2)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-sm text-red-600">

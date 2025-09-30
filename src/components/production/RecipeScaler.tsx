@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Unit } from '@/services/production';
+import { safeToFixed } from '@/lib/number-utils';
 
 interface RecipeScalerProps {
   onClose: () => void;
@@ -128,13 +129,13 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
                       {ingredient.baseQty} {ingredient.unit}
                     </TableCell>
                     <TableCell>
-                      {ingredient.scaledQty.toFixed(3)} {ingredient.unit}
+                      {safeToFixed(ingredient.scaledQty, 3)} {ingredient.unit}
                     </TableCell>
                     <TableCell>
                       {ingredient.wastePercent > 0 ? `+${ingredient.wastePercent}%` : '-'}
                     </TableCell>
                     <TableCell className="font-medium">
-                      {ingredient.finalQty.toFixed(3)} {ingredient.unit}
+                      {safeToFixed(ingredient.finalQty, 3)} {ingredient.unit}
                     </TableCell>
                   </TableRow>
                 ))}

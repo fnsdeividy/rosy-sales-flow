@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ProductionOrderForm } from './ProductionOrderForm';
 import { ProductionOrder, ProductionOrderStatus, productionOrdersApi } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
+import { safeToFixed } from '@/lib/number-utils';
 
 interface ProductionOrdersTabProps {
   onOrderUpdate?: () => void;
@@ -296,10 +297,10 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
                     <TableCell>
                       {order.totalCost ? (
                         <div>
-                          <div>R$ {order.totalCost.toFixed(2)}</div>
+                          <div>R$ {safeToFixed(order.totalCost, 2)}</div>
                           {order.unitCost && (
                             <div className="text-sm text-muted-foreground">
-                              R$ {order.unitCost.toFixed(4)}/{order.plannedUnit}
+                              R$ {safeToFixed(order.unitCost, 4)}/{order.plannedUnit}
                             </div>
                           )}
                         </div>
@@ -349,9 +350,9 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
                 <div>
                   <h4 className="font-medium mb-2">Custos</h4>
                   <div className="space-y-1 text-sm">
-                    <p><strong>Custo Total:</strong> R$ {selectedOrder.totalCost?.toFixed(2) || 'N/A'}</p>
-                    <p><strong>Custo Unitário:</strong> R$ {selectedOrder.unitCost?.toFixed(4) || 'N/A'}</p>
-                    <p><strong>Embalagem/Unidade:</strong> R$ {selectedOrder.packagingCostPerOutputUnit.toFixed(4)}</p>
+                    <p><strong>Custo Total:</strong> R$ {selectedOrder.totalCost ? safeToFixed(selectedOrder.totalCost, 2) : 'N/A'}</p>
+                    <p><strong>Custo Unitário:</strong> R$ {selectedOrder.unitCost ? safeToFixed(selectedOrder.unitCost, 4) : 'N/A'}</p>
+                    <p><strong>Embalagem/Unidade:</strong> R$ {safeToFixed(selectedOrder.packagingCostPerOutputUnit, 4)}</p>
                   </div>
                 </div>
               </div>

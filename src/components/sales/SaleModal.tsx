@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { safeToFixed } from '@/lib/number-utils';
 import {
   Dialog,
   DialogContent,
@@ -289,7 +290,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
                     <SelectContent>
                       {products.filter(product => product.id && product.id.trim() !== '').map((product) => (
                         <SelectItem key={product.id} value={product.id}>
-                          {product.name} - R$ {product.price.toFixed(2)}
+                          {product.name} - R$ {safeToFixed(product.price, 2)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -320,7 +321,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
                       <div className="flex-1">
                         <div className="font-medium">{item.productName}</div>
                         <div className="text-sm text-muted-foreground">
-                          R$ {item.price.toFixed(2)} cada
+                          R$ {safeToFixed(item.price, 2)} cada
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -340,7 +341,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
                           <Plus className="h-3 w-3" />
                         </Button>
                         <div className="w-20 text-right font-medium">
-                          R$ {(item.price * item.quantity).toFixed(2)}
+                          R$ {safeToFixed(item.price * item.quantity, 2)}
                         </div>
                         <Button
                           variant="outline"
@@ -365,7 +366,7 @@ export function SaleModal({ isOpen, onClose, onSave, sale, isLoading = false }: 
                 <div className="flex justify-between items-center p-4 bg-muted rounded-lg">
                   <span className="text-lg font-medium">Total:</span>
                   <span className="text-2xl font-bold text-primary">
-                    R$ {calculateTotal().toFixed(2)}
+                    R$ {safeToFixed(calculateTotal(), 2)}
                   </span>
                 </div>
               )}
