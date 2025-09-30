@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Material, Unit } from '@/services/production';
+import { safeToFixed } from '@/lib/number-utils';
 
 interface MaterialBatchFormProps {
   material: Material;
@@ -43,7 +44,7 @@ export function MaterialBatchForm({ material, onSave, onCancel }: MaterialBatchF
   };
 
   const totalCost = formData.qty && formData.unitCost
-    ? (parseFloat(formData.qty) * parseFloat(formData.unitCost)).toFixed(2)
+    ? safeToFixed(parseFloat(formData.qty) * parseFloat(formData.unitCost), 2)
     : '0.00';
 
   return (

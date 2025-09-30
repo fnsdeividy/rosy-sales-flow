@@ -11,6 +11,7 @@ import { ProductionOrdersTab } from '@/components/production/ProductionOrdersTab
 import { ReportsTab } from '@/components/production/ReportsTab';
 import { productionOrdersApi, ProductionMetrics } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
+import { safeToFixed } from '@/lib/number-utils';
 
 export default function Producao() {
   const [metrics, setMetrics] = useState<ProductionMetrics | null>(null);
@@ -103,7 +104,7 @@ export default function Producao() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {loading ? '...' : `R$ ${(metrics?.avgCostPerUnit || 0).toFixed(2)}`}
+              {loading ? '...' : `R$ ${safeToFixed(metrics?.avgCostPerUnit || 0, 2)}`}
             </div>
             <p className="text-xs text-muted-foreground">
               Por unidade

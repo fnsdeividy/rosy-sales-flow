@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useDashboardMetrics } from '@/hooks/use-dashboard-metrics';
 import { formatCurrency } from '@/lib/utils';
+import { safeToFixed } from '@/lib/number-utils';
 import {
   TrendingUp,
   TrendingDown,
@@ -72,14 +73,14 @@ export function BusinessInsights({ className }: BusinessInsightsProps) {
     insights.push({
       type: 'success',
       title: 'Crescimento Positivo',
-      description: `Suas vendas cresceram ${metrics.sales.salesGrowth.toFixed(1)}% em relação ao mês anterior. Continue assim!`,
+      description: `Suas vendas cresceram ${safeToFixed(metrics.sales.salesGrowth, 1)}% em relação ao mês anterior. Continue assim!`,
       icon: TrendingUp,
     });
   } else if (metrics.sales.salesGrowth < 0) {
     insights.push({
       type: 'warning',
       title: 'Queda nas Vendas',
-      description: `Suas vendas diminuíram ${Math.abs(metrics.sales.salesGrowth).toFixed(1)}% em relação ao mês anterior. Considere estratégias de marketing.`,
+      description: `Suas vendas diminuíram ${safeToFixed(Math.abs(metrics.sales.salesGrowth), 1)}% em relação ao mês anterior. Considere estratégias de marketing.`,
       icon: TrendingDown,
     });
   }

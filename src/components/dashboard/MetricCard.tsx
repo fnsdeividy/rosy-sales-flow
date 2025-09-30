@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { safeToFixed } from '@/lib/number-utils';
 
 interface MetricCardProps {
   title: string;
@@ -59,7 +60,7 @@ export function MetricCard({
                 trend.isPositive ? 'text-green-600' : 'text-red-600'
               )}
             >
-              {trend.isPositive ? '+' : ''}{trend.value.toFixed(1)}%
+              {trend.isPositive ? '+' : ''}{safeToFixed(trend.value, 1)}%
             </span>
             <span className="text-xs text-muted-foreground ml-1">
               {trend.label}

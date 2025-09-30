@@ -12,6 +12,7 @@ import { MaterialBatchForm } from './MaterialBatchForm';
 import { BomManagement } from './BomManagement';
 import { materialsApi, Material, MaterialBatch, Unit } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
+import { safeToFixed } from '@/lib/number-utils';
 
 export function MaterialsTab() {
   const [materials, setMaterials] = useState<Material[]>([]);
@@ -266,7 +267,7 @@ export function MaterialsTab() {
                         <TableCell>{material.baseUnit}</TableCell>
                         <TableCell>
                           <div>
-                            <div>{getTotalStock(material).toFixed(3)} {material.baseUnit}</div>
+                            <div>{safeToFixed(getTotalStock(material), 3)} {material.baseUnit}</div>
                             <div className="text-sm text-muted-foreground">
                               Min: {material.minStock} {material.baseUnit}
                             </div>
@@ -376,7 +377,7 @@ export function MaterialsTab() {
                                   {batch.qty} {batch.unit}
                                 </div>
                                 <div className="text-muted-foreground">
-                                  R$ {batch.unitCost.toFixed(4)}/{batch.unit}
+                                  R$ {safeToFixed(batch.unitCost, 4)}/{batch.unit}
                                 </div>
                               </div>
                               <Badge

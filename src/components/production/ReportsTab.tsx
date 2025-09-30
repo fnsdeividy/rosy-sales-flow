@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { costsApi } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
+import { safeToFixed } from '@/lib/number-utils';
 
 export function ReportsTab() {
   const [selectedProduct, setSelectedProduct] = useState('');
@@ -118,7 +119,7 @@ export function ReportsTab() {
                 <div className="text-center">
                   <p className="text-sm text-muted-foreground">Preço Sugerido</p>
                   <p className="text-2xl font-bold text-green-600">
-                    R$ {suggestedPrice.suggestedPrice.toFixed(2)}
+                    R$ {safeToFixed(suggestedPrice.suggestedPrice, 2)}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     Margem: {suggestedPrice.markup}%
@@ -154,7 +155,7 @@ export function ReportsTab() {
                 {costHistory.slice(0, 5).map((item, index) => (
                   <div key={index} className="flex justify-between items-center p-2 border rounded">
                     <div className="text-sm">
-                      <div className="font-medium">R$ {item.unitCost.toFixed(4)}</div>
+                      <div className="font-medium">R$ {safeToFixed(item.unitCost, 4)}</div>
                       <div className="text-muted-foreground">
                         {new Date(item.date).toLocaleDateString()}
                       </div>
