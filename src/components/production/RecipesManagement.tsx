@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Scale, Calculator, Edit, Trash2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Plus, Scale, Calculator, Edit, Trash2, AlertTriangle } from 'lucide-react';
 import { RecipeForm } from './RecipeForm';
 import { RecipeScaler } from './RecipeScaler';
 import { materialsApi, ProductBom } from '@/services/production';
 import { useProducts } from '@/hooks/use-products';
 import { useToast } from '@/hooks/use-toast';
+import { isValidUUIDAnyVersion, filterValidUUIDs } from '@/lib/uuid-utils';
 
 interface Recipe {
   productId: string;
@@ -21,6 +23,7 @@ export function RecipesManagement() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [scalerDialogOpen, setScalerDialogOpen] = useState(false);
+  const [invalidProductsCount, setInvalidProductsCount] = useState(0);
 
   const { products } = useProducts();
   const { toast } = useToast();
@@ -36,8 +39,17 @@ export function RecipesManagement() {
       setLoading(true);
       const recipesData: Recipe[] = [];
 
-      // Carregar receitas para cada produto
-      for (const product of products) {
+      // Filtrar produtos com IDs válidos
+      const validProducts = filterValidUUIDs(products);
+      const invalidCount = products.length - validProducts.length;
+      setInvalidProductsCount(invalidCount);
+
+      if (invalidCount > 0) {
+        console.warn(`${invalidCount} produto(s) com IDs inválidos foram ignorados`);
+      }
+
+      // Carregar receitas apenas para produtos com IDs válidos
+      for (const product of validProducts) {
         try {
           const response = await materialsApi.getProductBom(product.id);
           if (response.data && response.data.length > 0) {
@@ -48,9 +60,13 @@ export function RecipesManagement() {
               totalItems: response.data.length,
             });
           }
-        } catch (error) {
-          // Produto sem receita, continuar
-          console.log(`No recipe found for product ${product.name}`);
+        } catch (error: any) {
+          // Log específico para erros de UUID
+          if (error.message?.includes('uuid is expected')) {
+            console.warn(`Produto ${product.name} tem ID inválido: ${product.id}`);
+          } else {
+            console.log(`No recipe found for product ${product.name}:`, error.message);
+          }
         }
       }
 
@@ -114,6 +130,17 @@ export function RecipesManagement() {
 
   return (
     <div className="space-y-4">
+      {/* Alerta para produtos com IDs inválidos */}
+      {invalidProductsCount > 0 && (
+        <Alert>
+          <AlertTriangle className="h-4 w-4" />
+          <AlertDescription>
+            {invalidProductsCount} produto(s) foram ignorados por terem IDs inválidos.
+            Estes produtos não podem ser usados para criar receitas até que sejam recriados com IDs válidos.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold tracking-tight">Gestão de Receitas (BOM)</h2>
         <div className="flex gap-2">

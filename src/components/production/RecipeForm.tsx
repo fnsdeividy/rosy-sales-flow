@@ -9,6 +9,7 @@ import { useProducts } from '@/hooks/use-products';
 import { materialsApi, Material } from '@/services/production';
 import { Unit } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
+import { filterValidUUIDs } from '@/lib/uuid-utils';
 
 interface RecipeItem {
   materialId: string;
@@ -37,6 +38,9 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
 
   const { products } = useProducts();
   const { toast } = useToast();
+
+  // Filtrar apenas produtos com IDs válidos
+  const validProducts = filterValidUUIDs(products);
 
   useEffect(() => {
     loadMaterials();
@@ -179,7 +183,7 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                   <SelectValue placeholder="Selecione um produto" />
                 </SelectTrigger>
                 <SelectContent>
-                  {products.map((product) => (
+                  {validProducts.map((product) => (
                     <SelectItem key={product.id} value={product.id}>
                       {product.name}
                     </SelectItem>
