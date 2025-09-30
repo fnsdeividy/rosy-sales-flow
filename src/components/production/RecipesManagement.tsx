@@ -1,24 +1,154 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Scale, Calculator } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Plus, Scale, Calculator, Edit, Trash2 } from 'lucide-react';
+import { RecipeForm } from './RecipeForm';
+import { RecipeScaler } from './RecipeScaler';
+import { materialsApi, ProductBom } from '@/services/production';
+import { useProducts } from '@/hooks/use-products';
+import { useToast } from '@/hooks/use-toast';
+
+interface Recipe {
+  productId: string;
+  productName: string;
+  items: ProductBom[];
+  totalItems: number;
+}
 
 export function RecipesManagement() {
-  const [recipes, setRecipes] = useState([]);
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [scalerDialogOpen, setScalerDialogOpen] = useState(false);
+
+  const { products } = useProducts();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadRecipes();
+  }, [products]);
+
+  const loadRecipes = async () => {
+    if (products.length === 0) return;
+
+    try {
+      setLoading(true);
+      const recipesData: Recipe[] = [];
+
+      // Carregar receitas para cada produto
+      for (const product of products) {
+        try {
+          const response = await materialsApi.getProductBom(product.id);
+          if (response.data && response.data.length > 0) {
+            recipesData.push({
+              productId: product.id,
+              productName: product.name,
+              items: response.data,
+              totalItems: response.data.length,
+            });
+          }
+        } catch (error) {
+          // Produto sem receita, continuar
+          console.log(`No recipe found for product ${product.name}`);
+        }
+      }
+
+      setRecipes(recipesData);
+    } catch (error) {
+      console.error('Error loading recipes:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao carregar receitas',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRecipeSave = async (data: any) => {
+    try {
+      toast({
+        title: 'Sucesso',
+        description: 'Receita criada com sucesso',
+      });
+      setDialogOpen(false);
+      loadRecipes();
+    } catch (error) {
+      console.error('Error saving recipe:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao salvar receita',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleDeleteRecipe = async (productId: string) => {
+    if (!confirm('Tem certeza que deseja excluir esta receita?')) return;
+
+    try {
+      const recipe = recipes.find(r => r.productId === productId);
+      if (recipe) {
+        // Deletar todos os itens da receita
+        for (const item of recipe.items) {
+          await materialsApi.deleteBomItem(item.id);
+        }
+
+        toast({
+          title: 'Sucesso',
+          description: 'Receita excluída com sucesso',
+        });
+        loadRecipes();
+      }
+    } catch (error) {
+      console.error('Error deleting recipe:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao excluir receita',
+        variant: 'destructive',
+      });
+    }
+  };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-2xl font-bold tracking-tight">Gestão de Receitas (BOM)</h2>
         <div className="flex gap-2">
-          <Button data-testid="add-bom">
-            <Plus className="h-4 w-4 mr-2" />
-            Nova Receita
-          </Button>
-          <Button variant="outline" data-testid="scale-recipe">
-            <Scale className="h-4 w-4 mr-2" />
-            Escalar Receita
-          </Button>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="add-bom">
+                <Plus className="h-4 w-4 mr-2" />
+                Nova Receita
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Nova Receita (BOM)</DialogTitle>
+              </DialogHeader>
+              <RecipeForm
+                onSave={handleRecipeSave}
+                onCancel={() => setDialogOpen(false)}
+              />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={scalerDialogOpen} onOpenChange={setScalerDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" data-testid="scale-recipe">
+                <Scale className="h-4 w-4 mr-2" />
+                Escalar Receita
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Escalar Receita</DialogTitle>
+              </DialogHeader>
+              <RecipeScaler onClose={() => setScalerDialogOpen(false)} />
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
@@ -28,10 +158,67 @@ export function RecipesManagement() {
             <CardTitle>Receitas Disponíveis</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-center text-muted-foreground py-8">
-              <p>Nenhuma receita cadastrada</p>
-              <p className="text-sm">Clique em "Nova Receita" para começar</p>
-            </div>
+            {loading ? (
+              <div className="text-center py-8">
+                <p>Carregando receitas...</p>
+              </div>
+            ) : recipes.length === 0 ? (
+              <div className="text-center text-muted-foreground py-8">
+                <p>Nenhuma receita cadastrada</p>
+                <p className="text-sm">Clique em "Nova Receita" para começar</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {recipes.map((recipe) => (
+                  <div key={recipe.productId} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <h3 className="font-semibold text-lg">{recipe.productName}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {recipe.totalItems} {recipe.totalItems === 1 ? 'item' : 'itens'}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            // TODO: Implementar edição de receita
+                            toast({
+                              title: 'Em desenvolvimento',
+                              description: 'Funcionalidade de edição em breve',
+                            });
+                          }}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteRecipe(recipe.productId)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-sm">Materiais:</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {recipe.items.map((item) => (
+                          <div key={item.id} className="flex justify-between items-center text-sm bg-gray-50 p-2 rounded">
+                            <span>{item.material?.name || 'Material não encontrado'}</span>
+                            <span className="font-medium">
+                              {item.qty} {item.unit}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
