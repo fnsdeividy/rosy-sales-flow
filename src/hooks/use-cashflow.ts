@@ -22,8 +22,43 @@ export function useCashFlow() {
       toast.success('Transação criada com sucesso!');
     },
     onError: (error: Error) => {
-      toast.error(`Erro ao criar transação: ${error.message}`);
+      console.error('Erro ao criar transação:', error);
+
+      // Mensagens de erro mais específicas
+      let errorMessage = 'Erro ao criar transação';
+
+      if (error.message.includes('Erro de conexão') || error.message.includes('Failed to fetch')) {
+        errorMessage = 'Erro de conexão. Verifique sua internet e tente novamente.';
+      } else if (error.message.includes('Tempo limite')) {
+        errorMessage = 'Operação demorou muito. Tente novamente.';
+      } else if (error.message.includes('Servidor temporariamente indisponível')) {
+        errorMessage = 'Servidor indisponível. Tente novamente em alguns minutos.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
+      toast.error(errorMessage, {
+        duration: 5000,
+        action: {
+          label: 'Tentar novamente',
+          onClick: () => {
+            // Permitir retry manual
+            window.location.reload();
+          }
+        }
+      });
     },
+    retry: (failureCount, error) => {
+      // Retry automático para erros de rede
+      if (failureCount < 2) {
+        const isNetworkError = error.message.includes('Failed to fetch') ||
+          error.message.includes('Erro de conexão') ||
+          error.message.includes('Network request failed');
+        return isNetworkError;
+      }
+      return false;
+    },
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 5000),
   });
 
   const updateTransactionMutation = useMutation({

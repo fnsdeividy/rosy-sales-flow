@@ -73,6 +73,8 @@ class ApiService {
     retryCount = 0
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseURL}${endpoint}`;
+    const maxRetries = 3;
+    const retryDelay = Math.min(1000 * Math.pow(2, retryCount), 5000); // Exponential backoff
 
     const defaultHeaders: HeadersInit = {
       'Content-Type': 'application/json',
@@ -97,10 +99,16 @@ class ApiService {
       console.log(`🌐 API Request: ${config.method || 'GET'} ${url}`, {
         headers: config.headers,
         body: config.body,
+        retryCount,
       });
     }
 
     try {
+      // Verificar conectividade básica
+      if (!navigator.onLine) {
+        throw new Error('Sem conexão com a internet. Verifique sua conexão e tente novamente.');
+      }
+
       // Criar um controller de timeout
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeout);
@@ -162,13 +170,89 @@ class ApiService {
         status: response.status,
       };
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw new Error(`Request timeout after ${this.timeout}ms`);
+      // Log de erro em modo debug
+      if (APP_CONFIG.DEV.LOG_API_CALLS) {
+        console.error(`❌ API request failed: ${error}`, { retryCount, maxRetries });
       }
 
-      console.error('❌ API request failed:', error);
-      throw error;
+      // Determinar se o erro é recuperável
+      const isRetryableError = this.isRetryableError(error);
+
+      if (isRetryableError && retryCount < maxRetries) {
+        console.log(`🔄 Retrying request (${retryCount + 1}/${maxRetries}) in ${retryDelay}ms...`);
+
+        // Aguardar antes de tentar novamente
+        await new Promise(resolve => setTimeout(resolve, retryDelay));
+
+        return this.request<T>(endpoint, options, retryCount + 1);
+      }
+
+      // Melhorar mensagem de erro para o usuário
+      const userFriendlyError = this.getUserFriendlyError(error);
+      throw new Error(userFriendlyError);
     }
+  }
+
+  private isRetryableError(error: any): boolean {
+    if (error instanceof Error) {
+      // Erros de rede que podem ser temporários
+      if (error.name === 'AbortError') return true;
+      if (error.message.includes('Failed to fetch')) return true;
+      if (error.message.includes('Network request failed')) return true;
+      if (error.message.includes('timeout')) return true;
+      if (error.message.includes('ECONNRESET')) return true;
+      if (error.message.includes('ENOTFOUND')) return true;
+    }
+
+    // Códigos de status HTTP que podem ser temporários
+    if (error.status >= 500 && error.status < 600) return true; // Server errors
+    if (error.status === 408) return true; // Request timeout
+    if (error.status === 429) return true; // Too many requests
+    if (error.status === 502) return true; // Bad gateway
+    if (error.status === 503) return true; // Service unavailable
+    if (error.status === 504) return true; // Gateway timeout
+
+    return false;
+  }
+
+  private getUserFriendlyError(error: any): string {
+    if (error instanceof Error) {
+      if (error.name === 'AbortError') {
+        return `Tempo limite da requisição excedido (${this.timeout}ms). Verifique sua conexão.`;
+      }
+
+      if (error.message.includes('Failed to fetch')) {
+        return 'Erro de conexão. Verifique sua internet e tente novamente.';
+      }
+
+      if (error.message.includes('Network request failed')) {
+        return 'Falha na rede. Verifique sua conexão com a internet.';
+      }
+
+      if (error.message.includes('timeout')) {
+        return 'Tempo limite excedido. O servidor pode estar sobrecarregado.';
+      }
+
+      if (error.message.includes('Sem conexão com a internet')) {
+        return error.message;
+      }
+    }
+
+    // Erros HTTP específicos
+    if (error.status === 500) {
+      return 'Erro interno do servidor. Tente novamente em alguns minutos.';
+    }
+
+    if (error.status === 502 || error.status === 503 || error.status === 504) {
+      return 'Servidor temporariamente indisponível. Tente novamente em alguns minutos.';
+    }
+
+    if (error.status === 429) {
+      return 'Muitas requisições. Aguarde um momento antes de tentar novamente.';
+    }
+
+    // Retornar mensagem original se não conseguir melhorar
+    return error.message || 'Erro desconhecido na comunicação com o servidor.';
   }
 
   async get<T>(endpoint: string): Promise<ApiResponse<T>> {

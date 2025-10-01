@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ProductQuantityInput } from "@/components/ui/quantity-input";
+import { NetworkStatus, useNetworkStatus } from "@/components/ui/network-status";
 import {
   Plus,
   Search,
@@ -26,7 +28,8 @@ import {
   LogOut,
   Minus,
   ArrowDown,
-  User
+  User,
+  AlertTriangle
 } from "lucide-react";
 import { useCashFlow } from "@/hooks/use-cashflow";
 import { useSales } from "@/hooks/use-sales";
@@ -43,10 +46,14 @@ import {
 } from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/hooks/use-toast";
+import { formatCurrency } from "@/lib/utils";
 
 export default function Caixa() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { isOnline, connectionQuality } = useNetworkStatus();
+  const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
@@ -184,8 +191,20 @@ export default function Caixa() {
   const handleOpenCashRegister = async () => {
     if (!openingAmount || parseFloat(openingAmount) < 0) return;
 
+    // Verificar conectividade antes de tentar
+    if (!isOnline) {
+      toast({
+        title: "Sem conexão",
+        description: "Verifique sua conexão com a internet antes de abrir o caixa.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     try {
       const amount = parseFloat(openingAmount);
+
+      // Atualizar estado local primeiro (para UX responsiva)
       updateOpeningBalance(amount);
       updateCashRegisterStatus('open');
 
@@ -200,8 +219,26 @@ export default function Caixa() {
 
       setIsOpeningModalOpen(false);
       setOpeningAmount("");
+
+      toast({
+        title: "Caixa aberto com sucesso!",
+        description: `Valor inicial: ${formatCurrency(amount)}`,
+      });
     } catch (error) {
       console.error("Erro ao abrir caixa:", error);
+
+      // Reverter estado local em caso de erro
+      updateCashRegisterStatus('closed');
+      updateOpeningBalance(0);
+
+      // Mensagem de erro mais específica
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+
+      toast({
+        title: "Erro ao abrir caixa",
+        description: errorMessage,
+        variant: "destructive"
+      });
     }
   };
 
@@ -321,6 +358,19 @@ export default function Caixa() {
 
   return (
     <div className="space-y-6">
+      {/* Status de Conectividade */}
+      <NetworkStatus />
+
+      {/* Alerta de qualidade de conexão */}
+      {isOnline && connectionQuality === 'poor' && (
+        <Alert className="border-yellow-200 bg-yellow-50">
+          <AlertTriangle className="h-4 w-4 text-yellow-600" />
+          <AlertDescription className="text-yellow-800">
+            Conexão lenta detectada. Algumas operações podem demorar mais que o normal.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Header com Status do Caixa */}
       <div className="flex items-center justify-between">
         <div>
@@ -692,10 +742,6 @@ export default function Caixa() {
                   onChange={setOpeningAmount}
                   min={0}
                   placeholder="0,00"
-                  quickValues={[50, 100, 200, 500, 1000]}
-                  unit="R$"
-                  step={0.01}
-                  precision={2}
                 />
               </div>
               <div className="flex gap-2 justify-end">
