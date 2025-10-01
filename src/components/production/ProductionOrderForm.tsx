@@ -17,7 +17,7 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
     plannedOutputQty: '',
     plannedUnit: Unit.L,
     costingMethodSnapshot: CostingMethod.fifo,
-    overheadPercent: '15',
+    overheadPercent: '15.00',
     packagingCostPerOutputUnit: '0.05',
   });
 
@@ -125,19 +125,18 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="overheadPercent">Overhead Fabril (%)</Label>
+              <Label htmlFor="overheadPercent">Overhead Fabril (R$)</Label>
               <Input
                 id="overheadPercent"
                 type="number"
-                step="0.1"
+                step="0.01"
                 min="0"
-                max="100"
                 value={formData.overheadPercent}
                 onChange={(e) => handleChange('overheadPercent', e.target.value)}
-                placeholder="15.0"
+                placeholder="15.00"
               />
               <p className="text-xs text-muted-foreground">
-                Percentual sobre custo de materiais + embalagem
+                Valor fixo de overhead por unidade produzida
               </p>
             </div>
 

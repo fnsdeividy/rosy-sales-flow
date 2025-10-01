@@ -13,6 +13,7 @@ import { BomManagement } from './BomManagement';
 import { materialsApi, Material, MaterialBatch, Unit } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
 import { safeToFixed } from '@/lib/number-utils';
+import { isSeedDataId } from '@/lib/uuid-utils';
 
 export function MaterialsTab() {
   const [materials, setMaterials] = useState<Material[]>([]);
@@ -101,7 +102,40 @@ export function MaterialsTab() {
   };
 
   const handleMaterialDelete = async (id: string) => {
-    if (!confirm('Tem certeza que deseja excluir este material?')) return;
+    // Verificar se é um material de seed
+    if (isSeedDataId(id)) {
+      const confirmMessage = `⚠️ ATENÇÃO: Este é um material de dados iniciais (seed).\n\nMateriais de seed podem ter restrições especiais no backend e podem ser mais difíceis de excluir.\n\nTem certeza que deseja tentar excluir este material?`;
+
+      if (!confirm(confirmMessage)) return;
+    }
+
+    // Primeiro, verificar se o material tem lotes
+    try {
+      const batchesResponse = await materialsApi.getMaterialBatches(id);
+      const batches = batchesResponse.data;
+
+      if (batches && batches.length > 0) {
+        const totalStock = batches.reduce((total, batch) => total + batch.qty, 0);
+        const materialType = isSeedDataId(id) ? ' (dados de seed)' : '';
+
+        const confirmMessage = `Este material${materialType} possui ${batches.length} lote(s) com ${totalStock.toFixed(3)} unidades em estoque.\n\nPara excluir este material, você precisa primeiro remover todos os lotes.\n\nDeseja ver os lotes para gerenciá-los?`;
+
+        if (confirm(confirmMessage)) {
+          // Abrir detalhes do material para gerenciar lotes
+          const material = materials.find(m => m.id === id);
+          if (material) {
+            openMaterialDetails(material);
+          }
+        }
+        return;
+      }
+    } catch (error) {
+      console.error('Error checking material batches:', error);
+    }
+
+    // Se não há lotes ou erro ao verificar, prosseguir com confirmação normal
+    const materialType = isSeedDataId(id) ? ' de dados de seed' : '';
+    if (!confirm(`Tem certeza que deseja excluir este material${materialType}?`)) return;
 
     try {
       await materialsApi.deleteMaterial(id);
@@ -111,11 +145,25 @@ export function MaterialsTab() {
       });
       loadMaterials();
       loadLowStockMaterials();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting material:', error);
+
+      let errorMessage = 'Erro ao excluir material';
+
+      // Tratar erros específicos
+      if (error.message?.includes('Cannot delete material that has available or reserved batches')) {
+        errorMessage = 'Não é possível excluir este material pois ele possui lotes disponíveis ou reservados. Remova todos os lotes primeiro.';
+      } else if (error.message?.includes('Material is being used in recipes')) {
+        errorMessage = 'Não é possível excluir este material pois ele está sendo usado em receitas. Remova-o das receitas primeiro.';
+      } else if (error.message?.includes('seed') || error.message?.includes('system')) {
+        errorMessage = 'Este material de dados iniciais (seed) não pode ser excluído. Materiais de seed são protegidos pelo sistema.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
       toast({
         title: 'Erro',
-        description: 'Erro ao excluir material',
+        description: errorMessage,
         variant: 'destructive',
       });
     }
@@ -142,6 +190,38 @@ export function MaterialsTab() {
       toast({
         title: 'Erro',
         description: 'Erro ao salvar lote',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleBatchDelete = async (batchId: string, batchInfo: string) => {
+    if (!confirm(`Tem certeza que deseja excluir o lote "${batchInfo}"?`)) return;
+
+    try {
+      await materialsApi.deleteBatch(batchId);
+      toast({
+        title: 'Sucesso',
+        description: 'Lote excluído com sucesso',
+      });
+      if (selectedMaterial) {
+        loadMaterialBatches(selectedMaterial.id);
+      }
+      loadMaterials(); // Recarregar para atualizar estoque total
+      loadLowStockMaterials();
+    } catch (error: any) {
+      console.error('Error deleting batch:', error);
+
+      let errorMessage = 'Erro ao excluir lote';
+      if (error.message?.includes('reserved')) {
+        errorMessage = 'Não é possível excluir este lote pois ele está reservado para uma ordem de produção.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
+      toast({
+        title: 'Erro',
+        description: errorMessage,
         variant: 'destructive',
       });
     }
@@ -380,17 +460,31 @@ export function MaterialsTab() {
                                   R$ {safeToFixed(batch.unitCost, 4)}/{batch.unit}
                                 </div>
                               </div>
-                              <Badge
-                                variant={
-                                  batch.status === 'available'
-                                    ? 'default'
-                                    : batch.status === 'reserved'
-                                      ? 'secondary'
-                                      : 'outline'
-                                }
-                              >
-                                {batch.status}
-                              </Badge>
+                              <div className="flex items-center gap-2">
+                                <Badge
+                                  variant={
+                                    batch.status === 'available'
+                                      ? 'default'
+                                      : batch.status === 'reserved'
+                                        ? 'secondary'
+                                        : 'outline'
+                                  }
+                                >
+                                  {batch.status}
+                                </Badge>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleBatchDelete(
+                                    batch.id,
+                                    `${batch.qty} ${batch.unit}${batch.lotCode ? ` (${batch.lotCode})` : ''}`
+                                  )}
+                                  className="h-6 w-6 p-0"
+                                  title="Excluir lote"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
                             </div>
                             {batch.lotCode && (
                               <div className="text-xs text-muted-foreground">

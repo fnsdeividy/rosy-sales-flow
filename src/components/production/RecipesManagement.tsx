@@ -9,7 +9,7 @@ import { RecipeScaler } from './RecipeScaler';
 import { materialsApi, ProductBom } from '@/services/production';
 import { useProducts } from '@/hooks/use-products';
 import { useToast } from '@/hooks/use-toast';
-import { isValidUUIDAnyVersion, filterValidUUIDs } from '@/lib/uuid-utils';
+import { isValidUUIDAnyVersion, filterValidUUIDs, categorizeIds, isSeedDataId } from '@/lib/uuid-utils';
 
 interface Recipe {
   productId: string;
@@ -24,6 +24,7 @@ export function RecipesManagement() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [scalerDialogOpen, setScalerDialogOpen] = useState(false);
   const [invalidProductsCount, setInvalidProductsCount] = useState(0);
+  const [seedProductsCount, setSeedProductsCount] = useState(0);
 
   const { products } = useProducts();
   const { toast } = useToast();
@@ -39,13 +40,19 @@ export function RecipesManagement() {
       setLoading(true);
       const recipesData: Recipe[] = [];
 
-      // Filtrar produtos com IDs válidos
-      const validProducts = filterValidUUIDs(products);
-      const invalidCount = products.length - validProducts.length;
-      setInvalidProductsCount(invalidCount);
+      // Categorizar produtos por tipo de ID
+      const { validUUIDs, seedData, invalid } = categorizeIds(products);
+      const validProducts = [...validUUIDs, ...seedData]; // Incluir dados de seed como válidos
 
-      if (invalidCount > 0) {
-        console.warn(`${invalidCount} produto(s) com IDs inválidos foram ignorados`);
+      setInvalidProductsCount(invalid.length);
+      setSeedProductsCount(seedData.length);
+
+      if (invalid.length > 0) {
+        console.warn(`${invalid.length} produto(s) com IDs inválidos foram ignorados`);
+      }
+
+      if (seedData.length > 0) {
+        console.info(`${seedData.length} produto(s) de dados de seed detectados`);
       }
 
       // Carregar receitas apenas para produtos com IDs válidos
@@ -130,7 +137,17 @@ export function RecipesManagement() {
 
   return (
     <div className="space-y-4">
-      {/* Alerta para produtos com IDs inválidos */}
+      {/* Alertas para produtos com IDs problemáticos */}
+      {seedProductsCount > 0 && (
+        <Alert className="border-blue-200 bg-blue-50">
+          <AlertTriangle className="h-4 w-4 text-blue-600" />
+          <AlertDescription className="text-blue-800">
+            {seedProductsCount} produto(s) de dados de seed detectados.
+            Estes produtos podem ter limitações para exclusão ou edição por serem dados iniciais do sistema.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {invalidProductsCount > 0 && (
         <Alert>
           <AlertTriangle className="h-4 w-4" />

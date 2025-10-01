@@ -344,7 +344,7 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
                     <p><strong>Produto:</strong> {selectedOrder.productName}</p>
                     <p><strong>Status:</strong> {selectedOrder.status}</p>
                     <p><strong>Método de Custeio:</strong> {selectedOrder.costingMethodSnapshot.toUpperCase()}</p>
-                    <p><strong>Overhead:</strong> {selectedOrder.overheadPercent}%</p>
+                    <p><strong>Overhead:</strong> R$ {safeToFixed(selectedOrder.overheadPercent, 2)}/unidade</p>
                   </div>
                 </div>
                 <div>

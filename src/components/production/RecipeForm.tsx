@@ -83,6 +83,21 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
           const material = materials.find(m => m.id === value);
           updatedItem.materialName = material?.name || '';
           updatedItem.unit = material?.baseUnit || Unit.g;
+
+          // Verificar se o material já foi selecionado em outro item
+          const isDuplicate = prev.some((otherItem, otherIndex) =>
+            otherIndex !== index && otherItem.materialId === value
+          );
+
+          if (isDuplicate && value) {
+            toast({
+              title: 'Aviso',
+              description: `O material "${material?.name}" já foi adicionado à receita. Cada material pode aparecer apenas uma vez.`,
+              variant: 'destructive',
+            });
+            // Não atualizar se for duplicata
+            return item;
+          }
         }
 
         return updatedItem;
@@ -126,17 +141,91 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
       return;
     }
 
+    // Verificar duplicatas na própria receita
+    const materialIds = recipeItems.map(item => item.materialId);
+    const duplicates = materialIds.filter((id, index) => materialIds.indexOf(id) !== index);
+    if (duplicates.length > 0) {
+      const duplicateMaterials = recipeItems
+        .filter(item => duplicates.includes(item.materialId))
+        .map(item => item.materialName)
+        .filter((name, index, arr) => arr.indexOf(name) === index);
+
+      toast({
+        title: 'Erro',
+        description: `Material(is) duplicado(s): ${duplicateMaterials.join(', ')}. Cada material pode aparecer apenas uma vez na receita.`,
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // Criar cada item da receita via API
-      for (const item of recipeItems) {
-        await materialsApi.createBomItem({
-          productId: formData.productId,
-          materialId: item.materialId,
-          qty: item.qty,
-          unit: item.unit,
+      // Verificar se já existe receita para este produto
+      let existingBom = [];
+      try {
+        const existingResponse = await materialsApi.getProductBom(formData.productId);
+        existingBom = existingResponse.data || [];
+      } catch (error) {
+        // Se não encontrar receita, continuar normalmente
+        console.log('No existing BOM found, creating new one');
+      }
+
+      // Verificar se algum material já existe na receita
+      const conflictingMaterials = recipeItems.filter(item =>
+        existingBom.some(existing => existing.materialId === item.materialId)
+      );
+
+      if (conflictingMaterials.length > 0) {
+        const conflictNames = conflictingMaterials.map(item => item.materialName).join(', ');
+        toast({
+          title: 'Erro',
+          description: `Este produto já possui uma receita com o(s) material(is): ${conflictNames}. Edite a receita existente ou remova os materiais duplicados.`,
+          variant: 'destructive',
         });
+        return;
+      }
+
+      // Criar cada item da receita via API
+      const createdItems = [];
+      for (const item of recipeItems) {
+        try {
+          const createdItem = await materialsApi.createBomItem({
+            productId: formData.productId,
+            materialId: item.materialId,
+            qty: item.qty,
+            unit: item.unit,
+          });
+          createdItems.push(createdItem);
+        } catch (itemError: any) {
+          console.error('Error creating BOM item:', itemError);
+
+          // Se falhar, tentar desfazer os itens já criados
+          for (const created of createdItems) {
+            try {
+              await materialsApi.deleteBomItem(created.data.id);
+            } catch (deleteError) {
+              console.error('Error rolling back BOM item:', deleteError);
+            }
+          }
+
+          // Tratar erro específico de constraint única
+          if (itemError.message?.includes('Unique constraint failed') ||
+            itemError.message?.includes('P2002')) {
+            toast({
+              title: 'Erro',
+              description: `O material "${item.materialName}" já existe nesta receita. Cada material pode aparecer apenas uma vez por produto.`,
+              variant: 'destructive',
+            });
+          } else {
+            toast({
+              title: 'Erro',
+              description: `Erro ao adicionar material "${item.materialName}": ${itemError.message || 'Erro desconhecido'}`,
+              variant: 'destructive',
+            });
+          }
+          return;
+        }
       }
 
       toast({
@@ -152,11 +241,19 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
         outputUnit: formData.outputUnit,
         items: recipeItems,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating recipe:', error);
+
+      let errorMessage = 'Erro ao criar receita';
+      if (error.message?.includes('Unique constraint failed') || error.message?.includes('P2002')) {
+        errorMessage = 'Alguns materiais já existem nesta receita. Verifique se não há duplicatas.';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
       toast({
         title: 'Erro',
-        description: 'Erro ao criar receita',
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {
@@ -277,11 +374,27 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                       <SelectValue placeholder="Selecione um material" />
                     </SelectTrigger>
                     <SelectContent>
-                      {materials.map((material) => (
-                        <SelectItem key={material.id} value={material.id}>
-                          {material.name}
-                        </SelectItem>
-                      ))}
+                      {materials.map((material) => {
+                        const isAlreadySelected = recipeItems.some(
+                          (recipeItem, recipeIndex) =>
+                            recipeIndex !== index && recipeItem.materialId === material.id
+                        );
+
+                        return (
+                          <SelectItem
+                            key={material.id}
+                            value={material.id}
+                            disabled={isAlreadySelected}
+                          >
+                            {material.name}
+                            {isAlreadySelected && (
+                              <span className="text-xs text-muted-foreground ml-2">
+                                (já selecionado)
+                              </span>
+                            )}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>

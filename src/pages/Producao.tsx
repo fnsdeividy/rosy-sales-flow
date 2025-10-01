@@ -9,6 +9,8 @@ import { MaterialsTab } from '@/components/production/MaterialsTab';
 import { RecipesManagement } from '@/components/production/RecipesManagement';
 import { ProductionOrdersTab } from '@/components/production/ProductionOrdersTab';
 import { ReportsTab } from '@/components/production/ReportsTab';
+import { RecipeCalculator } from '@/components/production/RecipeCalculator';
+import { FinancialTab } from '@/components/production/FinancialTab';
 import { productionOrdersApi, ProductionMetrics } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
 import { safeToFixed } from '@/lib/number-utils';
@@ -114,13 +116,19 @@ export default function Producao() {
       </div>
 
       {/* Main Tabs */}
-      <Tabs defaultValue="materials" className="space-y-4" data-testid="production-tabs">
-        <TabsList className="grid w-full grid-cols-4">
+      <Tabs defaultValue="calculator" className="space-y-4" data-testid="production-tabs">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="calculator">Calculadora</TabsTrigger>
           <TabsTrigger value="materials">Matérias-Primas</TabsTrigger>
           <TabsTrigger value="recipes">Receitas</TabsTrigger>
           <TabsTrigger value="orders">Ordens</TabsTrigger>
+          <TabsTrigger value="financial">Financeiro</TabsTrigger>
           <TabsTrigger value="reports">Relatórios</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="calculator" className="space-y-4">
+          <RecipeCalculator />
+        </TabsContent>
 
         <TabsContent value="materials" className="space-y-4">
           <MaterialsTab />
@@ -132,6 +140,10 @@ export default function Producao() {
 
         <TabsContent value="orders" className="space-y-4">
           <ProductionOrdersTab onOrderUpdate={loadMetrics} />
+        </TabsContent>
+
+        <TabsContent value="financial" className="space-y-4">
+          <FinancialTab />
         </TabsContent>
 
         <TabsContent value="reports" className="space-y-4">
