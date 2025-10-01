@@ -9,6 +9,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Login } from '@/pages/Login';
 import { Dashboard } from '@/pages/Dashboard';
 import { Vendas } from '@/pages/Vendas';
+import Clientes from '@/pages/Clientes';
 import Produtos from '@/pages/Produtos';
 import Estoque from '@/pages/Estoque';
 import Caixa from '@/pages/Caixa';
@@ -54,6 +55,18 @@ function App() {
                 <RoleRoute allowedRoles={['admin']}>
                   <AppLayout>
                     <Vendas />
+                  </AppLayout>
+                </RoleRoute>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/clientes"
+            element={
+              <PrivateRoute>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Clientes />
                   </AppLayout>
                 </RoleRoute>
               </PrivateRoute>

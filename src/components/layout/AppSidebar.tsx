@@ -19,6 +19,7 @@ import {
   Settings,
   Wallet,
   Factory,
+  UserCheck,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
@@ -41,6 +42,11 @@ const menuItems: MenuItem[] = [
     title: "Vendas",
     url: "/vendas",
     icon: ShoppingCart,
+  },
+  {
+    title: "Clientes",
+    url: "/clientes",
+    icon: UserCheck,
   },
   {
     title: "Produtos",
