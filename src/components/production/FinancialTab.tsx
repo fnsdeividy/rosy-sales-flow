@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MoneyQuantityInput } from '@/components/ui/quantity-input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -429,15 +430,13 @@ function CostForm({ cost, onSave, onCancel }: CostFormProps) {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="amount">Valor (R$) *</Label>
-          <Input
+          <MoneyQuantityInput
             id="amount"
-            type="number"
-            step="0.01"
-            min="0"
             value={formData.amount}
-            onChange={(e) => handleChange('amount', e.target.value)}
+            onChange={(value) => handleChange('amount', value)}
+            min={0}
             placeholder="0.00"
-            required
+            quickValues={[50, 100, 250, 500, 1000, 2500]}
           />
         </div>
 

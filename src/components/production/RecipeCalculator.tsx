@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { VolumeQuantityInput, MoneyQuantityInput } from '@/components/ui/quantity-input';
 import { Calculator, TrendingUp, DollarSign } from 'lucide-react';
 import { useProducts } from '@/hooks/use-products';
 import { materialsApi, Material, Unit } from '@/services/production';
@@ -209,13 +210,12 @@ export function RecipeCalculator() {
 
             <div className="space-y-2">
               <Label>Quantidade a Produzir</Label>
-              <Input
-                type="number"
-                step="0.001"
-                min="0.001"
+              <VolumeQuantityInput
                 value={outputQuantity}
-                onChange={(e) => setOutputQuantity(e.target.value)}
+                onChange={setOutputQuantity}
+                min={0.001}
                 placeholder="1.000"
+                quickValues={[0.5, 1, 2, 5, 10, 20]}
               />
             </div>
 
@@ -237,25 +237,23 @@ export function RecipeCalculator() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label>Overhead Fabril (R$/unidade)</Label>
-              <Input
-                type="number"
-                step="0.01"
-                min="0"
+              <MoneyQuantityInput
                 value={overheadCost}
-                onChange={(e) => setOverheadCost(e.target.value)}
+                onChange={setOverheadCost}
+                min={0}
                 placeholder="2.50"
+                quickValues={[0.5, 1, 2.5, 5, 10, 15]}
               />
             </div>
 
             <div className="space-y-2">
               <Label>Embalagem (R$/unidade)</Label>
-              <Input
-                type="number"
-                step="0.01"
-                min="0"
+              <MoneyQuantityInput
                 value={packagingCost}
-                onChange={(e) => setPackagingCost(e.target.value)}
+                onChange={setPackagingCost}
+                min={0}
                 placeholder="0.15"
+                quickValues={[0.05, 0.1, 0.15, 0.25, 0.5, 1]}
               />
             </div>
 
@@ -263,11 +261,12 @@ export function RecipeCalculator() {
               <Label>Margem de Lucro (%)</Label>
               <Input
                 type="number"
-                step="1"
+                step="5"
                 min="0"
                 value={profitMargin}
                 onChange={(e) => setProfitMargin(e.target.value)}
                 placeholder="30"
+                className="text-center"
               />
             </div>
           </div>

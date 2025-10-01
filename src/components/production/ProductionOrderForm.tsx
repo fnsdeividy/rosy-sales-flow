@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { VolumeQuantityInput, MoneyQuantityInput } from '@/components/ui/quantity-input';
 import { Unit, CostingMethod } from '@/services/production';
 
 interface ProductionOrderFormProps {
@@ -85,15 +86,13 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="plannedOutputQty">Quantidade Planejada *</Label>
-          <Input
+          <VolumeQuantityInput
             id="plannedOutputQty"
-            type="number"
-            step="0.001"
-            min="0.001"
             value={formData.plannedOutputQty}
-            onChange={(e) => handleChange('plannedOutputQty', e.target.value)}
+            onChange={(value) => handleChange('plannedOutputQty', value)}
+            min={0.001}
             placeholder="0.000"
-            required
+            quickValues={[0.5, 1, 2, 5, 10, 25]}
           />
         </div>
 
@@ -126,14 +125,13 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="overheadPercent">Overhead Fabril (R$)</Label>
-              <Input
+              <MoneyQuantityInput
                 id="overheadPercent"
-                type="number"
-                step="0.01"
-                min="0"
                 value={formData.overheadPercent}
-                onChange={(e) => handleChange('overheadPercent', e.target.value)}
+                onChange={(value) => handleChange('overheadPercent', value)}
+                min={0}
                 placeholder="15.00"
+                quickValues={[1, 5, 10, 15, 20, 25]}
               />
               <p className="text-xs text-muted-foreground">
                 Valor fixo de overhead por unidade produzida
@@ -142,14 +140,13 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
 
             <div className="space-y-2">
               <Label htmlFor="packagingCostPerOutputUnit">Custo Embalagem/Unidade (R$)</Label>
-              <Input
+              <MoneyQuantityInput
                 id="packagingCostPerOutputUnit"
-                type="number"
-                step="0.0001"
-                min="0"
                 value={formData.packagingCostPerOutputUnit}
-                onChange={(e) => handleChange('packagingCostPerOutputUnit', e.target.value)}
+                onChange={(value) => handleChange('packagingCostPerOutputUnit', value)}
+                min={0}
                 placeholder="0.0500"
+                quickValues={[0.01, 0.05, 0.1, 0.25, 0.5, 1]}
               />
               <p className="text-xs text-muted-foreground">
                 Custo de embalagem por unidade produzida
