@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,6 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Unit } from '@/services/production';
+import { useProducts } from '@/hooks/use-products';
+import { filterValidUUIDs } from '@/lib/uuid-utils';
 import { safeToFixed } from '@/lib/number-utils';
 
 interface RecipeScalerProps {
@@ -17,6 +19,20 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
   const [targetQty, setTargetQty] = useState('');
   const [targetUnit, setTargetUnit] = useState<Unit>(Unit.L);
   const [scaledRecipe, setScaledRecipe] = useState<any>(null);
+
+  const { products } = useProducts();
+  const validProducts = filterValidUUIDs(products);
+
+  // Limpar seleção se o produto selecionado não for válido
+  useEffect(() => {
+    if (selectedProduct && validProducts.length > 0) {
+      const isValidSelection = validProducts.some(product => product.id === selectedProduct);
+      if (!isValidSelection) {
+        setSelectedProduct('');
+        setScaledRecipe(null);
+      }
+    }
+  }, [selectedProduct, validProducts]);
 
   const handleScale = async () => {
     // This would call the API to scale the recipe
@@ -57,8 +73,17 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
               <SelectValue placeholder="Selecione um produto" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="product1">Detergente Neutro</SelectItem>
-              <SelectItem value="product2">Sabão Líquido</SelectItem>
+              {validProducts.length === 0 ? (
+                <SelectItem value="" disabled>
+                  Nenhum produto disponível
+                </SelectItem>
+              ) : (
+                validProducts.map((product) => (
+                  <SelectItem key={product.id} value={product.id}>
+                    {product.name}
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>

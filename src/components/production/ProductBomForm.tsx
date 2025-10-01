@@ -5,6 +5,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ProductBom, Unit } from '@/services/production';
+import { useProducts } from '@/hooks/use-products';
+import { filterValidUUIDs } from '@/lib/uuid-utils';
 
 interface ProductBomFormProps {
   materialId: string;
@@ -21,6 +23,9 @@ export function ProductBomForm({ materialId, bomItem, onSave, onCancel }: Produc
     wastePercent: '0',
     notes: '',
   });
+
+  const { products } = useProducts();
+  const validProducts = filterValidUUIDs(products);
 
   useEffect(() => {
     if (bomItem) {
@@ -65,9 +70,17 @@ export function ProductBomForm({ materialId, bomItem, onSave, onCancel }: Produc
             <SelectValue placeholder="Selecione um produto" />
           </SelectTrigger>
           <SelectContent>
-            {/* Products would be loaded from API */}
-            <SelectItem value="product1">Produto Exemplo 1</SelectItem>
-            <SelectItem value="product2">Produto Exemplo 2</SelectItem>
+            {validProducts.length === 0 ? (
+              <SelectItem value="" disabled>
+                Nenhum produto disponível
+              </SelectItem>
+            ) : (
+              validProducts.map((product) => (
+                <SelectItem key={product.id} value={product.id}>
+                  {product.name}
+                </SelectItem>
+              ))
+            )}
           </SelectContent>
         </Select>
       </div>

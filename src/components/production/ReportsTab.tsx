@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { costsApi } from '@/services/production';
+import { useProducts } from '@/hooks/use-products';
+import { filterValidUUIDs } from '@/lib/uuid-utils';
 import { useToast } from '@/hooks/use-toast';
 import { safeToFixed } from '@/lib/number-utils';
 
@@ -18,6 +20,21 @@ export function ReportsTab() {
   const [costHistory, setCostHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+
+  const { products } = useProducts();
+  const validProducts = filterValidUUIDs(products);
+
+  // Limpar seleção se o produto selecionado não for válido
+  useEffect(() => {
+    if (selectedProduct && validProducts.length > 0) {
+      const isValidSelection = validProducts.some(product => product.id === selectedProduct);
+      if (!isValidSelection) {
+        setSelectedProduct('');
+        setSuggestedPrice(null);
+        setCostHistory([]);
+      }
+    }
+  }, [selectedProduct, validProducts]);
 
   const handleGetSuggestedPrice = async () => {
     if (!selectedProduct) return;
@@ -44,7 +61,7 @@ export function ReportsTab() {
     try {
       setLoading(true);
       const response = await costsApi.getCostHistory(selectedProduct);
-      setCostHistory(response.data);
+      setCostHistory(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error('Error getting cost history:', error);
       toast({
@@ -86,9 +103,17 @@ export function ReportsTab() {
                   <SelectValue placeholder="Selecione um produto" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="product1">Detergente Neutro</SelectItem>
-                  <SelectItem value="product2">Sabão Líquido</SelectItem>
-                  <SelectItem value="product3">Desinfetante</SelectItem>
+                  {validProducts.length === 0 ? (
+                    <SelectItem value="" disabled>
+                      Nenhum produto disponível
+                    </SelectItem>
+                  ) : (
+                    validProducts.map((product) => (
+                      <SelectItem key={product.id} value={product.id}>
+                        {product.name}
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -249,36 +274,26 @@ export function ReportsTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow>
-                <TableCell className="font-mono">DET241201001</TableCell>
-                <TableCell>Detergente Neutro</TableCell>
-                <TableCell>500 L</TableCell>
-                <TableCell>R$ 450.00</TableCell>
-                <TableCell>R$ 25.00</TableCell>
-                <TableCell>R$ 71.25</TableCell>
-                <TableCell className="font-medium">R$ 546.25</TableCell>
-                <TableCell className="font-medium">R$ 1.0925</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-mono">SAB241201002</TableCell>
-                <TableCell>Sabão Líquido</TableCell>
-                <TableCell>300 L</TableCell>
-                <TableCell>R$ 380.00</TableCell>
-                <TableCell>R$ 15.00</TableCell>
-                <TableCell>R$ 59.25</TableCell>
-                <TableCell className="font-medium">R$ 454.25</TableCell>
-                <TableCell className="font-medium">R$ 1.5142</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-mono">DES241201003</TableCell>
-                <TableCell>Desinfetante</TableCell>
-                <TableCell>200 L</TableCell>
-                <TableCell>R$ 320.00</TableCell>
-                <TableCell>R$ 10.00</TableCell>
-                <TableCell>R$ 49.50</TableCell>
-                <TableCell className="font-medium">R$ 379.50</TableCell>
-                <TableCell className="font-medium">R$ 1.8975</TableCell>
-              </TableRow>
+              {costHistory.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                    Nenhum histórico de custos disponível
+                  </TableCell>
+                </TableRow>
+              ) : (
+                costHistory.map((item, index) => (
+                  <TableRow key={index}>
+                    <TableCell className="font-mono">{item.code}</TableCell>
+                    <TableCell>{item.productName}</TableCell>
+                    <TableCell>{item.quantity} {item.unit}</TableCell>
+                    <TableCell>R$ {safeToFixed(item.materialCost, 2)}</TableCell>
+                    <TableCell>R$ {safeToFixed(item.packagingCost, 2)}</TableCell>
+                    <TableCell>R$ {safeToFixed(item.overheadCost, 2)}</TableCell>
+                    <TableCell className="font-medium">R$ {safeToFixed(item.totalCost, 2)}</TableCell>
+                    <TableCell className="font-medium">R$ {safeToFixed(item.unitCost, 4)}</TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>

@@ -75,17 +75,38 @@ export function MaterialsTab() {
   const handleMaterialSave = async (data: any) => {
     try {
       if (editingMaterial) {
-        await materialsApi.updateMaterial(editingMaterial.id, data);
+        // Para edição, apenas atualizar o material
+        await materialsApi.updateMaterial(editingMaterial.id, data.material || data);
         toast({
           title: 'Sucesso',
           description: 'Material atualizado com sucesso',
         });
       } else {
-        await materialsApi.createMaterial(data);
-        toast({
-          title: 'Sucesso',
-          description: 'Material criado com sucesso',
-        });
+        // Para criação, criar material e lote inicial se fornecido
+        const materialResponse = await materialsApi.createMaterial(data.material || data);
+
+        // Se tiver dados de lote inicial, criar o lote
+        if (data.batch && materialResponse.data?.id) {
+          try {
+            await materialsApi.createMaterialBatch(materialResponse.data.id, data.batch);
+            toast({
+              title: 'Sucesso',
+              description: 'Material e lote inicial criados com sucesso',
+            });
+          } catch (batchError) {
+            console.error('Error creating initial batch:', batchError);
+            toast({
+              title: 'Aviso',
+              description: 'Material criado, mas erro ao criar lote inicial',
+              variant: 'destructive',
+            });
+          }
+        } else {
+          toast({
+            title: 'Sucesso',
+            description: 'Material criado com sucesso',
+          });
+        }
       }
       setDialogOpen(false);
       setEditingMaterial(null);
@@ -255,6 +276,38 @@ export function MaterialsTab() {
     }, 0);
   };
 
+  const getAverageCost = (material: Material) => {
+    if (!material.batches || material.batches.length === 0) return 0;
+
+    const availableBatches = material.batches.filter(batch => batch.status === 'available');
+    if (availableBatches.length === 0) return 0;
+
+    const totalValue = availableBatches.reduce((sum, batch) => sum + (batch.qty * batch.unitCost), 0);
+    const totalQty = availableBatches.reduce((sum, batch) => sum + batch.qty, 0);
+
+    return totalQty > 0 ? totalValue / totalQty : 0;
+  };
+
+  const getTotalValue = (material: Material) => {
+    if (!material.batches) return 0;
+    return material.batches.reduce((total, batch) => {
+      if (batch.status === 'available') {
+        total += batch.qty * batch.unitCost;
+      }
+      return total;
+    }, 0);
+  };
+
+  const getLastPurchasePrice = (material: Material) => {
+    if (!material.batches || material.batches.length === 0) return 0;
+
+    const sortedBatches = [...material.batches].sort((a, b) =>
+      new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime()
+    );
+
+    return sortedBatches[0]?.unitCost || 0;
+  };
+
   return (
     <div className="space-y-6">
       {/* Low Stock Alert */}
@@ -282,7 +335,7 @@ export function MaterialsTab() {
               Nova Matéria-Prima
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {editingMaterial ? 'Editar Matéria-Prima' : 'Nova Matéria-Prima'}
@@ -313,7 +366,9 @@ export function MaterialsTab() {
                   <TableRow>
                     <TableHead>Material</TableHead>
                     <TableHead>Unidade</TableHead>
-                    <TableHead>Estoque</TableHead>
+                    <TableHead>Estoque Atual</TableHead>
+                    <TableHead>Custo Médio</TableHead>
+                    <TableHead>Valor Total</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Ações</TableHead>
                   </TableRow>
@@ -321,13 +376,13 @@ export function MaterialsTab() {
                 <TableBody>
                   {loading ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center">
+                      <TableCell colSpan={7} className="text-center">
                         Carregando...
                       </TableCell>
                     </TableRow>
                   ) : materials.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center">
+                      <TableCell colSpan={7} className="text-center">
                         Nenhum material cadastrado
                       </TableCell>
                     </TableRow>
@@ -347,9 +402,25 @@ export function MaterialsTab() {
                         <TableCell>{material.baseUnit}</TableCell>
                         <TableCell>
                           <div>
-                            <div>{safeToFixed(getTotalStock(material), 3)} {material.baseUnit}</div>
+                            <div className="font-medium">{safeToFixed(getTotalStock(material), 3)} {material.baseUnit}</div>
                             <div className="text-sm text-muted-foreground">
                               Min: {material.minStock} {material.baseUnit}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium">R$ {safeToFixed(getAverageCost(material), 4)}</div>
+                            <div className="text-sm text-muted-foreground">
+                              Último: R$ {safeToFixed(getLastPurchasePrice(material), 4)}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div>
+                            <div className="font-medium text-green-600">R$ {safeToFixed(getTotalValue(material), 2)}</div>
+                            <div className="text-sm text-muted-foreground">
+                              {material.batches?.filter(b => b.status === 'available').length || 0} lote(s)
                             </div>
                           </div>
                         </TableCell>
@@ -418,6 +489,42 @@ export function MaterialsTab() {
                   </TabsList>
 
                   <TabsContent value="batches" className="space-y-4">
+                    {/* Resumo de Custos */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-blue-600">
+                          {safeToFixed(getTotalStock(selectedMaterial), 3)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {selectedMaterial.baseUnit} em estoque
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-green-600">
+                          R$ {safeToFixed(getAverageCost(selectedMaterial), 4)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Custo médio
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-purple-600">
+                          R$ {safeToFixed(getTotalValue(selectedMaterial), 2)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Valor total
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-orange-600">
+                          R$ {safeToFixed(getLastPurchasePrice(selectedMaterial), 4)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Última compra
+                        </div>
+                      </div>
+                    </div>
+
                     <div className="flex justify-between items-center">
                       <h4 className="font-medium">Lotes Disponíveis</h4>
                       <Dialog open={batchDialogOpen} onOpenChange={setBatchDialogOpen}>
@@ -452,13 +559,29 @@ export function MaterialsTab() {
                             className="p-3 border rounded-lg space-y-1"
                           >
                             <div className="flex justify-between items-start">
-                              <div className="text-sm">
-                                <div className="font-medium">
-                                  {batch.qty} {batch.unit}
+                              <div className="text-sm flex-1">
+                                <div className="flex justify-between items-center mb-1">
+                                  <div className="font-medium">
+                                    {batch.qty} {batch.unit}
+                                  </div>
+                                  <div className="font-bold text-green-600">
+                                    R$ {safeToFixed(batch.totalCost, 2)}
+                                  </div>
                                 </div>
-                                <div className="text-muted-foreground">
-                                  R$ {safeToFixed(batch.unitCost, 4)}/{batch.unit}
+                                <div className="flex justify-between text-muted-foreground">
+                                  <span>R$ {safeToFixed(batch.unitCost, 4)}/{batch.unit}</span>
+                                  <span>{new Date(batch.receivedAt).toLocaleDateString('pt-BR')}</span>
                                 </div>
+                                {batch.supplier && (
+                                  <div className="text-xs text-muted-foreground mt-1">
+                                    Fornecedor: {batch.supplier}
+                                  </div>
+                                )}
+                                {batch.lotCode && (
+                                  <div className="text-xs text-muted-foreground">
+                                    Lote: {batch.lotCode}
+                                  </div>
+                                )}
                               </div>
                               <div className="flex items-center gap-2">
                                 <Badge

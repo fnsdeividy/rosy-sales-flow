@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { VolumeQuantityInput, MoneyQuantityInput } from '@/components/ui/quantity-input';
+import { ProductionCostCalculator } from './ProductionCostCalculator';
+import { Calculator, Zap } from 'lucide-react';
 import { Unit, CostingMethod } from '@/services/production';
+import { useProducts } from '@/hooks/use-products';
+import { filterValidUUIDs } from '@/lib/uuid-utils';
 
 interface ProductionOrderFormProps {
   onSave: (data: any) => void;
@@ -22,16 +28,46 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
     packagingCostPerOutputUnit: '0.05',
   });
 
+  const [useAutomaticCalculation, setUseAutomaticCalculation] = useState(true);
+  const [calculatedCosts, setCalculatedCosts] = useState<{
+    overheadPerUnit: number;
+    packagingPerUnit: number;
+    totalCost: number;
+  } | null>(null);
+
+  const { products } = useProducts();
+  const validProducts = filterValidUUIDs(products);
+
+  // Limpar seleção se o produto selecionado não for válido
+  useEffect(() => {
+    if (formData.productId && validProducts.length > 0) {
+      const isValidSelection = validProducts.some(product => product.id === formData.productId);
+      if (!isValidSelection) {
+        setFormData(prev => ({ ...prev, productId: '' }));
+        setCalculatedCosts(null);
+      }
+    }
+  }, [formData.productId, validProducts]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Usar custos calculados automaticamente se disponíveis
+    const finalOverheadCost = useAutomaticCalculation && calculatedCosts
+      ? calculatedCosts.overheadPerUnit
+      : parseFloat(formData.overheadPercent);
+
+    const finalPackagingCost = useAutomaticCalculation && calculatedCosts
+      ? calculatedCosts.packagingPerUnit
+      : parseFloat(formData.packagingCostPerOutputUnit);
 
     const data = {
       productId: formData.productId,
       plannedOutputQty: parseFloat(formData.plannedOutputQty),
       plannedUnit: formData.plannedUnit,
       costingMethodSnapshot: formData.costingMethodSnapshot,
-      overheadPercent: parseFloat(formData.overheadPercent),
-      packagingCostPerOutputUnit: parseFloat(formData.packagingCostPerOutputUnit),
+      overheadPercent: finalOverheadCost,
+      packagingCostPerOutputUnit: finalPackagingCost,
     };
 
     onSave(data);
@@ -39,6 +75,23 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleCostsCalculated = (costs: {
+    overheadPerUnit: number;
+    packagingPerUnit: number;
+    totalCost: number;
+  }) => {
+    setCalculatedCosts(costs);
+
+    // Atualizar os campos do formulário se estiver usando cálculo automático
+    if (useAutomaticCalculation) {
+      setFormData(prev => ({
+        ...prev,
+        overheadPercent: costs.overheadPerUnit.toFixed(4),
+        packagingCostPerOutputUnit: costs.packagingPerUnit.toFixed(4)
+      }));
+    }
   };
 
   return (
@@ -54,10 +107,17 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
               <SelectValue placeholder="Selecione um produto" />
             </SelectTrigger>
             <SelectContent>
-              {/* Products would be loaded from API */}
-              <SelectItem value="product1">Detergente Neutro</SelectItem>
-              <SelectItem value="product2">Sabão Líquido</SelectItem>
-              <SelectItem value="product3">Desinfetante</SelectItem>
+              {validProducts.length === 0 ? (
+                <SelectItem value="" disabled>
+                  Nenhum produto disponível
+                </SelectItem>
+              ) : (
+                validProducts.map((product) => (
+                  <SelectItem key={product.id} value={product.id}>
+                    {product.name}
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>
@@ -92,7 +152,6 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
             onChange={(value) => handleChange('plannedOutputQty', value)}
             min={0.001}
             placeholder="0.000"
-            quickValues={[0.5, 1, 2, 5, 10, 25]}
           />
         </div>
 
@@ -116,45 +175,103 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Custos Adicionais</CardTitle>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Calculator className="h-5 w-5" />
+            Custos Adicionais
+          </CardTitle>
           <CardDescription>
             Configure os custos de overhead e embalagem
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* Toggle para cálculo automático */}
+          <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-blue-600" />
+              <div>
+                <div className="font-medium text-blue-800">Cálculo Automático</div>
+                <div className="text-xs text-blue-600">
+                  Baseado em custos fixos e consumo de materiais
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="useAutomaticCalculation"
+                checked={useAutomaticCalculation}
+                onChange={(e) => setUseAutomaticCalculation(e.target.checked)}
+              />
+              <Label htmlFor="useAutomaticCalculation">Ativar</Label>
+            </div>
+          </div>
+
+          {/* Campos de custo */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="overheadPercent">Overhead Fabril (R$)</Label>
+              <Label htmlFor="overheadPercent" className="flex items-center gap-2">
+                Overhead Fabril (R$/unidade)
+                {useAutomaticCalculation && calculatedCosts && (
+                  <Badge variant="secondary" className="text-xs">
+                    Auto
+                  </Badge>
+                )}
+              </Label>
               <MoneyQuantityInput
                 id="overheadPercent"
                 value={formData.overheadPercent}
                 onChange={(value) => handleChange('overheadPercent', value)}
                 min={0}
                 placeholder="15.00"
-                quickValues={[1, 5, 10, 15, 20, 25]}
+                disabled={useAutomaticCalculation}
               />
               <p className="text-xs text-muted-foreground">
-                Valor fixo de overhead por unidade produzida
+                {useAutomaticCalculation
+                  ? 'Calculado automaticamente baseado nos custos fixos'
+                  : 'Valor fixo de overhead por unidade produzida'
+                }
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="packagingCostPerOutputUnit">Custo Embalagem/Unidade (R$)</Label>
+              <Label htmlFor="packagingCostPerOutputUnit" className="flex items-center gap-2">
+                Custo Embalagem/Unidade (R$)
+                {useAutomaticCalculation && calculatedCosts && (
+                  <Badge variant="secondary" className="text-xs">
+                    Auto
+                  </Badge>
+                )}
+              </Label>
               <MoneyQuantityInput
                 id="packagingCostPerOutputUnit"
                 value={formData.packagingCostPerOutputUnit}
                 onChange={(value) => handleChange('packagingCostPerOutputUnit', value)}
                 min={0}
                 placeholder="0.0500"
-                quickValues={[0.01, 0.05, 0.1, 0.25, 0.5, 1]}
+                disabled={useAutomaticCalculation}
               />
               <p className="text-xs text-muted-foreground">
-                Custo de embalagem por unidade produzida
+                {useAutomaticCalculation
+                  ? 'Calculado como % do custo das matérias-primas'
+                  : 'Custo de embalagem por unidade produzida'
+                }
               </p>
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Calculadora de Custos - apenas se cálculo automático estiver ativo */}
+      {useAutomaticCalculation && formData.productId && formData.plannedOutputQty && (
+        <>
+          <Separator />
+          <ProductionCostCalculator
+            productId={formData.productId}
+            outputQuantity={parseFloat(formData.plannedOutputQty) || 1}
+            onCostsCalculated={handleCostsCalculated}
+          />
+        </>
+      )}
 
       {formData.productId && (
         <Card>
