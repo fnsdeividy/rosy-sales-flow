@@ -18,6 +18,7 @@ import NotasFiscais from '@/pages/NotasFiscais';
 import Usuarios from '@/pages/Usuarios';
 import Lojas from '@/pages/Lojas';
 import Configuracoes from '@/pages/Configuracoes';
+import Financeiro from '@/pages/Financeiro';
 import Producao from '@/pages/Producao';
 
 function App() {
@@ -169,6 +170,18 @@ function App() {
                 <RoleRoute allowedRoles={['admin']}>
                   <AppLayout>
                     <Producao />
+                  </AppLayout>
+                </RoleRoute>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/financeiro"
+            element={
+              <PrivateRoute>
+                <RoleRoute allowedRoles={['admin']}>
+                  <AppLayout>
+                    <Financeiro />
                   </AppLayout>
                 </RoleRoute>
               </PrivateRoute>

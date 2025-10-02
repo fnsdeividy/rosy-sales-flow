@@ -53,7 +53,7 @@ export default function Producao() {
       </div>
 
       {/* Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Ordens Totais</CardTitle>
@@ -98,32 +98,15 @@ export default function Producao() {
             </p>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Custo Médio</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {loading ? '...' : `R$ ${safeToFixed(metrics?.avgCostPerUnit || 0, 2)}`}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Por unidade
-            </p>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Main Tabs */}
       <Tabs defaultValue="calculator" className="space-y-4" data-testid="production-tabs">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="calculator">Calculadora</TabsTrigger>
           <TabsTrigger value="materials">Matérias-Primas</TabsTrigger>
           <TabsTrigger value="recipes">Receitas</TabsTrigger>
           <TabsTrigger value="orders">Ordens</TabsTrigger>
-          <TabsTrigger value="financial">Financeiro</TabsTrigger>
-          <TabsTrigger value="reports">Relatórios</TabsTrigger>
         </TabsList>
 
         <TabsContent value="calculator" className="space-y-4">

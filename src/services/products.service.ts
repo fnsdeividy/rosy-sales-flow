@@ -62,7 +62,7 @@ export class ProductsService {
 
     // Convert string prices to numbers
     return products.map(product => {
-      console.log('🔍 Product stock data:', product.stock);
+      //console.log('🔍 Product stock data:', product.stock);
       return {
         ...product,
         price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,
@@ -132,7 +132,7 @@ export class ProductsService {
 
     // Convert string prices to numbers
     return products.map(product => {
-      console.log('🔍 Product stock data:', product.stock);
+      //console.log('🔍 Product stock data:', product.stock);
       return {
         ...product,
         price: typeof product.price === 'string' ? parseFloat(product.price) : product.price,

@@ -20,6 +20,7 @@ import {
   Wallet,
   Factory,
   UserCheck,
+  DollarSign,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
@@ -62,6 +63,11 @@ const menuItems: MenuItem[] = [
     title: "Produção",
     url: "/producao",
     icon: Factory,
+  },
+  {
+    title: "Financeiro",
+    url: "/financeiro",
+    icon: DollarSign,
   },
   {
     title: "Caixa",
