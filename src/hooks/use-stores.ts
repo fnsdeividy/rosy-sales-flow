@@ -84,8 +84,8 @@ export function useStores(filters: StoresFilters = {}) {
   });
 
   const getStoreStatistics = useQuery({
-    queryKey: ['stores', 'statistics', filters],
-    queryFn: () => storesService.getStoreStatistics(filters),
+    queryKey: ['stores', 'statistics'],
+    queryFn: () => storesService.getStoresStatistics(),
   });
 
   return {

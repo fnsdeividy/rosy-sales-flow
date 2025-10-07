@@ -23,7 +23,7 @@ export interface AuthResponse {
 
 export class AuthService {
   async signIn(credentials: SignInData): Promise<AuthResponse> {
-    const response = await apiService.post<AuthResponse>('/auth/login', credentials);
+    const response = await apiService.post<AuthResponse>('/api/v1/auth/login', credentials);
 
     if (response.data?.token) {
       // Salvar token no localStorage
@@ -34,7 +34,7 @@ export class AuthService {
   }
 
   async signUp(userData: SignUpData): Promise<AuthResponse> {
-    const response = await apiService.post<AuthResponse>('/auth/register', userData);
+    const response = await apiService.post<AuthResponse>('/api/v1/auth/register', userData);
 
     if (response.data?.token) {
       // Salvar token no localStorage

@@ -29,10 +29,7 @@ export default function Lojas() {
     activateStore,
     deactivateStore,
     putStoreInMaintenance,
-    nextPage,
-    prevPage,
-    goToPage,
-    refresh,
+    refetch,
     isCreating,
     isUpdating,
     isDeleting
@@ -105,7 +102,7 @@ export default function Lojas() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <p className="text-destructive mb-4">Erro ao carregar lojas: {error}</p>
-          <Button onClick={refresh}>Tentar novamente</Button>
+          <Button onClick={() => refetch()}>Tentar novamente</Button>
         </div>
       </div>
     );
