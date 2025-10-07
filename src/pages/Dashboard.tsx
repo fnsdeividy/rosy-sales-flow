@@ -5,6 +5,7 @@ import { RecentSalesList } from '@/components/dashboard/RecentSalesList';
 import { TopProductsList } from '@/components/dashboard/TopProductsList';
 import { BusinessInsights } from '@/components/dashboard/BusinessInsights';
 import { StockAlerts } from '@/components/dashboard/StockAlerts';
+import { NetworkStatus } from '@/components/ui/network-status';
 import { useDashboardMetrics } from '@/hooks/use-dashboard-metrics';
 import { formatCurrency } from '@/lib/utils';
 import {
@@ -35,12 +36,23 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Visão geral do seu negócio
-        </p>
+      {/* Welcome Header */}
+      <div className="bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-600 rounded-2xl p-6 text-white shadow-xl">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">
+              Bem-vindo ao Dashboard! 👋
+            </h1>
+            <p className="text-white/90 text-lg">
+              Gerencie seu negócio com facilidade e eficiência
+            </p>
+          </div>
+          <div className="hidden md:flex items-center">
+            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+              <BarChart3 className="w-8 h-8" />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Métricas Principais */}
