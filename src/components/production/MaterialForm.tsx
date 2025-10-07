@@ -109,13 +109,15 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
 
         <div className="space-y-2">
           <Label htmlFor="minStock">Estoque Mínimo *</Label>
-          <WeightQuantityInput
+          <Input
             id="minStock"
+            type="number"
+            step="0.001"
+            min="0"
             value={formData.minStock}
-            onChange={(value) => handleChange('minStock', value)}
-            min={0}
-            unit={formData.baseUnit}
-            quickValues={[1, 5, 10, 25, 50, 100]}
+            onChange={(e) => handleChange('minStock', e.target.value)}
+            placeholder="0.000"
+            required
           />
         </div>
       </div>

@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ProductQuantityInput } from "@/components/ui/quantity-input";
 import { NetworkStatus, useNetworkStatus } from "@/components/ui/network-status";
 import {
   Plus,
@@ -737,11 +736,13 @@ export default function Caixa() {
             <CardContent className="space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Valor Inicial (R$)</label>
-                <ProductQuantityInput
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
                   value={openingAmount}
-                  onChange={setOpeningAmount}
-                  min={0}
-                  placeholder="0,00"
+                  onChange={(e) => setOpeningAmount(e.target.value)}
+                  placeholder="0.00"
                 />
               </div>
               <div className="flex gap-2 justify-end">
