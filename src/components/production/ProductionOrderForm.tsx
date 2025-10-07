@@ -6,7 +6,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { VolumeQuantityInput, MoneyQuantityInput } from '@/components/ui/quantity-input';
 import { ProductionCostCalculator } from './ProductionCostCalculator';
 import { Calculator, Zap } from 'lucide-react';
 import { Unit, CostingMethod } from '@/services/production';
@@ -146,12 +145,15 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="plannedOutputQty">Quantidade Planejada *</Label>
-          <VolumeQuantityInput
+          <Input
             id="plannedOutputQty"
+            type="number"
+            step="0.001"
+            min="0.001"
             value={formData.plannedOutputQty}
-            onChange={(value) => handleChange('plannedOutputQty', value)}
-            min={0.001}
+            onChange={(e) => handleChange('plannedOutputQty', e.target.value)}
             placeholder="0.000"
+            required
           />
         </div>
 
@@ -217,11 +219,13 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
                   </Badge>
                 )}
               </Label>
-              <MoneyQuantityInput
+              <Input
                 id="overheadPercent"
+                type="number"
+                step="0.01"
+                min="0"
                 value={formData.overheadPercent}
-                onChange={(value) => handleChange('overheadPercent', value)}
-                min={0}
+                onChange={(e) => handleChange('overheadPercent', e.target.value)}
                 placeholder="15.00"
                 disabled={useAutomaticCalculation}
               />
@@ -242,11 +246,13 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
                   </Badge>
                 )}
               </Label>
-              <MoneyQuantityInput
+              <Input
                 id="packagingCostPerOutputUnit"
+                type="number"
+                step="0.01"
+                min="0"
                 value={formData.packagingCostPerOutputUnit}
-                onChange={(value) => handleChange('packagingCostPerOutputUnit', value)}
-                min={0}
+                onChange={(e) => handleChange('packagingCostPerOutputUnit', e.target.value)}
                 placeholder="0.0500"
                 disabled={useAutomaticCalculation}
               />

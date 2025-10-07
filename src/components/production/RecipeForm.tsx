@@ -5,7 +5,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus, Trash2 } from 'lucide-react';
-import { VolumeQuantityInput, WeightQuantityInput } from '@/components/ui/quantity-input';
 import { useProducts } from '@/hooks/use-products';
 import { materialsApi, Material } from '@/services/production';
 import { Unit } from '@/services/production';
@@ -314,13 +313,15 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="outputQty">Quantidade de Saída</Label>
-              <VolumeQuantityInput
+              <Input
                 id="outputQty"
+                type="number"
+                step="0.001"
+                min="0.001"
                 value={formData.outputQty}
-                onChange={(value) => handleFormChange('outputQty', value)}
-                min={0.001}
+                onChange={(e) => handleFormChange('outputQty', e.target.value)}
                 placeholder="1.000"
-                quickValues={[0.5, 1, 2, 5, 10, 20]}
+                required
               />
             </div>
 
@@ -401,12 +402,13 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
 
                 <div className="col-span-3 space-y-2">
                   <Label>Quantidade</Label>
-                  <WeightQuantityInput
+                  <Input
+                    type="number"
+                    step="0.001"
+                    min="0.001"
                     value={item.qty.toString()}
-                    onChange={(value) => updateRecipeItem(index, 'qty', parseFloat(value) || 0)}
-                    min={0.001}
+                    onChange={(e) => updateRecipeItem(index, 'qty', parseFloat(e.target.value) || 0)}
                     placeholder="0.000"
-                    quickValues={[0.1, 0.5, 1, 2, 5, 10]}
                   />
                 </div>
 

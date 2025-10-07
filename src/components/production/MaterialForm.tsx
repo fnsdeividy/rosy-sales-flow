@@ -5,7 +5,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { MoneyQuantityInput, WeightQuantityInput } from '@/components/ui/quantity-input';
 import { Material, Unit } from '@/services/production';
 
 interface MaterialFormProps {
@@ -71,7 +70,7 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
     onSave({ material: materialData, batch: batchData });
   };
 
-  const handleChange = (field: string, value: string) => {
+  const handleChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -164,7 +163,7 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
                   type="checkbox"
                   id="createInitialBatch"
                   checked={formData.createInitialBatch}
-                  onChange={(e) => handleChange('createInitialBatch', e.target.checked.toString())}
+                  onChange={(e) => handleChange('createInitialBatch', e.target.checked)}
                 />
                 <Label htmlFor="createInitialBatch">Criar lote inicial</Label>
               </div>
@@ -174,26 +173,29 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="initialQty">Quantidade Inicial *</Label>
-                      <WeightQuantityInput
+                      <Input
                         id="initialQty"
+                        type="number"
+                        step="0.001"
+                        min="0.001"
                         value={formData.initialQty}
-                        onChange={(value) => handleChange('initialQty', value)}
-                        min={0.001}
-                        unit={formData.baseUnit}
-                        quickValues={[1, 5, 10, 25, 50, 100]}
+                        onChange={(e) => handleChange('initialQty', e.target.value)}
                         placeholder="0.000"
+                        required
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="initialUnitCost">Preço por {formData.baseUnit} *</Label>
-                      <MoneyQuantityInput
+                      <Label htmlFor="initialUnitCost">Preço por {formData.baseUnit} (R$) *</Label>
+                      <Input
                         id="initialUnitCost"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
                         value={formData.initialUnitCost}
-                        onChange={(value) => handleChange('initialUnitCost', value)}
-                        min={0.01}
-                        quickValues={[1, 5, 10, 25, 50, 100]}
+                        onChange={(e) => handleChange('initialUnitCost', e.target.value)}
                         placeholder="0.00"
+                        required
                       />
                     </div>
                   </div>
