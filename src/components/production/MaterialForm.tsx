@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Material, Unit } from '@/services/production';
+import { Material, Unit, BatchStatus } from '@/services/production';
 
 interface MaterialFormProps {
   material?: Material | null;
@@ -62,9 +62,10 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
       qty: parseFloat(formData.initialQty),
       unit: formData.baseUnit,
       unitCost: parseFloat(formData.initialUnitCost),
-      totalCost: parseFloat(formData.initialQty) * parseFloat(formData.initialUnitCost),
       supplier: formData.supplier || null,
       lotCode: formData.lotCode || null,
+      receivedAt: new Date(),
+      status: BatchStatus.available,
     } : null;
 
     onSave({ material: materialData, batch: batchData });

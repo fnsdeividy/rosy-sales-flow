@@ -88,7 +88,12 @@ export function MaterialsTab() {
         // Se tiver dados de lote inicial, criar o lote
         if (data.batch && materialResponse.data?.id) {
           try {
-            await materialsApi.createMaterialBatch(materialResponse.data.id, data.batch);
+            // Adicionar o materialId ao lote
+            const batchWithMaterialId = {
+              ...data.batch,
+              materialId: materialResponse.data.id
+            };
+            await materialsApi.createBatch(batchWithMaterialId);
             toast({
               title: 'Sucesso',
               description: 'Material e lote inicial criados com sucesso',
