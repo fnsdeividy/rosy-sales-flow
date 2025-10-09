@@ -92,6 +92,14 @@ class ApiService {
     const maxRetries = 3;
     const retryDelay = Math.min(1000 * Math.pow(2, retryCount), 5000); // Exponential backoff
 
+    // Debug da URL construída (apenas se houver problema)
+    if (this.baseURL.includes('undefined')) {
+      console.error('❌ URL com undefined detectada!');
+      console.error('🌐 Debug - baseURL:', this.baseURL);
+      console.error('🌐 Debug - endpoint:', endpoint);
+      console.error('🌐 Debug - URL final:', url);
+    }
+
     const defaultHeaders: HeadersInit = {
       'Content-Type': 'application/json',
     };

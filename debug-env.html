@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Debug Environment Variables</title>
+</head>
+
+<body>
+  <h1>Debug Environment Variables</h1>
+  <div id="debug"></div>
+
+  <script type="module">
+    console.log('=== DEBUG ENV VARS ===');
+    console.log('import.meta.env:', import.meta.env);
+    console.log('VITE_API_URL:', import.meta.env.VITE_API_URL);
+    console.log('typeof VITE_API_URL:', typeof import.meta.env.VITE_API_URL);
+
+    document.getElementById('debug').innerHTML = `
+            <p><strong>VITE_API_URL:</strong> ${import.meta.env.VITE_API_URL}</p>
+            <p><strong>Type:</strong> ${typeof import.meta.env.VITE_API_URL}</p>
+            <p><strong>All env vars:</strong> ${JSON.stringify(import.meta.env, null, 2)}</p>
+        `;
+  </script>
+</body>
+
+</html>
