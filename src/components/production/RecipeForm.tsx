@@ -186,61 +186,50 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
         return;
       }
 
-      // Criar cada item da receita via API
-      const createdItems = [];
-      for (const item of recipeItems) {
-        try {
-          const createdItem = await materialsApi.createBomItem({
-            productId: formData.productId,
-            materialId: item.materialId,
-            qty: item.qty,
-            unit: item.unit,
+      // Criar todos os itens da receita de uma vez via API batch
+      try {
+        const bomItemsData = recipeItems.map(item => ({
+          productId: formData.productId,
+          materialId: item.materialId,
+          qty: item.qty,
+          unit: item.unit,
+        }));
+
+        await materialsApi.createBomItemsBatch(bomItemsData);
+
+        toast({
+          title: 'Sucesso',
+          description: 'Receita criada com sucesso',
+        });
+
+        onSave({
+          productId: formData.productId,
+          name: formData.name,
+          description: formData.description,
+          outputQty: parseFloat(formData.outputQty),
+          outputUnit: formData.outputUnit,
+          items: recipeItems,
+        });
+      } catch (batchError: any) {
+        console.error('Error creating BOM batch:', batchError);
+
+        // Tratar erro específico de constraint única
+        if (batchError.message?.includes('Unique constraint failed') ||
+          batchError.message?.includes('P2002')) {
+          toast({
+            title: 'Erro',
+            description: 'Um ou mais materiais já existem nesta receita. Cada material pode aparecer apenas uma vez por produto.',
+            variant: 'destructive',
           });
-          createdItems.push(createdItem);
-        } catch (itemError: any) {
-          console.error('Error creating BOM item:', itemError);
-
-          // Se falhar, tentar desfazer os itens já criados
-          for (const created of createdItems) {
-            try {
-              await materialsApi.deleteBomItem(created.data.id);
-            } catch (deleteError) {
-              console.error('Error rolling back BOM item:', deleteError);
-            }
-          }
-
-          // Tratar erro específico de constraint única
-          if (itemError.message?.includes('Unique constraint failed') ||
-            itemError.message?.includes('P2002')) {
-            toast({
-              title: 'Erro',
-              description: `O material "${item.materialName}" já existe nesta receita. Cada material pode aparecer apenas uma vez por produto.`,
-              variant: 'destructive',
-            });
-          } else {
-            toast({
-              title: 'Erro',
-              description: `Erro ao adicionar material "${item.materialName}": ${itemError.message || 'Erro desconhecido'}`,
-              variant: 'destructive',
-            });
-          }
-          return;
+        } else {
+          toast({
+            title: 'Erro',
+            description: `Erro ao criar receita: ${batchError.message || 'Erro desconhecido'}`,
+            variant: 'destructive',
+          });
         }
+        return;
       }
-
-      toast({
-        title: 'Sucesso',
-        description: 'Receita criada com sucesso',
-      });
-
-      onSave({
-        productId: formData.productId,
-        name: formData.name,
-        description: formData.description,
-        outputQty: parseFloat(formData.outputQty),
-        outputUnit: formData.outputUnit,
-        items: recipeItems,
-      });
     } catch (error: any) {
       console.error('Error creating recipe:', error);
 
