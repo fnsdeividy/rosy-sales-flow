@@ -222,14 +222,16 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
               Nova Ordem de Produção
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Nova Ordem de Produção</DialogTitle>
             </DialogHeader>
-            <ProductionOrderForm
-              onSave={handleOrderSave}
-              onCancel={() => setDialogOpen(false)}
-            />
+            <div className="max-h-[calc(90vh-120px)] overflow-y-auto pr-2">
+              <ProductionOrderForm
+                onSave={handleOrderSave}
+                onCancel={() => setDialogOpen(false)}
+              />
+            </div>
           </DialogContent>
         </Dialog>
       </div>

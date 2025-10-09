@@ -27,6 +27,10 @@ class ApiService {
     this.timeout = APP_CONFIG.API.TIMEOUT;
   }
 
+  getBaseUrl(): string {
+    return this.baseURL;
+  }
+
   private processQueue(error: any = null, token: string | null = null) {
     this.failedQueue.forEach(promise => {
       if (error) {

@@ -158,9 +158,18 @@ class CustomersService {
       if (filters.state) params.append('state', filters.state);
     }
 
-    return apiService.get<Blob>(`${this.baseUrl}/export/csv?${params}`, {
-      responseType: 'blob'
+    const response = await fetch(`${apiService.getBaseUrl()}${this.baseUrl}/export/csv?${params}`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('auth_token') || ''}`,
+      },
     });
+
+    if (!response.ok) {
+      throw new Error('Erro ao exportar CSV');
+    }
+
+    return response.blob();
   }
 
   // Métodos utilitários

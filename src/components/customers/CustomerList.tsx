@@ -99,10 +99,10 @@ export function CustomerList({ onSelectCustomer, selectionMode = false }: Custom
 
   const handleExportCSV = async () => {
     try {
-      const response = await customersService.exportToCSV(filters);
+      const blob = await customersService.exportToCSV(filters);
 
       // Criar link para download
-      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.setAttribute('download', `clientes-${new Date().toISOString().split('T')[0]}.csv`);

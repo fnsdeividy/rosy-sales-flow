@@ -5,7 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Calculator, Settings, TrendingUp, DollarSign, Clock, Package } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Calculator, Settings, TrendingUp, DollarSign, Clock, Package, ChevronDown, ChevronUp } from 'lucide-react';
 import { CostCalculationService, getFixedCosts } from '@/services/cost-calculation';
 import { useToast } from '@/hooks/use-toast';
 import { safeToFixed } from '@/lib/number-utils';
@@ -34,6 +36,7 @@ export function ProductionCostCalculator({
 
   const [calculations, setCalculations] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [isParamsOpen, setIsParamsOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -101,79 +104,88 @@ export function ProductionCostCalculator({
   });
 
   return (
-    <div className="space-y-6">
-      {/* Parâmetros de Produção */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Settings className="h-5 w-5" />
-            Parâmetros de Produção
-          </CardTitle>
-          <CardDescription>
-            Configure os parâmetros para cálculo automático de custos
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="productionHours">Horas de Produção/Dia</Label>
-              <Input
-                id="productionHours"
-                type="number"
-                step="0.5"
-                min="1"
-                max="24"
-                value={productionParams.estimatedProductionHours}
-                onChange={(e) => handleParamChange('estimatedProductionHours', e.target.value)}
-              />
-            </div>
+    <div className="space-y-4">
+      {/* Parâmetros de Produção - Collapsible */}
+      <Collapsible open={isParamsOpen} onOpenChange={setIsParamsOpen}>
+        <Card>
+          <CollapsibleTrigger asChild>
+            <CardHeader className="cursor-pointer hover:bg-gray-50">
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Settings className="h-5 w-5" />
+                  Parâmetros de Produção
+                </div>
+                {isParamsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </CardTitle>
+              <CardDescription>
+                Configure os parâmetros para cálculo automático de custos
+              </CardDescription>
+            </CardHeader>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="productionHours">Horas de Produção/Dia</Label>
+                  <Input
+                    id="productionHours"
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    max="24"
+                    value={productionParams.estimatedProductionHours}
+                    onChange={(e) => handleParamChange('estimatedProductionHours', e.target.value)}
+                  />
+                </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="unitsPerHour">Unidades/Hora</Label>
-              <Input
-                id="unitsPerHour"
-                type="number"
-                step="0.1"
-                min="0.1"
-                value={productionParams.estimatedUnitsPerHour}
-                onChange={(e) => handleParamChange('estimatedUnitsPerHour', e.target.value)}
-              />
-            </div>
+                <div className="space-y-2">
+                  <Label htmlFor="unitsPerHour">Unidades/Hora</Label>
+                  <Input
+                    id="unitsPerHour"
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    value={productionParams.estimatedUnitsPerHour}
+                    onChange={(e) => handleParamChange('estimatedUnitsPerHour', e.target.value)}
+                  />
+                </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="packagingPercentage">% Embalagem sobre Materiais</Label>
-              <Input
-                id="packagingPercentage"
-                type="number"
-                step="0.1"
-                min="0"
-                max="50"
-                value={productionParams.packagingPercentage}
-                onChange={(e) => handleParamChange('packagingPercentage', e.target.value)}
-              />
-            </div>
+                <div className="space-y-2">
+                  <Label htmlFor="packagingPercentage">% Embalagem sobre Materiais</Label>
+                  <Input
+                    id="packagingPercentage"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="50"
+                    value={productionParams.packagingPercentage}
+                    onChange={(e) => handleParamChange('packagingPercentage', e.target.value)}
+                  />
+                </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="targetMargin">Margem de Lucro (%)</Label>
-              <Input
-                id="targetMargin"
-                type="number"
-                step="1"
-                min="0"
-                value={productionParams.targetMargin}
-                onChange={(e) => handleParamChange('targetMargin', e.target.value)}
-              />
-            </div>
-          </div>
+                <div className="space-y-2">
+                  <Label htmlFor="targetMargin">Margem de Lucro (%)</Label>
+                  <Input
+                    id="targetMargin"
+                    type="number"
+                    step="1"
+                    min="0"
+                    value={productionParams.targetMargin}
+                    onChange={(e) => handleParamChange('targetMargin', e.target.value)}
+                  />
+                </div>
+              </div>
 
-          <Button onClick={calculateCosts} disabled={loading || !productId} className="w-full">
-            <Calculator className="h-4 w-4 mr-2" />
-            {loading ? 'Calculando...' : 'Recalcular Custos'}
-          </Button>
-        </CardContent>
-      </Card>
+              <Button onClick={calculateCosts} disabled={loading || !productId} className="w-full">
+                <Calculator className="h-4 w-4 mr-2" />
+                {loading ? 'Calculando...' : 'Recalcular Custos'}
+              </Button>
+            </CardContent>
+          </CollapsibleContent>
+        </Card>
+      </Collapsible>
 
-      {/* Estimativa de Capacidade */}
+      {/* Capacidade de Produção */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -213,140 +225,149 @@ export function ProductionCostCalculator({
 
       {/* Resultados dos Cálculos */}
       {calculations && (
-        <>
-          {/* Custos Calculados */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
-                Custos Calculados
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="text-center p-4 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-blue-600">
-                    R$ {safeToFixed(calculations.overhead.overheadPerUnit, 4)}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Overhead/Unidade</div>
-                  <div className="text-xs text-blue-600 mt-1">
-                    Baseado em R$ {safeToFixed(calculations.overhead.totalDailyFixedCosts, 2)}/dia
-                  </div>
-                </div>
+        <Tabs defaultValue="costs" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="costs">💰 Custos Calculados</TabsTrigger>
+            <TabsTrigger value="breakdown">📊 Breakdown</TabsTrigger>
+            <TabsTrigger value="pricing">💵 Precificação</TabsTrigger>
+          </TabsList>
 
-                <div className="text-center p-4 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">
-                    R$ {safeToFixed(calculations.packaging.packagingCostPerUnit, 4)}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Embalagem/Unidade</div>
-                  <div className="text-xs text-green-600 mt-1">
-                    {calculations.packaging.packagingPercentage}% dos materiais
-                  </div>
-                </div>
-
-                <div className="text-center p-4 bg-purple-50 rounded-lg">
-                  <div className="text-2xl font-bold text-purple-600">
-                    R$ {safeToFixed(calculations.totalAdditionalCosts / outputQuantity, 4)}
-                  </div>
-                  <div className="text-sm text-muted-foreground">Total Adicional/Unidade</div>
-                  <div className="text-xs text-purple-600 mt-1">
-                    Overhead + Embalagem
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Breakdown de Custos Fixos */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Breakdown de Custos Fixos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span>Total Mensal:</span>
-                  <span className="font-medium">R$ {safeToFixed(calculations.overhead.totalMonthlyFixedCosts, 2)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>Total Diário:</span>
-                  <span className="font-medium">R$ {safeToFixed(calculations.overhead.totalDailyFixedCosts, 2)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span>Total por Hora:</span>
-                  <span className="font-medium">R$ {safeToFixed(calculations.overhead.totalHourlyFixedCosts, 2)}</span>
-                </div>
-                <Separator />
-                <div className="flex justify-between items-center font-semibold">
-                  <span>Overhead por Unidade:</span>
-                  <span className="text-blue-600">R$ {safeToFixed(calculations.overhead.overheadPerUnit, 4)}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Sugestão de Preço */}
-          {calculations.pricing && (
+          <TabsContent value="costs" className="space-y-4">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5" />
-                  Sugestão de Preço
+                  <DollarSign className="h-5 w-5" />
+                  Custos Calculados
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center p-4 bg-red-50 rounded-lg">
-                      <div className="text-2xl font-bold text-red-600">
-                        R$ {safeToFixed(calculations.pricing.totalCost, 2)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Custo Total</div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="text-center p-4 bg-blue-50 rounded-lg">
+                    <div className="text-2xl font-bold text-blue-600">
+                      R$ {safeToFixed(calculations.overhead.overheadPerUnit, 4)}
                     </div>
-
-                    <div className="text-center p-4 bg-green-50 rounded-lg">
-                      <div className="text-2xl font-bold text-green-600">
-                        R$ {safeToFixed(calculations.pricing.suggestedPrice, 2)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Preço Sugerido</div>
-                    </div>
-
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <div className="text-2xl font-bold text-blue-600">
-                        R$ {safeToFixed(calculations.pricing.profitPerUnit, 2)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Lucro/Unidade</div>
+                    <div className="text-sm text-muted-foreground">Overhead/Unidade</div>
+                    <div className="text-xs text-blue-600 mt-1">
+                      Baseado em R$ {safeToFixed(calculations.overhead.totalDailyFixedCosts, 2)}/dia
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <h4 className="font-medium">Composição do Custo:</h4>
-                    <div className="grid grid-cols-3 gap-2">
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="bg-blue-50">
-                          {safeToFixed(calculations.pricing.costPercentages.materials, 1)}%
-                        </Badge>
-                        <span className="text-sm">Materiais</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="bg-green-50">
-                          {safeToFixed(calculations.pricing.costPercentages.overhead, 1)}%
-                        </Badge>
-                        <span className="text-sm">Overhead</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="bg-purple-50">
-                          {safeToFixed(calculations.pricing.costPercentages.packaging, 1)}%
-                        </Badge>
-                        <span className="text-sm">Embalagem</span>
-                      </div>
+                  <div className="text-center p-4 bg-green-50 rounded-lg">
+                    <div className="text-2xl font-bold text-green-600">
+                      R$ {safeToFixed(calculations.packaging.packagingCostPerUnit, 4)}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Embalagem/Unidade</div>
+                    <div className="text-xs text-green-600 mt-1">
+                      {calculations.packaging.packagingPercentage}% dos materiais
+                    </div>
+                  </div>
+
+                  <div className="text-center p-4 bg-purple-50 rounded-lg">
+                    <div className="text-2xl font-bold text-purple-600">
+                      R$ {safeToFixed(calculations.totalAdditionalCosts / outputQuantity, 4)}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Total Adicional/Unidade</div>
+                    <div className="text-xs text-purple-600 mt-1">
+                      Overhead + Embalagem
                     </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          )}
-        </>
+          </TabsContent>
+
+          <TabsContent value="breakdown" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Breakdown de Custos Fixos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span>Total Mensal:</span>
+                    <span className="font-medium">R$ {safeToFixed(calculations.overhead.totalMonthlyFixedCosts, 2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span>Total Diário:</span>
+                    <span className="font-medium">R$ {safeToFixed(calculations.overhead.totalDailyFixedCosts, 2)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span>Total por Hora:</span>
+                    <span className="font-medium">R$ {safeToFixed(calculations.overhead.totalHourlyFixedCosts, 2)}</span>
+                  </div>
+                  <Separator />
+                  <div className="flex justify-between items-center font-semibold">
+                    <span>Overhead por Unidade:</span>
+                    <span className="text-blue-600">R$ {safeToFixed(calculations.overhead.overheadPerUnit, 4)}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="pricing" className="space-y-4">
+            {calculations.pricing && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5" />
+                    Sugestão de Preço
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="text-center p-4 bg-red-50 rounded-lg">
+                        <div className="text-2xl font-bold text-red-600">
+                          R$ {safeToFixed(calculations.pricing.totalCost, 2)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">Custo Total</div>
+                      </div>
+
+                      <div className="text-center p-4 bg-green-50 rounded-lg">
+                        <div className="text-2xl font-bold text-green-600">
+                          R$ {safeToFixed(calculations.pricing.suggestedPrice, 2)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">Preço Sugerido</div>
+                      </div>
+
+                      <div className="text-center p-4 bg-blue-50 rounded-lg">
+                        <div className="text-2xl font-bold text-blue-600">
+                          R$ {safeToFixed(calculations.pricing.profitPerUnit, 2)}
+                        </div>
+                        <div className="text-sm text-muted-foreground">Lucro/Unidade</div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <h4 className="font-medium">Composição do Custo:</h4>
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="bg-blue-50">
+                            {safeToFixed(calculations.pricing.costPercentages.materials, 1)}%
+                          </Badge>
+                          <span className="text-sm">Materiais</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="bg-green-50">
+                            {safeToFixed(calculations.pricing.costPercentages.overhead, 1)}%
+                          </Badge>
+                          <span className="text-sm">Overhead</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="bg-purple-50">
+                            {safeToFixed(calculations.pricing.costPercentages.packaging, 1)}%
+                          </Badge>
+                          <span className="text-sm">Embalagem</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   );
