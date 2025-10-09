@@ -21,7 +21,7 @@ export function FinancialTab() {
   const [costToDelete, setCostToDelete] = useState<FixedCost | null>(null);
 
   const { toast } = useToast();
-  
+
   // Usar hooks para API
   const {
     fixedCosts,
@@ -120,202 +120,202 @@ export function FinancialTab() {
         </div>
       ) : (
         <div className="space-y-6">
-        {/* Resumo de Custos */}
-        {summary && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-blue-600" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Custo Diário</p>
-                    <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalDaily, 2)}</p>
+          {/* Resumo de Custos */}
+          {summary && (
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-blue-600" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Custo Diário</p>
+                      <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalDaily, 2)}</p>
+                    </div>
                   </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-green-600" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Custo Mensal</p>
+                      <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalMonthly, 2)}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2">
+                    <TrendingDown className="h-4 w-4 text-orange-600" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Custo Anual</p>
+                      <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalYearly, 2)}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-purple-600" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Overhead/Hora</p>
+                      <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalDaily / 8, 2)}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Custos por Categoria */}
+          {summary && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Custos por Categoria (Mensal)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  {Object.entries(summary.byCategory).map(([category, amount]) => (
+                    <div key={category} className="text-center">
+                      <p className="text-sm text-muted-foreground">{getCategoryLabel(category)}</p>
+                      <p className="text-lg font-semibold">R$ {safeToFixed(amount, 2)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {((amount / summary.totalMonthly) * 100).toFixed(1)}%
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
+          )}
 
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-green-600" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Custo Mensal</p>
-                    <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalMonthly, 2)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2">
-                  <TrendingDown className="h-4 w-4 text-orange-600" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Custo Anual</p>
-                    <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalYearly, 2)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-purple-600" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Overhead/Hora</p>
-                    <p className="text-lg font-semibold">R$ {safeToFixed(summary.totalDaily / 8, 2)}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* Custos por Categoria */}
-        {summary && (
+          {/* Lista de Custos Fixos */}
           <Card>
-            <CardHeader>
-              <CardTitle>Custos por Categoria (Mensal)</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Custos Fixos</CardTitle>
+              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button onClick={() => setEditingCost(null)} disabled={isCreating}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    {isCreating ? 'Criando...' : 'Novo Custo'}
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>
+                      {editingCost ? 'Editar Custo' : 'Novo Custo Fixo'}
+                    </DialogTitle>
+                  </DialogHeader>
+                  <CostForm
+                    cost={editingCost}
+                    onSave={handleSaveCost}
+                    onCancel={() => {
+                      setDialogOpen(false);
+                      setEditingCost(null);
+                    }}
+                  />
+                </DialogContent>
+              </Dialog>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                {Object.entries(summary.byCategory).map(([category, amount]) => (
-                  <div key={category} className="text-center">
-                    <p className="text-sm text-muted-foreground">{getCategoryLabel(category)}</p>
-                    <p className="text-lg font-semibold">R$ {safeToFixed(amount, 2)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {((amount / summary.totalMonthly) * 100).toFixed(1)}%
-                    </p>
-                  </div>
-                ))}
-              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Categoria</TableHead>
+                    <TableHead>Valor</TableHead>
+                    <TableHead>Frequência</TableHead>
+                    <TableHead>Mensal</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {fixedCosts.map((cost) => {
+                    let monthlyAmount = 0;
+                    switch (cost.frequency) {
+                      case 'monthly':
+                        monthlyAmount = cost.amount;
+                        break;
+                      case 'daily':
+                        monthlyAmount = cost.amount * 30;
+                        break;
+                      case 'yearly':
+                        monthlyAmount = cost.amount / 12;
+                        break;
+                    }
+
+                    return (
+                      <TableRow key={cost.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{cost.name}</p>
+                            <p className="text-sm text-muted-foreground">{cost.description}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">
+                            {getCategoryLabel(cost.category)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>R$ {safeToFixed(cost.amount, 2)}</TableCell>
+                        <TableCell>{getFrequencyLabel(cost.frequency)}</TableCell>
+                        <TableCell className="font-medium">
+                          R$ {safeToFixed(monthlyAmount, 2)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={cost.isActive ? 'default' : 'secondary'}>
+                            {cost.isActive ? 'Ativo' : 'Inativo'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingCost(cost);
+                                setDialogOpen(true);
+                              }}
+                              disabled={isUpdating}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleToggleStatus(cost)}
+                              disabled={isUpdating}
+                              title={cost.isActive ? 'Desativar custo' : 'Ativar custo'}
+                            >
+                              <Power className={`h-4 w-4 ${cost.isActive ? 'text-green-600' : 'text-gray-400'}`} />
+                            </Button>
+
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleDeleteCost(cost)}
+                              disabled={isDeleting}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             </CardContent>
           </Card>
-        )}
-
-        {/* Lista de Custos Fixos */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Custos Fixos</CardTitle>
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button onClick={() => setEditingCost(null)} disabled={isCreating}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  {isCreating ? 'Criando...' : 'Novo Custo'}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>
-                    {editingCost ? 'Editar Custo' : 'Novo Custo Fixo'}
-                  </DialogTitle>
-                </DialogHeader>
-                <CostForm
-                  cost={editingCost}
-                  onSave={handleSaveCost}
-                  onCancel={() => {
-                    setDialogOpen(false);
-                    setEditingCost(null);
-                  }}
-                />
-              </DialogContent>
-            </Dialog>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Categoria</TableHead>
-                  <TableHead>Valor</TableHead>
-                  <TableHead>Frequência</TableHead>
-                  <TableHead>Mensal</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {fixedCosts.map((cost) => {
-                  let monthlyAmount = 0;
-                  switch (cost.frequency) {
-                    case 'monthly':
-                      monthlyAmount = cost.amount;
-                      break;
-                    case 'daily':
-                      monthlyAmount = cost.amount * 30;
-                      break;
-                    case 'yearly':
-                      monthlyAmount = cost.amount / 12;
-                      break;
-                  }
-
-                  return (
-                    <TableRow key={cost.id}>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium">{cost.name}</p>
-                          <p className="text-sm text-muted-foreground">{cost.description}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {getCategoryLabel(cost.category)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>R$ {safeToFixed(cost.amount, 2)}</TableCell>
-                      <TableCell>{getFrequencyLabel(cost.frequency)}</TableCell>
-                      <TableCell className="font-medium">
-                        R$ {safeToFixed(monthlyAmount, 2)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={cost.isActive ? 'default' : 'secondary'}>
-                          {cost.isActive ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setEditingCost(cost);
-                              setDialogOpen(true);
-                            }}
-                            disabled={isUpdating}
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleToggleStatus(cost)}
-                            disabled={isUpdating}
-                            title={cost.isActive ? 'Desativar custo' : 'Ativar custo'}
-                          >
-                            <Power className={`h-4 w-4 ${cost.isActive ? 'text-green-600' : 'text-gray-400'}`} />
-                          </Button>
-                          
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleDeleteCost(cost)}
-                            disabled={isDeleting}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
+        </div>
       )}
 
       {/* Delete Confirmation Dialog */}
@@ -331,7 +331,7 @@ export function FinancialTab() {
             <p className="text-sm text-muted-foreground">
               Tem certeza que deseja excluir o custo <strong>"{costToDelete?.name}"</strong>?
             </p>
-            
+
             {costToDelete && (
               <div className="bg-gray-50 p-3 rounded-lg space-y-1">
                 <p className="text-sm"><strong>Nome:</strong> {costToDelete.name}</p>
