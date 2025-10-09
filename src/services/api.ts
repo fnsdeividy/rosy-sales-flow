@@ -88,16 +88,23 @@ class ApiService {
     options: RequestInit = {},
     retryCount = 0
   ): Promise<ApiResponse<T>> {
+    // Validar endpoint antes de construir a URL
+    if (!endpoint || endpoint === 'undefined' || typeof endpoint !== 'string') {
+      console.error('❌ Endpoint inválido:', endpoint);
+      throw new Error(`Endpoint inválido: ${endpoint}`);
+    }
+
     const url = `${this.baseURL}${endpoint}`;
     const maxRetries = 3;
     const retryDelay = Math.min(1000 * Math.pow(2, retryCount), 5000); // Exponential backoff
 
     // Debug da URL construída (apenas se houver problema)
-    if (this.baseURL.includes('undefined')) {
+    if (this.baseURL.includes('undefined') || url.includes('undefined')) {
       console.error('❌ URL com undefined detectada!');
       console.error('🌐 Debug - baseURL:', this.baseURL);
       console.error('🌐 Debug - endpoint:', endpoint);
       console.error('🌐 Debug - URL final:', url);
+      throw new Error(`URL malformada detectada: ${url}`);
     }
 
     const defaultHeaders: HeadersInit = {

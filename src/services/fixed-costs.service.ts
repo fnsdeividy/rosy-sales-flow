@@ -51,6 +51,7 @@ class FixedCostsService {
 
   constructor() {
     this.baseEndpoint = '/api/v1/production/fixed-costs';
+    console.log('🔧 FixedCostsService - baseEndpoint:', this.baseEndpoint);
   }
 
   async getFixedCosts(filters: FixedCostsFilters = {}): Promise<ApiResponse<FixedCost[]>> {
@@ -62,10 +63,10 @@ class FixedCostsService {
       }
     });
 
-    const endpoint = params.toString() 
+    const endpoint = params.toString()
       ? `${this.baseEndpoint}?${params.toString()}`
       : this.baseEndpoint;
-    
+
     return apiService.get<FixedCost[]>(endpoint);
   }
 
@@ -74,6 +75,8 @@ class FixedCostsService {
   }
 
   async createFixedCost(data: CreateFixedCostRequest): Promise<ApiResponse<FixedCost>> {
+    console.log('🔧 createFixedCost - baseEndpoint:', this.baseEndpoint);
+    console.log('🔧 createFixedCost - data:', data);
     return apiService.post<FixedCost>(this.baseEndpoint, data);
   }
 
@@ -94,10 +97,10 @@ class FixedCostsService {
       }
     });
 
-    const endpoint = params.toString() 
+    const endpoint = params.toString()
       ? `${this.baseEndpoint}/summary?${params.toString()}`
       : `${this.baseEndpoint}/summary`;
-    
+
     return apiService.get<CostSummary>(endpoint);
   }
 

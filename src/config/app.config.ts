@@ -1,29 +1,21 @@
 // Função para obter URL da API de forma segura
 const getApiUrl = (): string => {
-  // TEMPORÁRIO: Forçar localhost para debug
-  const debugUrl = 'http://localhost:3001';
-  console.log('🔧 DEBUG: Usando URL hardcoded:', debugUrl);
-  return debugUrl;
-
-  // Código original comentado para debug
-  /*
   const envUrl = import.meta.env.VITE_API_URL;
   const fallbackUrl = 'https://cloro-pdv-back.onrender.com';
 
   console.log('🔍 Debug - VITE_API_URL:', envUrl);
   console.log('🔍 Debug - typeof VITE_API_URL:', typeof envUrl);
-  console.log('🔍 Debug - import.meta.env:', import.meta.env);
 
   // Verificar se a URL do environment está definida e é válida
   if (envUrl && typeof envUrl === 'string' && envUrl.trim() !== '' && envUrl !== 'undefined') {
-    console.log('✅ Usando URL do environment:', envUrl.trim());
-    return envUrl.trim();
+    const cleanUrl = envUrl.trim();
+    console.log('✅ Usando URL do environment:', cleanUrl);
+    return cleanUrl;
   }
 
   console.warn('⚠️ VITE_API_URL não definida ou inválida, usando URL padrão:', fallbackUrl);
   console.warn('⚠️ Valor recebido:', envUrl);
   return fallbackUrl;
-  */
 };
 
 export const APP_CONFIG = {
