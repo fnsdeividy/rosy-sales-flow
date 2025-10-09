@@ -84,11 +84,21 @@ export function ProductionCostCalculator({
 
     } catch (error) {
       console.error('Erro ao calcular custos:', error);
-      toast({
-        title: 'Erro',
-        description: 'Erro ao calcular custos de produção',
-        variant: 'destructive',
-      });
+
+      // Se o erro for devido à falta de receita, mostrar mensagem mais amigável
+      if (error.message?.includes('No recipe found') || error.message?.includes('recipe')) {
+        toast({
+          title: 'Receita necessária',
+          description: 'Este produto precisa de uma receita para calcular custos automaticamente.',
+          variant: 'default',
+        });
+      } else {
+        toast({
+          title: 'Erro',
+          description: 'Erro ao calcular custos de produção',
+          variant: 'destructive',
+        });
+      }
     } finally {
       setLoading(false);
     }
