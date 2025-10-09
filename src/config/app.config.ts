@@ -1,3 +1,17 @@
+// Função para obter URL da API de forma segura
+const getApiUrl = (): string => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  const fallbackUrl = 'https://cloro-pdv-back.onrender.com';
+
+  // Verificar se a URL do environment está definida e é válida
+  if (envUrl && typeof envUrl === 'string' && envUrl.trim() !== '') {
+    return envUrl.trim();
+  }
+
+  console.warn('⚠️ VITE_API_URL não definida ou inválida, usando URL padrão:', fallbackUrl);
+  return fallbackUrl;
+};
+
 export const APP_CONFIG = {
   // Configurações da aplicação
   APP_NAME: 'Produtos de Limpeza PDV',
@@ -5,7 +19,7 @@ export const APP_CONFIG = {
 
   // Configurações da API
   API: {
-    BASE_URL: import.meta.env.VITE_API_URL || 'https://cloro-pdv-back.onrender.com',
+    BASE_URL: getApiUrl(),
     TIMEOUT: 10000, // 10 segundos
     RETRY_ATTEMPTS: 3,
   },

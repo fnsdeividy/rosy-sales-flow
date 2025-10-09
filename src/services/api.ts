@@ -25,6 +25,18 @@ class ApiService {
   constructor() {
     this.baseURL = APP_CONFIG.API.BASE_URL;
     this.timeout = APP_CONFIG.API.TIMEOUT;
+
+    // Verificação de segurança para garantir que a URL base seja válida
+    if (!this.baseURL || this.baseURL === 'undefined' || this.baseURL.trim() === '') {
+      console.error('❌ URL base da API inválida:', this.baseURL);
+      this.baseURL = 'https://cloro-pdv-back.onrender.com';
+      console.warn('⚠️ Usando URL padrão:', this.baseURL);
+    }
+
+    // Log da configuração em modo debug
+    if (APP_CONFIG.DEV.DEBUG_MODE) {
+      console.log('🔧 ApiService configurado com URL:', this.baseURL);
+    }
   }
 
   getBaseUrl(): string {
