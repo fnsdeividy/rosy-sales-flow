@@ -55,25 +55,26 @@ export function RecipesManagement() {
         console.info(`${seedData.length} produto(s) de dados de seed detectados`);
       }
 
-      // Carregar receitas apenas para produtos com IDs válidos
+      // Buscar todas as receitas de uma vez usando API batch
+      if (validProducts.length === 0) {
+        setRecipes([]);
+        return;
+      }
+
+      const productIds = validProducts.map(p => p.id);
+      const response = await materialsApi.getMultipleProductsBom(productIds);
+      const bomByProductId = response.data || {};
+
+      // Criar lista de receitas apenas para produtos que têm BOM
       for (const product of validProducts) {
-        try {
-          const response = await materialsApi.getProductBom(product.id);
-          if (response.data && response.data.length > 0) {
-            recipesData.push({
-              productId: product.id,
-              productName: product.name,
-              items: response.data,
-              totalItems: response.data.length,
-            });
-          }
-        } catch (error: any) {
-          // Log específico para erros de UUID
-          if (error.message?.includes('uuid is expected')) {
-            console.warn(`Produto ${product.name} tem ID inválido: ${product.id}`);
-          } else {
-            console.log(`No recipe found for product ${product.name}:`, error.message);
-          }
+        const bomItems = bomByProductId[product.id];
+        if (bomItems && bomItems.length > 0) {
+          recipesData.push({
+            productId: product.id,
+            productName: product.name,
+            items: bomItems,
+            totalItems: bomItems.length,
+          });
         }
       }
 

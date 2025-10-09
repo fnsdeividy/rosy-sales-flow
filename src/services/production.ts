@@ -145,6 +145,8 @@ export const materialsApi = {
   // BOM
   getProductBom: (productId: string) =>
     apiService.get<ProductBom[]>(`/api/v1/production/bom/product/${productId}`),
+  getMultipleProductsBom: (productIds: string[]) =>
+    apiService.post<Record<string, ProductBom[]>>('/api/v1/production/bom/batch/products', { productIds }),
   createBomItem: (data: Omit<ProductBom, 'id' | 'createdAt' | 'updatedAt'>) =>
     apiService.post<ProductBom>('/api/v1/production/bom', data),
   createBomItemsBatch: (data: Omit<ProductBom, 'id' | 'createdAt' | 'updatedAt'>[]) =>
