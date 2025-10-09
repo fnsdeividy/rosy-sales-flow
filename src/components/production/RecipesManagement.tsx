@@ -62,19 +62,60 @@ export function RecipesManagement() {
       }
 
       const productIds = validProducts.map(p => p.id);
-      const response = await materialsApi.getMultipleProductsBom(productIds);
-      const bomByProductId = response.data || {};
 
-      // Criar lista de receitas apenas para produtos que têm BOM
-      for (const product of validProducts) {
-        const bomItems = bomByProductId[product.id];
-        if (bomItems && bomItems.length > 0) {
-          recipesData.push({
-            productId: product.id,
-            productName: product.name,
-            items: bomItems,
-            totalItems: bomItems.length,
-          });
+      try {
+        const response = await materialsApi.getMultipleProductsBom(productIds);
+        const bomByProductId = response.data || {};
+
+        // Criar lista de receitas apenas para produtos que têm BOM
+        for (const product of validProducts) {
+          const bomItems = bomByProductId[product.id];
+          if (bomItems && bomItems.length > 0) {
+            // Verificar se todos os campos necessários estão presentes
+            const validBomItems = bomItems.filter(item =>
+              item &&
+              item.id &&
+              item.material &&
+              item.material.name
+            );
+
+            if (validBomItems.length > 0) {
+              recipesData.push({
+                productId: product.id,
+                productName: product.name || 'Produto sem nome',
+                items: validBomItems,
+                totalItems: validBomItems.length,
+              });
+            }
+          }
+        }
+      } catch (batchError) {
+        console.warn('Batch API failed, falling back to individual calls:', batchError);
+
+        // Fallback: usar chamadas individuais se a API batch falhar
+        for (const product of validProducts) {
+          try {
+            const response = await materialsApi.getProductBom(product.id);
+            if (response.data && response.data.length > 0) {
+              const validBomItems = response.data.filter(item =>
+                item &&
+                item.id &&
+                item.material &&
+                item.material.name
+              );
+
+              if (validBomItems.length > 0) {
+                recipesData.push({
+                  productId: product.id,
+                  productName: product.name || 'Produto sem nome',
+                  items: validBomItems,
+                  totalItems: validBomItems.length,
+                });
+              }
+            }
+          } catch (individualError) {
+            console.log(`No recipe found for product ${product.name}:`, individualError.message);
+          }
         }
       }
 

@@ -279,7 +279,7 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
                       <div>
                         <div className="font-medium">{order.productName || 'Produto'}</div>
                         <div className="text-sm text-muted-foreground">
-                          Método: {order.costingMethodSnapshot.toUpperCase()}
+                          Método: {(order.costingMethodSnapshot || '').toUpperCase()}
                         </div>
                       </div>
                     </TableCell>
@@ -345,7 +345,7 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
                   <div className="space-y-1 text-sm">
                     <p><strong>Produto:</strong> {selectedOrder.productName}</p>
                     <p><strong>Status:</strong> {selectedOrder.status}</p>
-                    <p><strong>Método de Custeio:</strong> {selectedOrder.costingMethodSnapshot.toUpperCase()}</p>
+                    <p><strong>Método de Custeio:</strong> {(selectedOrder.costingMethodSnapshot || '').toUpperCase()}</p>
                     <p><strong>Overhead:</strong> R$ {safeToFixed(selectedOrder.overheadPercent, 2)}/unidade</p>
                   </div>
                 </div>

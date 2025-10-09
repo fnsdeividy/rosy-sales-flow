@@ -185,7 +185,7 @@ export function ReportsTab() {
                         {new Date(item.date).toLocaleDateString()}
                       </div>
                     </div>
-                    <Badge variant="outline">{item.method.toUpperCase()}</Badge>
+                    <Badge variant="outline">{(item.method || '').toUpperCase()}</Badge>
                   </div>
                 ))}
               </div>
