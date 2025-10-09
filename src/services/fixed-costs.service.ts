@@ -47,11 +47,17 @@ export interface CostSummary {
 }
 
 class FixedCostsService {
-  private readonly baseEndpoint: string;
+  private readonly baseEndpoint: string = '/api/v1/production/fixed-costs';
 
   constructor() {
-    this.baseEndpoint = '/api/v1/production/fixed-costs';
+    console.log('🔧 FixedCostsService - constructor called');
     console.log('🔧 FixedCostsService - baseEndpoint:', this.baseEndpoint);
+
+    // Garantir que o baseEndpoint nunca seja undefined
+    if (!this.baseEndpoint) {
+      console.error('❌ baseEndpoint is undefined in constructor!');
+      (this as any).baseEndpoint = '/api/v1/production/fixed-costs';
+    }
   }
 
   async getFixedCosts(filters: FixedCostsFilters = {}): Promise<ApiResponse<FixedCost[]>> {
@@ -77,7 +83,16 @@ class FixedCostsService {
   async createFixedCost(data: CreateFixedCostRequest): Promise<ApiResponse<FixedCost>> {
     console.log('🔧 createFixedCost - baseEndpoint:', this.baseEndpoint);
     console.log('🔧 createFixedCost - data:', data);
-    return apiService.post<FixedCost>(this.baseEndpoint, data);
+
+    // Validação de segurança
+    const endpoint = this.baseEndpoint || '/api/v1/production/fixed-costs';
+    if (!endpoint || endpoint === 'undefined') {
+      console.error('❌ Endpoint inválido no createFixedCost:', endpoint);
+      throw new Error('Endpoint de custos fixos não configurado corretamente');
+    }
+
+    console.log('🔧 createFixedCost - usando endpoint:', endpoint);
+    return apiService.post<FixedCost>(endpoint, data);
   }
 
   async updateFixedCost(id: string, data: UpdateFixedCostRequest): Promise<ApiResponse<FixedCost>> {
@@ -113,4 +128,30 @@ class FixedCostsService {
   }
 }
 
-export const fixedCostsService = new FixedCostsService();
+// Factory function para garantir inicialização correta
+const createFixedCostsService = (): FixedCostsService => {
+  console.log('🔧 Criando nova instância do FixedCostsService...');
+  const service = new FixedCostsService();
+
+  // Verificar se a instância foi criada corretamente
+  if (!(service as any).baseEndpoint) {
+    console.error('❌ Instância criada sem baseEndpoint!');
+    (service as any).baseEndpoint = '/api/v1/production/fixed-costs';
+  }
+
+  console.log('✅ FixedCostsService criado com baseEndpoint:', (service as any).baseEndpoint);
+  return service;
+};
+
+// Singleton instance
+let serviceInstance: FixedCostsService | null = null;
+
+export const getFixedCostsService = (): FixedCostsService => {
+  if (!serviceInstance) {
+    serviceInstance = createFixedCostsService();
+  }
+  return serviceInstance;
+};
+
+// Export para compatibilidade
+export const fixedCostsService = getFixedCostsService();

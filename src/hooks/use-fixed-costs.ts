@@ -1,10 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fixedCostsService, FixedCost, CreateFixedCostRequest, UpdateFixedCostRequest, FixedCostsFilters, CostSummary } from '@/services/fixed-costs.service';
+import { getFixedCostsService, FixedCost, CreateFixedCostRequest, UpdateFixedCostRequest, FixedCostsFilters, CostSummary } from '@/services/fixed-costs.service';
 import { useToast } from '@/hooks/use-toast';
 
 export function useFixedCosts(filters: FixedCostsFilters = {}) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+
+  // Obter instância do serviço
+  const fixedCostsService = getFixedCostsService();
 
   const {
     data: response,
@@ -17,7 +20,7 @@ export function useFixedCosts(filters: FixedCostsFilters = {}) {
   });
 
   const createCostMutation = useMutation({
-    mutationFn: fixedCostsService.createFixedCost,
+    mutationFn: (data: CreateFixedCostRequest) => fixedCostsService.createFixedCost(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fixed-costs'] });
       queryClient.invalidateQueries({ queryKey: ['costs-summary'] });
@@ -56,7 +59,7 @@ export function useFixedCosts(filters: FixedCostsFilters = {}) {
   });
 
   const deleteCostMutation = useMutation({
-    mutationFn: fixedCostsService.deleteFixedCost,
+    mutationFn: (id: string) => fixedCostsService.deleteFixedCost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fixed-costs'] });
       queryClient.invalidateQueries({ queryKey: ['costs-summary'] });
@@ -75,7 +78,7 @@ export function useFixedCosts(filters: FixedCostsFilters = {}) {
   });
 
   const toggleStatusMutation = useMutation({
-    mutationFn: fixedCostsService.toggleCostStatus,
+    mutationFn: (id: string) => fixedCostsService.toggleCostStatus(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['fixed-costs'] });
       queryClient.invalidateQueries({ queryKey: ['costs-summary'] });
@@ -126,6 +129,9 @@ export function useFixedCosts(filters: FixedCostsFilters = {}) {
 }
 
 export function useCostsSummary(filters: FixedCostsFilters = {}) {
+  // Obter instância do serviço
+  const fixedCostsService = getFixedCostsService();
+
   const {
     data: response,
     isLoading,
@@ -145,6 +151,9 @@ export function useCostsSummary(filters: FixedCostsFilters = {}) {
 }
 
 export function useFixedCost(id: string) {
+  // Obter instância do serviço
+  const fixedCostsService = getFixedCostsService();
+
   const {
     data: response,
     isLoading,
