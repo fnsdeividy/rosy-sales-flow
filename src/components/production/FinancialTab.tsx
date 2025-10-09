@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,156 +8,78 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, DollarSign, TrendingUp, TrendingDown, Edit, Trash2 } from 'lucide-react';
+import { Plus, DollarSign, TrendingUp, TrendingDown, Edit, Trash2, AlertTriangle, Power, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useFixedCosts, useCostsSummary } from '@/hooks/use-fixed-costs';
+import { FixedCost, CreateFixedCostRequest } from '@/services/fixed-costs.service';
 import { safeToFixed } from '@/lib/number-utils';
 
-interface FixedCost {
-  id: string;
-  name: string;
-  description: string;
-  amount: number;
-  frequency: 'monthly' | 'daily' | 'yearly';
-  category: 'overhead' | 'labor' | 'utilities' | 'rent' | 'other';
-  isActive: boolean;
-  createdAt: Date;
-}
-
-interface CostSummary {
-  totalMonthly: number;
-  totalDaily: number;
-  totalYearly: number;
-  byCategory: Record<string, number>;
-}
-
 export function FinancialTab() {
-  const [fixedCosts, setFixedCosts] = useState<FixedCost[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingCost, setEditingCost] = useState<FixedCost | null>(null);
-  const [summary, setSummary] = useState<CostSummary | null>(null);
+  const [costToDelete, setCostToDelete] = useState<FixedCost | null>(null);
 
   const { toast } = useToast();
+  
+  // Usar hooks para API
+  const {
+    fixedCosts,
+    isLoading,
+    createCost,
+    updateCost,
+    deleteCost,
+    toggleStatus,
+    isCreating,
+    isUpdating,
+    isDeleting,
+  } = useFixedCosts();
 
-  useEffect(() => {
-    loadFixedCosts();
-  }, []);
+  const { summary } = useCostsSummary();
 
-  useEffect(() => {
-    calculateSummary();
-  }, [fixedCosts]);
-
-  const loadFixedCosts = () => {
-    // Simular dados - em produção viria da API
-    const mockCosts: FixedCost[] = [
-      {
-        id: '1',
-        name: 'Aluguel da Fábrica',
-        description: 'Aluguel mensal do espaço de produção',
-        amount: 2500.00,
-        frequency: 'monthly',
-        category: 'rent',
-        isActive: true,
-        createdAt: new Date()
-      },
-      {
-        id: '2',
-        name: 'Energia Elétrica',
-        description: 'Conta de luz da produção',
-        amount: 800.00,
-        frequency: 'monthly',
-        category: 'utilities',
-        isActive: true,
-        createdAt: new Date()
-      },
-      {
-        id: '3',
-        name: 'Salário Operador',
-        description: 'Salário do operador de produção',
-        amount: 2200.00,
-        frequency: 'monthly',
-        category: 'labor',
-        isActive: true,
-        createdAt: new Date()
-      }
-    ];
-    setFixedCosts(mockCosts);
-  };
-
-  const calculateSummary = () => {
-    const summary: CostSummary = {
-      totalMonthly: 0,
-      totalDaily: 0,
-      totalYearly: 0,
-      byCategory: {}
-    };
-
-    fixedCosts.forEach(cost => {
-      if (!cost.isActive) return;
-
-      let monthlyAmount = 0;
-      switch (cost.frequency) {
-        case 'monthly':
-          monthlyAmount = cost.amount;
-          break;
-        case 'daily':
-          monthlyAmount = cost.amount * 30;
-          break;
-        case 'yearly':
-          monthlyAmount = cost.amount / 12;
-          break;
+  const handleSaveCost = async (data: CreateFixedCostRequest) => {
+    try {
+      if (editingCost) {
+        // Editar custo existente
+        await updateCost(editingCost.id, data);
+      } else {
+        // Criar novo custo
+        await createCost(data);
       }
 
-      summary.totalMonthly += monthlyAmount;
-      summary.totalDaily += monthlyAmount / 30;
-      summary.totalYearly += monthlyAmount * 12;
-
-      if (!summary.byCategory[cost.category]) {
-        summary.byCategory[cost.category] = 0;
-      }
-      summary.byCategory[cost.category] += monthlyAmount;
-    });
-
-    setSummary(summary);
-  };
-
-  const handleSaveCost = (data: Omit<FixedCost, 'id' | 'createdAt'>) => {
-    if (editingCost) {
-      // Editar custo existente
-      setFixedCosts(prev => prev.map(cost =>
-        cost.id === editingCost.id
-          ? { ...cost, ...data }
-          : cost
-      ));
-      toast({
-        title: 'Sucesso',
-        description: 'Custo atualizado com sucesso',
-      });
-    } else {
-      // Criar novo custo
-      const newCost: FixedCost = {
-        ...data,
-        id: Date.now().toString(),
-        createdAt: new Date()
-      };
-      setFixedCosts(prev => [...prev, newCost]);
-      toast({
-        title: 'Sucesso',
-        description: 'Custo adicionado com sucesso',
-      });
+      setDialogOpen(false);
+      setEditingCost(null);
+    } catch (error) {
+      // Erro já tratado no hook
+      console.error('Error saving cost:', error);
     }
-
-    setDialogOpen(false);
-    setEditingCost(null);
   };
 
-  const handleDeleteCost = (id: string) => {
-    if (!confirm('Tem certeza que deseja excluir este custo?')) return;
+  const handleDeleteCost = (cost: FixedCost) => {
+    setCostToDelete(cost);
+    setDeleteDialogOpen(true);
+  };
 
-    setFixedCosts(prev => prev.filter(cost => cost.id !== id));
-    toast({
-      title: 'Sucesso',
-      description: 'Custo excluído com sucesso',
-    });
+  const confirmDeleteCost = async () => {
+    if (!costToDelete) return;
+
+    try {
+      await deleteCost(costToDelete.id);
+      setDeleteDialogOpen(false);
+      setCostToDelete(null);
+    } catch (error) {
+      // Erro já tratado no hook
+      console.error('Error deleting cost:', error);
+    }
+  };
+
+  const handleToggleStatus = async (cost: FixedCost) => {
+    try {
+      await toggleStatus(cost.id);
+    } catch (error) {
+      // Erro já tratado no hook
+      console.error('Error toggling status:', error);
+    }
   };
 
   const getCategoryLabel = (category: string) => {
@@ -189,7 +111,15 @@ export function FinancialTab() {
         </p>
       </div>
 
-      <div className="space-y-6">
+      {isLoading ? (
+        <div className="flex items-center justify-center py-8">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+            <p className="mt-2 text-sm text-muted-foreground">Carregando custos...</p>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-6">
         {/* Resumo de Custos */}
         {summary && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -271,9 +201,9 @@ export function FinancialTab() {
             <CardTitle>Custos Fixos</CardTitle>
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
-                <Button onClick={() => setEditingCost(null)}>
+                <Button onClick={() => setEditingCost(null)} disabled={isCreating}>
                   <Plus className="h-4 w-4 mr-2" />
-                  Novo Custo
+                  {isCreating ? 'Criando...' : 'Novo Custo'}
                 </Button>
               </DialogTrigger>
               <DialogContent>
@@ -353,13 +283,26 @@ export function FinancialTab() {
                               setEditingCost(cost);
                               setDialogOpen(true);
                             }}
+                            disabled={isUpdating}
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
+                          
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => handleDeleteCost(cost.id)}
+                            onClick={() => handleToggleStatus(cost)}
+                            disabled={isUpdating}
+                            title={cost.isActive ? 'Desativar custo' : 'Ativar custo'}
+                          >
+                            <Power className={`h-4 w-4 ${cost.isActive ? 'text-green-600' : 'text-gray-400'}`} />
+                          </Button>
+                          
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDeleteCost(cost)}
+                            disabled={isDeleting}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -373,6 +316,58 @@ export function FinancialTab() {
           </CardContent>
         </Card>
       </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-red-600" />
+              Excluir Custo Fixo
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Tem certeza que deseja excluir o custo <strong>"{costToDelete?.name}"</strong>?
+            </p>
+            
+            {costToDelete && (
+              <div className="bg-gray-50 p-3 rounded-lg space-y-1">
+                <p className="text-sm"><strong>Nome:</strong> {costToDelete.name}</p>
+                <p className="text-sm"><strong>Valor:</strong> R$ {safeToFixed(costToDelete.amount, 2)}</p>
+                <p className="text-sm"><strong>Frequência:</strong> {getFrequencyLabel(costToDelete.frequency)}</p>
+                <p className="text-sm"><strong>Categoria:</strong> {getCategoryLabel(costToDelete.category)}</p>
+              </div>
+            )}
+
+            <p className="text-xs text-red-600">
+              ⚠️ Esta ação não pode ser desfeita e afetará os cálculos de custos.
+            </p>
+
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDeleteDialogOpen(false);
+                  setCostToDelete(null);
+                }}
+                className="flex-1"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={confirmDeleteCost}
+                variant="destructive"
+                className="flex-1"
+              >
+                <Trash2 className="h-4 w-4 mr-2" />
+                Excluir
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -380,7 +375,7 @@ export function FinancialTab() {
 // Componente do formulário
 interface CostFormProps {
   cost: FixedCost | null;
-  onSave: (data: Omit<FixedCost, 'id' | 'createdAt'>) => void;
+  onSave: (data: CreateFixedCostRequest) => void;
   onCancel: () => void;
 }
 
