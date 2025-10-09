@@ -3,6 +3,8 @@ import { Plus, Play, Square, CheckCircle, XCircle, Eye } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ProductionOrderForm } from './ProductionOrderForm';
@@ -19,7 +21,11 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  const [finishDialogOpen, setFinishDialogOpen] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [orderToCancel, setOrderToCancel] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<ProductionOrder | null>(null);
+  const [actualQuantity, setActualQuantity] = useState('');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -85,18 +91,29 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
   };
 
   const handleFinishOrder = async (orderId: string) => {
-    const actualQty = prompt('Quantidade produzida:');
-    if (!actualQty) return;
+    const order = orders.find(o => o.id === orderId);
+    if (!order) return;
+
+    setSelectedOrder(order);
+    setActualQuantity(order.plannedOutputQty?.toString() || '');
+    setFinishDialogOpen(true);
+  };
+
+  const confirmFinishOrder = async () => {
+    if (!selectedOrder || !actualQuantity) return;
 
     try {
-      await productionOrdersApi.finish(orderId, {
+      await productionOrdersApi.finish(selectedOrder.id, {
         finishedAt: new Date().toISOString(),
-        actualOutputQty: parseFloat(actualQty),
+        actualOutputQty: parseFloat(actualQuantity),
       });
       toast({
         title: 'Sucesso',
         description: 'Produção finalizada com sucesso',
       });
+      setFinishDialogOpen(false);
+      setActualQuantity('');
+      setSelectedOrder(null);
       loadOrders();
       onOrderUpdate?.();
     } catch (error) {
@@ -110,14 +127,21 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
   };
 
   const handleCancelOrder = async (orderId: string) => {
-    if (!confirm('Tem certeza que deseja cancelar esta ordem?')) return;
+    setOrderToCancel(orderId);
+    setCancelDialogOpen(true);
+  };
+
+  const confirmCancelOrder = async () => {
+    if (!orderToCancel) return;
 
     try {
-      await productionOrdersApi.cancel(orderId);
+      await productionOrdersApi.cancel(orderToCancel);
       toast({
         title: 'Sucesso',
         description: 'Ordem cancelada com sucesso',
       });
+      setCancelDialogOpen(false);
+      setOrderToCancel(null);
       loadOrders();
       onOrderUpdate?.();
     } catch (error) {
@@ -360,6 +384,103 @@ export function ProductionOrdersTab({ onOrderUpdate }: ProductionOrdersTabProps)
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Finish Order Dialog */}
+      <Dialog open={finishDialogOpen} onOpenChange={setFinishDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle className="h-5 w-5 text-green-600" />
+              Finalizar Produção
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="text-sm text-muted-foreground">
+              <p><strong>Produto:</strong> {selectedOrder?.productName}</p>
+              <p><strong>Quantidade Planejada:</strong> {selectedOrder?.plannedOutputQty} {selectedOrder?.plannedUnit}</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="actualQuantity">Quantidade Produzida *</Label>
+              <Input
+                id="actualQuantity"
+                type="number"
+                step="0.001"
+                min="0"
+                value={actualQuantity}
+                onChange={(e) => setActualQuantity(e.target.value)}
+                placeholder="Digite a quantidade produzida"
+                className="text-lg"
+              />
+              {selectedOrder && (
+                <p className="text-xs text-muted-foreground">
+                  Unidade: {selectedOrder.plannedUnit}
+                </p>
+              )}
+            </div>
+
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFinishDialogOpen(false);
+                  setActualQuantity('');
+                  setSelectedOrder(null);
+                }}
+                className="flex-1"
+              >
+                Cancelar
+              </Button>
+              <Button
+                onClick={confirmFinishOrder}
+                disabled={!actualQuantity || parseFloat(actualQuantity) <= 0}
+                className="flex-1 bg-green-600 hover:bg-green-700"
+              >
+                <CheckCircle className="h-4 w-4 mr-2" />
+                Finalizar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Order Dialog */}
+      <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <XCircle className="h-5 w-5 text-red-600" />
+              Cancelar Ordem de Produção
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Tem certeza que deseja cancelar esta ordem de produção? Esta ação não pode ser desfeita.
+            </p>
+
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCancelDialogOpen(false);
+                  setOrderToCancel(null);
+                }}
+                className="flex-1"
+              >
+                Não, manter ordem
+              </Button>
+              <Button
+                onClick={confirmCancelOrder}
+                variant="destructive"
+                className="flex-1"
+              >
+                <XCircle className="h-4 w-4 mr-2" />
+                Sim, cancelar
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
