@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Package, AlertTriangle, Eye } from 'lucide-react';
+import { Plus, Edit, Trash2, Package, AlertTriangle, Eye, PackagePlus } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -75,12 +75,35 @@ export function MaterialsTab() {
   const handleMaterialSave = async (data: any) => {
     try {
       if (editingMaterial) {
-        // Para edição, apenas atualizar o material
+        // Para edição, atualizar o material
         await materialsApi.updateMaterial(editingMaterial.id, data.material || data);
-        toast({
-          title: 'Sucesso',
-          description: 'Material atualizado com sucesso',
-        });
+
+        // Se tiver dados de lote, criar o lote
+        if (data.batch) {
+          try {
+            const batchWithMaterialId = {
+              ...data.batch,
+              materialId: editingMaterial.id
+            };
+            await materialsApi.createBatch(batchWithMaterialId);
+            toast({
+              title: 'Sucesso',
+              description: 'Material atualizado e lote adicionado com sucesso',
+            });
+          } catch (batchError) {
+            console.error('Error creating batch during edit:', batchError);
+            toast({
+              title: 'Aviso',
+              description: 'Material atualizado, mas erro ao criar lote',
+              variant: 'destructive',
+            });
+          }
+        } else {
+          toast({
+            title: 'Sucesso',
+            description: 'Material atualizado com sucesso',
+          });
+        }
       } else {
         // Para criação, criar material e lote inicial se fornecido
         const materialResponse = await materialsApi.createMaterial(data.material || data);
@@ -258,6 +281,12 @@ export function MaterialsTab() {
     loadMaterialBatches(material.id);
   };
 
+  const openAddBatchDialog = (material: Material) => {
+    setSelectedMaterial(material);
+    loadMaterialBatches(material.id);
+    setBatchDialogOpen(true);
+  };
+
   const getStockStatus = (material: Material) => {
     const lowStock = lowStockMaterials.find(ls => ls.id === material.id);
     if (lowStock) {
@@ -431,13 +460,24 @@ export function MaterialsTab() {
                         </TableCell>
                         <TableCell>{getStockStatus(material)}</TableCell>
                         <TableCell>
-                          <div className="flex gap-2">
+                          <div className="flex gap-1">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => openAddBatchDialog(material)}
+                              aria-label={`Adicionar estoque - ${material.name}`}
+                              title="Adicionar estoque"
+                              className="text-green-600 hover:text-green-700"
+                            >
+                              <PackagePlus className="h-4 w-4" />
+                            </Button>
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => openMaterialDetails(material)}
-                              aria-label={`Ver detalhes do material ${material.name}`}
+                              aria-label={`Ver detalhes e adicionar estoque - ${material.name}`}
                               data-testid="view-material"
+                              title="Ver detalhes e adicionar estoque"
                             >
                               <Eye className="h-4 w-4" />
                             </Button>
@@ -450,6 +490,7 @@ export function MaterialsTab() {
                               }}
                               aria-label={`Editar material ${material.name}`}
                               data-testid="edit-material"
+                              title="Editar material"
                             >
                               <Edit className="h-4 w-4" />
                             </Button>
@@ -459,6 +500,8 @@ export function MaterialsTab() {
                               onClick={() => handleMaterialDelete(material.id)}
                               aria-label={`Excluir material ${material.name}`}
                               data-testid="delete-material"
+                              title="Excluir material"
+                              className="text-red-600 hover:text-red-700"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>

@@ -36,7 +36,7 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
         densityGPerMl: material.densityGPerMl?.toString() || '',
         sku: material.sku || '',
         minStock: material.minStock.toString(),
-        // Para edição, não criar lote inicial
+        // Para edição, permitir criar lote inicial se desejado
         initialQty: '',
         initialUnitCost: '',
         supplier: '',
@@ -57,7 +57,7 @@ export function MaterialForm({ material, onSave, onCancel }: MaterialFormProps) 
       minStock: parseFloat(formData.minStock),
     };
 
-    // Se for criação e tiver lote inicial
+    // Se tiver lote inicial (criação ou edição com lote)
     const batchData = formData.createInitialBatch && formData.initialQty && formData.initialUnitCost ? {
       qty: parseFloat(formData.initialQty),
       unit: formData.baseUnit,
