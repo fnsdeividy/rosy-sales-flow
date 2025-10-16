@@ -477,7 +477,7 @@ export function MaterialsTab() {
                         <TableCell className="hidden sm:table-cell">{getStockStatus(material)}</TableCell>
                         <TableCell>
                           <div className="flex gap-1">
-                            {/* Botão principal sempre visível */}
+                            {/* Botão adicionar estoque */}
                             <Button
                               size="sm"
                               variant="outline"
@@ -489,34 +489,35 @@ export function MaterialsTab() {
                               <PackagePlus className="h-4 w-4" />
                             </Button>
 
-                            {/* Botões secundários ocultos em telas muito pequenas */}
-                            <div className="hidden xs:flex gap-1">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openDetailsDialog(material)}
-                                aria-label={`Ver detalhes - ${material.name}`}
-                                data-testid="view-material"
-                                title="Ver detalhes"
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setEditingMaterial(material);
-                                  setDialogOpen(true);
-                                }}
-                                aria-label={`Editar material ${material.name}`}
-                                data-testid="edit-material"
-                                title="Editar material"
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                            </div>
+                            {/* Botão ver detalhes */}
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => openDetailsDialog(material)}
+                              aria-label={`Ver detalhes - ${material.name}`}
+                              data-testid="view-material"
+                              title="Ver detalhes"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
 
-                            {/* Botão de excluir sempre visível mas mais discreto em mobile */}
+                            {/* Botão editar - sempre visível */}
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingMaterial(material);
+                                setDialogOpen(true);
+                              }}
+                              aria-label={`Editar material ${material.name}`}
+                              data-testid="edit-material"
+                              title="Editar material"
+                              className="text-blue-600 hover:text-blue-700"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+
+                            {/* Botão de excluir */}
                             <Button
                               size="sm"
                               variant="outline"
@@ -524,7 +525,7 @@ export function MaterialsTab() {
                               aria-label={`Excluir material ${material.name}`}
                               data-testid="delete-material"
                               title="Excluir material"
-                              className="text-red-600 hover:text-red-700 hidden sm:flex"
+                              className="text-red-600 hover:text-red-700"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -570,6 +571,18 @@ export function MaterialsTab() {
                           title="Ver detalhes"
                         >
                           <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingMaterial(material);
+                            setDialogOpen(true);
+                          }}
+                          title="Editar material"
+                          className="text-blue-600 hover:text-blue-700"
+                        >
+                          <Edit className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
