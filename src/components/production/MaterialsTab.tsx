@@ -289,6 +289,7 @@ export function MaterialsTab() {
 
   const openDetailsDialog = (material: Material) => {
     setSelectedMaterial(material);
+    setMaterialBatches([]); // Limpar estado anterior
     loadMaterialBatches(material.id);
     setDetailsDialogOpen(true);
   };
@@ -615,150 +616,192 @@ export function MaterialsTab() {
       </Dialog>
 
       {/* Material Details Dialog */}
-      <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
+      <Dialog
+        open={detailsDialogOpen}
+        onOpenChange={(open) => {
+          setDetailsDialogOpen(open);
+          if (!open) {
+            setMaterialBatches([]);
+          }
+        }}
+      >
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              {selectedMaterial?.name}
-            </DialogTitle>
-          </DialogHeader>
-          {selectedMaterial && (
-            <div className="space-y-4">
-              <Tabs defaultValue="batches">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="batches">Lotes</TabsTrigger>
-                  <TabsTrigger value="bom">Receitas</TabsTrigger>
-                </TabsList>
+          {selectedMaterial ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  {selectedMaterial.name}
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4">
+                <Tabs defaultValue="batches">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="batches">Lotes</TabsTrigger>
+                    <TabsTrigger value="bom">Receitas</TabsTrigger>
+                  </TabsList>
 
-                <TabsContent value="batches" className="space-y-4">
-                  {/* Resumo de Custos */}
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-blue-600">
-                        {safeToFixed(getTotalStock(selectedMaterial), 3)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {selectedMaterial.baseUnit} em estoque
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-green-600">
-                        R$ {safeToFixed(getAverageCost(selectedMaterial), 4)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        Custo médio
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-purple-600">
-                        R$ {safeToFixed(getTotalValue(selectedMaterial), 2)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        Valor total
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-orange-600">
-                        R$ {safeToFixed(getLastPurchasePrice(selectedMaterial), 4)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        Última compra
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-center">
-                    <h4 className="font-medium">Lotes Disponíveis</h4>
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        if (selectedMaterial) {
-                          openAddBatchDialog(selectedMaterial, true);
-                        }
-                      }}
-                    >
-                      <Plus className="h-4 w-4 mr-1" />
-                      Adicionar Lote
-                    </Button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {materialBatches.length === 0 ? (
-                      <p className="text-sm text-muted-foreground text-center py-4">
-                        Nenhum lote disponível
-                      </p>
-                    ) : (
-                      materialBatches.map((batch) => (
-                        <div
-                          key={batch.id}
-                          className="p-3 border rounded-lg space-y-1"
-                        >
-                          <div className="flex justify-between items-start">
-                            <div className="text-sm flex-1">
-                              <div className="flex justify-between items-center mb-1">
-                                <div className="font-medium">
-                                  {batch.qty} {batch.unit}
-                                </div>
-                                <div className="font-bold text-green-600">
-                                  R$ {safeToFixed(batch.totalCost, 2)}
-                                </div>
-                              </div>
-                              <div className="flex justify-between text-muted-foreground">
-                                <span>R$ {safeToFixed(batch.unitCost, 4)}/{batch.unit}</span>
-                                <span>{new Date(batch.receivedAt).toLocaleDateString('pt-BR')}</span>
-                              </div>
-                              {batch.supplier && (
-                                <div className="text-xs text-muted-foreground mt-1">
-                                  Fornecedor: {batch.supplier}
-                                </div>
-                              )}
-                              {batch.lotCode && (
-                                <div className="text-xs text-muted-foreground">
-                                  Lote: {batch.lotCode}
-                                </div>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Badge
-                                variant={
-                                  batch.status === 'available'
-                                    ? 'default'
-                                    : batch.status === 'reserved'
-                                      ? 'secondary'
-                                      : 'outline'
-                                }
-                              >
-                                {batch.status}
-                              </Badge>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleBatchDelete(
-                                  batch.id,
-                                  `${batch.qty} ${batch.unit}${batch.lotCode ? ` (${batch.lotCode})` : ''}`
-                                )}
-                                className="h-6 w-6 p-0"
-                                title="Excluir lote"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </div>
-                          {batch.expiryDate && (
-                            <div className="text-xs text-muted-foreground">
-                              Validade: {new Date(batch.expiryDate).toLocaleDateString('pt-BR')}
-                            </div>
+                  <TabsContent value="batches" className="space-y-4">
+                    {/* Resumo de Custos */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-blue-600">
+                          {safeToFixed(
+                            materialBatches
+                              .filter(b => b.status === 'available')
+                              .reduce((sum, b) => sum + b.qty, 0),
+                            3
                           )}
                         </div>
-                      ))
-                    )}
-                  </div>
-                </TabsContent>
+                        <div className="text-sm text-muted-foreground">
+                          {selectedMaterial.baseUnit} em estoque
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-green-600">
+                          R$ {safeToFixed(
+                            (() => {
+                              const available = materialBatches.filter(b => b.status === 'available');
+                              if (available.length === 0) return 0;
+                              const totalValue = available.reduce((sum, b) => sum + (b.qty * b.unitCost), 0);
+                              const totalQty = available.reduce((sum, b) => sum + b.qty, 0);
+                              return totalQty > 0 ? totalValue / totalQty : 0;
+                            })(),
+                            4
+                          )}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Custo médio
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-purple-600">
+                          R$ {safeToFixed(
+                            materialBatches
+                              .filter(b => b.status === 'available')
+                              .reduce((sum, b) => sum + (b.qty * b.unitCost), 0),
+                            2
+                          )}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Valor total
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-orange-600">
+                          R$ {safeToFixed(
+                            (() => {
+                              if (materialBatches.length === 0) return 0;
+                              const sorted = [...materialBatches].sort((a, b) =>
+                                new Date(b.receivedAt).getTime() - new Date(a.receivedAt).getTime()
+                              );
+                              return sorted[0]?.unitCost || 0;
+                            })(),
+                            4
+                          )}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Última compra
+                        </div>
+                      </div>
+                    </div>
 
-                <TabsContent value="bom" className="space-y-4">
-                  <BomManagement materialId={selectedMaterial.id} />
-                </TabsContent>
-              </Tabs>
+                    <div className="flex justify-between items-center">
+                      <h4 className="font-medium">Lotes Disponíveis</h4>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          if (selectedMaterial) {
+                            openAddBatchDialog(selectedMaterial, true);
+                          }
+                        }}
+                      >
+                        <Plus className="h-4 w-4 mr-1" />
+                        Adicionar Lote
+                      </Button>
+                    </div>
+
+                    <div className="space-y-2">
+                      {materialBatches.length === 0 ? (
+                        <p className="text-sm text-muted-foreground text-center py-4">
+                          Nenhum lote disponível
+                        </p>
+                      ) : (
+                        materialBatches.map((batch) => (
+                          <div
+                            key={batch.id}
+                            className="p-3 border rounded-lg space-y-1"
+                          >
+                            <div className="flex justify-between items-start">
+                              <div className="text-sm flex-1">
+                                <div className="flex justify-between items-center mb-1">
+                                  <div className="font-medium">
+                                    {batch.qty} {batch.unit}
+                                  </div>
+                                  <div className="font-bold text-green-600">
+                                    R$ {safeToFixed(batch.totalCost, 2)}
+                                  </div>
+                                </div>
+                                <div className="flex justify-between text-muted-foreground">
+                                  <span>R$ {safeToFixed(batch.unitCost, 4)}/{batch.unit}</span>
+                                  <span>{new Date(batch.receivedAt).toLocaleDateString('pt-BR')}</span>
+                                </div>
+                                {batch.supplier && (
+                                  <div className="text-xs text-muted-foreground mt-1">
+                                    Fornecedor: {batch.supplier}
+                                  </div>
+                                )}
+                                {batch.lotCode && (
+                                  <div className="text-xs text-muted-foreground">
+                                    Lote: {batch.lotCode}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Badge
+                                  variant={
+                                    batch.status === 'available'
+                                      ? 'default'
+                                      : batch.status === 'reserved'
+                                        ? 'secondary'
+                                        : 'outline'
+                                  }
+                                >
+                                  {batch.status}
+                                </Badge>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleBatchDelete(
+                                    batch.id,
+                                    `${batch.qty} ${batch.unit}${batch.lotCode ? ` (${batch.lotCode})` : ''}`
+                                  )}
+                                  className="h-6 w-6 p-0"
+                                  title="Excluir lote"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                            {batch.expiryDate && (
+                              <div className="text-xs text-muted-foreground">
+                                Validade: {new Date(batch.expiryDate).toLocaleDateString('pt-BR')}
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="bom" className="space-y-4">
+                    <BomManagement materialId={selectedMaterial.id} />
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">Carregando...</p>
             </div>
           )}
         </DialogContent>
