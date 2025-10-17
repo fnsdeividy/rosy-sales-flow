@@ -244,8 +244,8 @@ export function MaterialsTab() {
     }
   };
 
-  const handleBatchDelete = async (batchId: string, batchInfo: string) => {
-    if (!confirm(`Tem certeza que deseja excluir o lote "${batchInfo}"?`)) return;
+  const handleBatchDelete = async (batchId: string, batchInfo?: string) => {
+    if (!confirm(`Tem certeza que deseja excluir o lote${batchInfo ? ` "${batchInfo}"` : ''}?`)) return;
 
     try {
       await materialsApi.deleteBatch(batchId);
@@ -255,6 +255,9 @@ export function MaterialsTab() {
       });
       if (selectedMaterial && detailsDialogOpen) {
         loadMaterialBatches(selectedMaterial.id);
+      }
+      if (editingMaterial) {
+        loadMaterialBatches(editingMaterial.id);
       }
       loadMaterials(); // Recarregar para atualizar estoque total
       loadLowStockMaterials();
@@ -271,6 +274,56 @@ export function MaterialsTab() {
       toast({
         title: 'Erro',
         description: errorMessage,
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleBatchUpdate = async (batchId: string, data: Partial<MaterialBatch>) => {
+    try {
+      await materialsApi.updateBatch(batchId, data);
+      toast({
+        title: 'Sucesso',
+        description: 'Lote atualizado com sucesso',
+      });
+      if (selectedMaterial && detailsDialogOpen) {
+        loadMaterialBatches(selectedMaterial.id);
+      }
+      if (editingMaterial) {
+        loadMaterialBatches(editingMaterial.id);
+      }
+      loadMaterials();
+      loadLowStockMaterials();
+    } catch (error: any) {
+      console.error('Error updating batch:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao atualizar lote',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleBatchCreate = async (data: Omit<MaterialBatch, 'id' | 'createdAt' | 'updatedAt' | 'totalCost'>) => {
+    try {
+      await materialsApi.createBatch(data);
+      toast({
+        title: 'Sucesso',
+        description: 'Lote criado com sucesso',
+      });
+      if (selectedMaterial && detailsDialogOpen) {
+        loadMaterialBatches(selectedMaterial.id);
+      }
+      if (editingMaterial) {
+        loadMaterialBatches(editingMaterial.id);
+      }
+      loadMaterials();
+      loadLowStockMaterials();
+    } catch (error: any) {
+      console.error('Error creating batch:', error);
+      toast({
+        title: 'Erro',
+        description: 'Erro ao criar lote',
         variant: 'destructive',
       });
     }
@@ -384,8 +437,12 @@ export function MaterialsTab() {
             </DialogHeader>
             <MaterialForm
               material={editingMaterial}
+              materialBatches={editingMaterial ? materialBatches : []}
               onSave={handleMaterialSave}
               onCancel={() => setDialogOpen(false)}
+              onBatchUpdate={handleBatchUpdate}
+              onBatchDelete={handleBatchDelete}
+              onBatchCreate={handleBatchCreate}
             />
           </DialogContent>
         </Dialog>
@@ -507,6 +564,7 @@ export function MaterialsTab() {
                               variant="outline"
                               onClick={() => {
                                 setEditingMaterial(material);
+                                loadMaterialBatches(material.id);
                                 setDialogOpen(true);
                               }}
                               aria-label={`Editar material ${material.name}`}
@@ -577,6 +635,7 @@ export function MaterialsTab() {
                           variant="outline"
                           onClick={() => {
                             setEditingMaterial(material);
+                            loadMaterialBatches(material.id);
                             setDialogOpen(true);
                           }}
                           title="Editar material"
