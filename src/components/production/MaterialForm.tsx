@@ -105,14 +105,17 @@ export function MaterialForm({
 
   const handleCreateBatch = () => {
     if (newBatch.qty && newBatch.unitCost && onBatchCreate) {
-      onBatchCreate({
+      const batchData = {
         qty: parseFloat(newBatch.qty),
         unit: formData.baseUnit,
         unitCost: parseFloat(newBatch.unitCost),
         supplier: newBatch.supplier || null,
         lotCode: newBatch.lotCode || null,
         receivedAt: new Date(),
-        status: newBatch.status,
+        // Removed status to prevent inclusion in request
+      };
+      onBatchCreate({
+        ...batchData,
         materialId: material?.id || '',
       });
       setNewBatch({
@@ -120,7 +123,6 @@ export function MaterialForm({
         unitCost: '',
         supplier: '',
         lotCode: '',
-        status: BatchStatus.available,
       });
     }
   };

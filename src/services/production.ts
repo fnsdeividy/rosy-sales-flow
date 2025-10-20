@@ -136,8 +136,10 @@ export const materialsApi = {
   getMaterialBatches: (materialId: string) =>
     apiService.get<MaterialBatch[]>(`/api/v1/production/batches/material/${materialId}`),
   getBatch: (id: string) => apiService.get<MaterialBatch>(`/api/v1/production/batches/${id}`),
-  createBatch: (data: Omit<MaterialBatch, 'id' | 'createdAt' | 'updatedAt' | 'totalCost'>) =>
-    apiService.post<MaterialBatch>('/api/v1/production/batches', data),
+  createBatch: (data: Omit<MaterialBatch, 'id' | 'createdAt' | 'updatedAt' | 'totalCost'>) => {
+    const { status, ...dataWithoutStatus } = data;  // Remove status if it exists
+    return apiService.post<MaterialBatch>('/api/v1/production/batches', dataWithoutStatus);
+  },
   updateBatch: (id: string, data: Partial<MaterialBatch>) =>
     apiService.put<MaterialBatch>(`/api/v1/production/batches/${id}`, data),
   deleteBatch: (id: string) => apiService.delete(`/api/v1/production/batches/${id}`),
