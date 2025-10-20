@@ -213,6 +213,10 @@ export function MaterialsTab() {
 
   const handleBatchSave = async (data: any) => {
     try {
+      // Remove 'status' from data to prevent it from being sent
+      if (data.status) {
+        delete data.status;  // Ensure 'status' is not included in the request
+      }
       await materialsApi.createBatch({
         ...data,
         materialId: selectedMaterial!.id,
