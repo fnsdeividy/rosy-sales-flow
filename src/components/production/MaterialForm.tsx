@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Trash2, Plus, Edit } from 'lucide-react';
 import { Material, Unit, BatchStatus, MaterialBatch } from '@/services/production';
+import { useUnits } from '@/hooks/use-units';
 import { safeToFixed } from '@/lib/number-utils';
 
 interface MaterialFormProps {
@@ -29,9 +30,11 @@ export function MaterialForm({
   onBatchDelete,
   onBatchCreate
 }: MaterialFormProps) {
+  const { activeUnits } = useUnits();
+
   const [formData, setFormData] = useState({
     name: '',
-    baseUnit: Unit.kg,
+    baseUnit: '',
     densityGPerMl: '',
     sku: '',
     minStock: '0',
@@ -51,6 +54,14 @@ export function MaterialForm({
     lotCode: '',
     status: BatchStatus.available,
   });
+
+  // Definir unidade padrão quando unidades carregarem
+  useEffect(() => {
+    if (activeUnits.length > 0 && !formData.baseUnit) {
+      const defaultUnit = activeUnits.find(u => u.code === 'kg') || activeUnits[0];
+      setFormData(prev => ({ ...prev, baseUnit: defaultUnit.code }));
+    }
+  }, [activeUnits]);
 
   useEffect(() => {
     if (material) {
@@ -75,7 +86,7 @@ export function MaterialForm({
 
     const materialData = {
       name: formData.name,
-      baseUnit: formData.baseUnit,
+      baseUnit: formData.baseUnit as Unit,
       densityGPerMl: formData.densityGPerMl ? parseFloat(formData.densityGPerMl) : null,
       sku: formData.sku || null,
       minStock: parseFloat(formData.minStock),
@@ -164,11 +175,17 @@ export function MaterialForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={Unit.g}>Gramas (g)</SelectItem>
-              <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-              <SelectItem value={Unit.ml}>Mililitros (ml)</SelectItem>
-              <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-              <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+              {activeUnits.length === 0 ? (
+                <SelectItem value="" disabled>
+                  Nenhuma unidade disponível
+                </SelectItem>
+              ) : (
+                activeUnits.map((unit) => (
+                  <SelectItem key={unit.id} value={unit.code}>
+                    {unit.name} ({unit.code})
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>

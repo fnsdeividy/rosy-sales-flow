@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Material, Unit } from '@/services/production';
+import { useUnits } from '@/hooks/use-units';
 import { safeToFixed } from '@/lib/number-utils';
 
 interface MaterialBatchFormProps {
@@ -74,11 +75,17 @@ export function MaterialBatchForm({ material, onSave, onCancel }: MaterialBatchF
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={Unit.g}>Gramas (g)</SelectItem>
-              <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-              <SelectItem value={Unit.ml}>Mililitros (ml)</SelectItem>
-              <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-              <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+              {activeUnits.length === 0 ? (
+                <SelectItem value="" disabled>
+                  Nenhuma unidade disponível
+                </SelectItem>
+              ) : (
+                activeUnits.map((unit) => (
+                  <SelectItem key={unit.id} value={unit.code}>
+                    {unit.name} ({unit.code})
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>

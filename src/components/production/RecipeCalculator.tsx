@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Calculator, TrendingUp, DollarSign } from 'lucide-react';
 import { useProducts } from '@/hooks/use-products';
+import { useUnits } from '@/hooks/use-units';
 import { materialsApi, Material, Unit } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
 import { safeToFixed } from '@/lib/number-utils';
@@ -29,7 +30,7 @@ interface RecipeCalculation {
   totalCost: number;
   unitCost: number;
   outputQuantity: number;
-  outputUnit: Unit;
+  outputUnit: string;
   overheadCost: number;
   packagingCost: number;
   finalUnitCost: number;
@@ -40,7 +41,7 @@ interface RecipeCalculation {
 export function RecipeCalculator() {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [outputQuantity, setOutputQuantity] = useState('1');
-  const [outputUnit, setOutputUnit] = useState<Unit>(Unit.L);
+  const [outputUnit, setOutputUnit] = useState<string>('');
   const [overheadCost, setOverheadCost] = useState('2.50');
   const [packagingCost, setPackagingCost] = useState('0.15');
   const [profitMargin, setProfitMargin] = useState('30');
@@ -50,9 +51,18 @@ export function RecipeCalculator() {
   const [loading, setLoading] = useState(false);
 
   const { products } = useProducts();
+  const { activeUnits } = useUnits();
   const { toast } = useToast();
 
   const validProducts = filterValidUUIDs(products);
+
+  // Definir unidade padrão quando unidades carregarem
+  useEffect(() => {
+    if (activeUnits.length > 0 && !outputUnit) {
+      const defaultUnit = activeUnits.find(u => u.code === 'L') || activeUnits[0];
+      setOutputUnit(defaultUnit.code);
+    }
+  }, [activeUnits]);
 
   useEffect(() => {
     loadMaterials();
@@ -221,14 +231,22 @@ export function RecipeCalculator() {
 
             <div className="space-y-2">
               <Label>Unidade</Label>
-              <Select value={outputUnit} onValueChange={(value: Unit) => setOutputUnit(value)}>
+              <Select value={outputUnit} onValueChange={(value: string) => setOutputUnit(value)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-                  <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-                  <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+                  {activeUnits.length === 0 ? (
+                    <SelectItem value="" disabled>
+                      Nenhuma unidade disponível
+                    </SelectItem>
+                  ) : (
+                    activeUnits.map((unit) => (
+                      <SelectItem key={unit.id} value={unit.code}>
+                        {unit.name} ({unit.code})
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>

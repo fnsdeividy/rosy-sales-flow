@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { ProductBom, Unit } from '@/services/production';
 import { useProducts } from '@/hooks/use-products';
+import { useUnits } from '@/hooks/use-units';
 import { filterValidUUIDs } from '@/lib/uuid-utils';
 
 interface ProductBomFormProps {
@@ -16,16 +17,26 @@ interface ProductBomFormProps {
 }
 
 export function ProductBomForm({ materialId, bomItem, onSave, onCancel }: ProductBomFormProps) {
+  const { activeUnits } = useUnits();
+  
   const [formData, setFormData] = useState({
     productId: '',
     qty: '',
-    unit: Unit.kg,
+    unit: '',
     wastePercent: '0',
     notes: '',
   });
 
   const { products } = useProducts();
   const validProducts = filterValidUUIDs(products);
+
+  // Definir unidade padrão quando unidades carregarem
+  useEffect(() => {
+    if (activeUnits.length > 0 && !formData.unit) {
+      const defaultUnit = activeUnits.find(u => u.code === 'kg') || activeUnits[0];
+      setFormData(prev => ({ ...prev, unit: defaultUnit.code }));
+    }
+  }, [activeUnits]);
 
   useEffect(() => {
     if (bomItem) {
@@ -46,7 +57,7 @@ export function ProductBomForm({ materialId, bomItem, onSave, onCancel }: Produc
       productId: formData.productId,
       materialId,
       qty: parseFloat(formData.qty),
-      unit: formData.unit,
+      unit: formData.unit as Unit,
       wastePercent: parseFloat(formData.wastePercent),
       notes: formData.notes || null,
     };

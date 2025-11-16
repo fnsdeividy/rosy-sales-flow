@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus, Trash2 } from 'lucide-react';
 import { useProducts } from '@/hooks/use-products';
+import { useUnits } from '@/hooks/use-units';
 import { materialsApi, Material } from '@/services/production';
 import { Unit } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
@@ -24,15 +25,25 @@ interface RecipeFormProps {
 }
 
 export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
+  const { activeUnits } = useUnits();
+  
   const [formData, setFormData] = useState({
     productId: '',
     name: '',
     description: '',
     outputQty: '',
-    outputUnit: Unit.L,
+    outputUnit: '',
   });
 
   const [recipeItems, setRecipeItems] = useState<RecipeItem[]>([]);
+
+  // Definir unidade padrão quando unidades carregarem
+  useEffect(() => {
+    if (activeUnits.length > 0 && !formData.outputUnit) {
+      const defaultUnit = activeUnits.find(u => u.code === 'L') || activeUnits[0];
+      setFormData(prev => ({ ...prev, outputUnit: defaultUnit.code }));
+    }
+  }, [activeUnits]);
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -65,11 +76,12 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
   };
 
   const addRecipeItem = () => {
+    const defaultUnit = activeUnits.find(u => u.code === 'g') || activeUnits[0];
     setRecipeItems(prev => [...prev, {
       materialId: '',
       materialName: '',
       qty: 0,
-      unit: Unit.g,
+      unit: (defaultUnit?.code || 'g') as Unit,
     }]);
   };
 
@@ -82,7 +94,7 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
         if (field === 'materialId') {
           const material = materials.find(m => m.id === value);
           updatedItem.materialName = material?.name || '';
-          updatedItem.unit = material?.baseUnit || Unit.g;
+          updatedItem.unit = (material?.baseUnit || activeUnits.find(u => u.code === 'g')?.code || 'g') as Unit;
 
           // Verificar se o material já foi selecionado em outro item
           const isDuplicate = prev.some((otherItem, otherIndex) =>
@@ -318,17 +330,23 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
               <Label htmlFor="outputUnit">Unidade de Saída</Label>
               <Select
                 value={formData.outputUnit}
-                onValueChange={(value: Unit) => handleFormChange('outputUnit', value)}
+                onValueChange={(value: string) => handleFormChange('outputUnit', value)}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-                  <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-                  <SelectItem value={Unit.g}>Gramas (g)</SelectItem>
-                  <SelectItem value={Unit.ml}>Mililitros (ml)</SelectItem>
-                  <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+                  {activeUnits.length === 0 ? (
+                    <SelectItem value="" disabled>
+                      Nenhuma unidade disponível
+                    </SelectItem>
+                  ) : (
+                    activeUnits.map((unit) => (
+                      <SelectItem key={unit.id} value={unit.code}>
+                        {unit.name} ({unit.code})
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -405,17 +423,23 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                   <Label>Unidade</Label>
                   <Select
                     value={item.unit}
-                    onValueChange={(value: Unit) => updateRecipeItem(index, 'unit', value)}
+                    onValueChange={(value: string) => updateRecipeItem(index, 'unit', value as Unit)}
                   >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={Unit.g}>Gramas (g)</SelectItem>
-                      <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-                      <SelectItem value={Unit.ml}>Mililitros (ml)</SelectItem>
-                      <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-                      <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+                      {activeUnits.length === 0 ? (
+                        <SelectItem value="" disabled>
+                          Nenhuma unidade disponível
+                        </SelectItem>
+                      ) : (
+                        activeUnits.map((unit) => (
+                          <SelectItem key={unit.id} value={unit.code}>
+                            {unit.name} ({unit.code})
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                 </div>

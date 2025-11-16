@@ -10,6 +10,7 @@ import { ProductionCostCalculator } from './ProductionCostCalculator';
 import { Calculator, Zap } from 'lucide-react';
 import { Unit, CostingMethod } from '@/services/production';
 import { useProducts } from '@/hooks/use-products';
+import { useUnits } from '@/hooks/use-units';
 import { filterValidUUIDs } from '@/lib/uuid-utils';
 
 interface ProductionOrderFormProps {
@@ -21,7 +22,7 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
   const [formData, setFormData] = useState({
     productId: '',
     plannedOutputQty: '',
-    plannedUnit: Unit.L,
+    plannedUnit: '',
     costingMethodSnapshot: CostingMethod.fifo,
     overheadPercent: '15.00',
     packagingCostPerOutputUnit: '0.05',
@@ -35,7 +36,16 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
   } | null>(null);
 
   const { products } = useProducts();
+  const { activeUnits } = useUnits();
   const validProducts = filterValidUUIDs(products);
+
+  // Definir unidade padrão quando unidades carregarem
+  useEffect(() => {
+    if (activeUnits.length > 0 && !formData.plannedUnit) {
+      const defaultUnit = activeUnits.find(u => u.code === 'L') || activeUnits[0];
+      setFormData(prev => ({ ...prev, plannedUnit: defaultUnit.code }));
+    }
+  }, [activeUnits]);
 
   // Limpar seleção se o produto selecionado não for válido
   useEffect(() => {
@@ -63,7 +73,7 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
     const data = {
       productId: formData.productId,
       plannedOutputQty: parseFloat(formData.plannedOutputQty),
-      plannedUnit: formData.plannedUnit,
+      plannedUnit: formData.plannedUnit as Unit,
       costingMethodSnapshot: formData.costingMethodSnapshot,
       overheadPercent: finalOverheadCost,
       packagingCostPerOutputUnit: finalPackagingCost,
@@ -167,9 +177,17 @@ export function ProductionOrderForm({ onSave, onCancel }: ProductionOrderFormPro
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-              <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-              <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+              {activeUnits.length === 0 ? (
+                <SelectItem value="" disabled>
+                  Nenhuma unidade disponível
+                </SelectItem>
+              ) : (
+                activeUnits.map((unit) => (
+                  <SelectItem key={unit.id} value={unit.code}>
+                    {unit.name} ({unit.code})
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>

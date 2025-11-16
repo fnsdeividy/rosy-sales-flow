@@ -11,6 +11,7 @@ import { ProductionOrdersTab } from '@/components/production/ProductionOrdersTab
 import { ReportsTab } from '@/components/production/ReportsTab';
 import { RecipeCalculator } from '@/components/production/RecipeCalculator';
 import { FinancialTab } from '@/components/production/FinancialTab';
+import { UnitsTab } from '@/components/production/UnitsTab';
 import { productionOrdersApi, ProductionMetrics } from '@/services/production';
 import { useToast } from '@/hooks/use-toast';
 import { safeToFixed } from '@/lib/number-utils';
@@ -102,11 +103,12 @@ export default function Producao() {
 
       {/* Main Tabs */}
       <Tabs defaultValue="calculator" className="space-y-4" data-testid="production-tabs">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="calculator">Calculadora</TabsTrigger>
           <TabsTrigger value="materials">Matérias-Primas</TabsTrigger>
           <TabsTrigger value="recipes">Receitas</TabsTrigger>
           <TabsTrigger value="orders">Ordens</TabsTrigger>
+          <TabsTrigger value="units">Unidades</TabsTrigger>
         </TabsList>
 
         <TabsContent value="calculator" className="space-y-4">
@@ -123,6 +125,10 @@ export default function Producao() {
 
         <TabsContent value="orders" className="space-y-4">
           <ProductionOrdersTab onOrderUpdate={loadMetrics} />
+        </TabsContent>
+
+        <TabsContent value="units" className="space-y-4">
+          <UnitsTab />
         </TabsContent>
 
         <TabsContent value="financial" className="space-y-4">

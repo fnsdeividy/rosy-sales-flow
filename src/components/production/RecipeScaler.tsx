@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Unit } from '@/services/production';
 import { useProducts } from '@/hooks/use-products';
+import { useUnits } from '@/hooks/use-units';
 import { filterValidUUIDs } from '@/lib/uuid-utils';
 import { safeToFixed } from '@/lib/number-utils';
 
@@ -17,11 +18,20 @@ interface RecipeScalerProps {
 export function RecipeScaler({ onClose }: RecipeScalerProps) {
   const [selectedProduct, setSelectedProduct] = useState('');
   const [targetQty, setTargetQty] = useState('');
-  const [targetUnit, setTargetUnit] = useState<Unit>(Unit.L);
+  const [targetUnit, setTargetUnit] = useState<string>('');
   const [scaledRecipe, setScaledRecipe] = useState<any>(null);
 
   const { products } = useProducts();
+  const { activeUnits } = useUnits();
   const validProducts = filterValidUUIDs(products);
+
+  // Definir unidade padrão quando unidades carregarem
+  useEffect(() => {
+    if (activeUnits.length > 0 && !targetUnit) {
+      const defaultUnit = activeUnits.find(u => u.code === 'L') || activeUnits[0];
+      setTargetUnit(defaultUnit.code);
+    }
+  }, [activeUnits, targetUnit]);
 
   // Limpar seleção se o produto selecionado não for válido
   useEffect(() => {
@@ -40,7 +50,7 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
     setScaledRecipe({
       productId: selectedProduct,
       targetOutputQty: parseFloat(targetQty),
-      targetUnit,
+      targetUnit: targetUnit as Unit,
       scalingFactor: 2.5,
       ingredients: [
         {
@@ -103,14 +113,22 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
 
         <div className="space-y-2">
           <Label htmlFor="targetUnit">Unidade</Label>
-          <Select value={targetUnit} onValueChange={(value: Unit) => setTargetUnit(value)}>
+          <Select value={targetUnit} onValueChange={(value: string) => setTargetUnit(value)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={Unit.L}>Litros (L)</SelectItem>
-              <SelectItem value={Unit.kg}>Quilogramas (kg)</SelectItem>
-              <SelectItem value={Unit.un}>Unidades (un)</SelectItem>
+              {activeUnits.length === 0 ? (
+                <SelectItem value="" disabled>
+                  Nenhuma unidade disponível
+                </SelectItem>
+              ) : (
+                activeUnits.map((unit) => (
+                  <SelectItem key={unit.id} value={unit.code}>
+                    {unit.name} ({unit.code})
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </div>
