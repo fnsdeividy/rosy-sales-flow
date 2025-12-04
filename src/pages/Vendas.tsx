@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { safeToFixed } from "@/lib/number-utils";
 import {
   Select,
@@ -11,8 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Search, ShoppingCart, Edit, Trash2, Loader2, Eye } from "lucide-react";
+import { Plus, Search, ShoppingCart, Edit, Trash2, Loader2, Eye, X } from "lucide-react";
 import { useSales } from "@/hooks/use-sales";
+import { useCustomers } from "@/hooks/use-customers";
 import { Sale, CreateSaleRequest, UpdateSaleRequest } from "@/services/sales.service";
 import { SaleModal } from "@/components/sales/SaleModal";
 import { ViewSaleModal } from "@/components/sales/ViewSaleModal";
@@ -20,6 +22,7 @@ import { ConfirmationModal } from "@/components/ui/confirmation-modal";
 
 export function Vendas() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSale, setEditingSale] = useState<Sale | null>(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState<{
@@ -27,6 +30,8 @@ export function Vendas() {
     saleId: string | null;
   }>({ isOpen: false, saleId: null });
   const [viewSaleId, setViewSaleId] = useState<string | null>(null);
+  
+  const { customers } = useCustomers(1, 100, { isActive: true });
 
   const {
     sales,
@@ -48,11 +53,26 @@ export function Vendas() {
     isDeleting
   } = useSales();
 
-  // Filtrar vendas baseado no termo de busca
-  const filteredSales = sales.filter((sale: Sale) =>
-    sale.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    sale.id.includes(searchTerm)
-  );
+  // Filtrar vendas baseado no termo de busca e cliente selecionado
+  const filteredSales = sales.filter((sale: Sale) => {
+    const matchesSearch = sale.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      sale.id.includes(searchTerm);
+    
+    if (selectedCustomerId) {
+      const selectedCustomer = customers.find(c => c.id === selectedCustomerId);
+      if (selectedCustomer) {
+        const customerFullName = `${selectedCustomer.firstName} ${selectedCustomer.lastName}`.toLowerCase().trim();
+        const saleCustomerName = sale.customerName.toLowerCase().trim();
+        // Comparar nomes completos ou apenas primeiro nome
+        const matchesCustomer = saleCustomerName === customerFullName ||
+          saleCustomerName.includes(selectedCustomer.firstName.toLowerCase()) ||
+          saleCustomerName.includes(selectedCustomer.lastName.toLowerCase());
+        return matchesSearch && matchesCustomer;
+      }
+    }
+    
+    return matchesSearch;
+  });
 
   const handleDeleteSale = (id: string) => {
     setDeleteConfirmation({ isOpen: true, saleId: id });
@@ -244,9 +264,33 @@ export function Vendas() {
                 />
               </div>
             </div>
-            <Button variant="outline">
-              Filtros Avançados
-            </Button>
+            <div className="w-64">
+              <Select
+                value={selectedCustomerId || "all"}
+                onValueChange={(value) => setSelectedCustomerId(value === "all" ? null : value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Filtrar por cliente" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os clientes</SelectItem>
+                  {customers.map((customer) => (
+                    <SelectItem key={customer.id} value={customer.id}>
+                      {customer.firstName} {customer.lastName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {selectedCustomerId && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedCustomerId(null)}
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

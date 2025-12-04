@@ -29,9 +29,21 @@ import {
 import { useProducts } from "@/hooks/use-products";
 import { useSales } from "@/hooks/use-sales";
 import { useCashFlow } from "@/hooks/use-cashflow";
+import { useCustomers, useCustomerMutations, useCustomerSearch } from "@/hooks/use-customers";
+import { useStores } from "@/hooks/use-stores";
 import { Product } from "@/services/products.service";
 import { CreateSaleRequest } from "@/services/sales.service";
 import { CreateTransactionRequest } from "@/services/cashflow.service";
+import { Customer } from "@/services/customers.service";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -63,7 +75,18 @@ export default function CaixaRegistradora() {
   const [discount, setDiscount] = useState(0);
   const [cashReceived, setCashReceived] = useState(0);
   const [customerName, setCustomerName] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [customerSearchTerm, setCustomerSearchTerm] = useState("");
+  const [isCustomerDialogOpen, setIsCustomerDialogOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  
+  // Novo cliente form
+  const [newCustomer, setNewCustomer] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  });
 
   // Estados para operações de caixa - com persistência localStorage
   const [cashRegisterStatus, setCashRegisterStatus] = useState<'open' | 'closed'>(() => {
@@ -88,6 +111,10 @@ export default function CaixaRegistradora() {
   const { products, isLoading: productsLoading } = useProducts();
   const { createSale, isCreating, sales } = useSales();
   const { createTransaction, transactions, refetch } = useCashFlow();
+  const { customers } = useCustomers(1, 100, { isActive: true });
+  const { stores } = useStores({ isActive: true });
+  const { searchResults, isSearching, searchByName, clearSearch } = useCustomerSearch();
+  const customerMutations = useCustomerMutations();
 
 
 
@@ -106,9 +133,28 @@ export default function CaixaRegistradora() {
   const total = subtotal - discountAmount;
   const change = cashReceived - total;
 
+  // Verificar se cliente é uma loja
+  const isCustomerStore = (customer: Customer | null): boolean => {
+    if (!customer) return false;
+    const customerName = `${customer.firstName} ${customer.lastName}`.toLowerCase();
+    return stores.some(store => 
+      store.name.toLowerCase() === customerName ||
+      customer.email?.toLowerCase() === store.email?.toLowerCase()
+    );
+  };
+
+  // Obter preço do produto (preço de venda ou custo se for loja)
+  const getProductPrice = (product: Product): number => {
+    const isStore = isCustomerStore(selectedCustomer);
+    if (isStore && product.costPrice && product.costPrice > 0) {
+      return product.costPrice;
+    }
+    return product.price || 0;
+  };
+
   // Adicionar produto ao carrinho
   const addToCart = (product: Product) => {
-    // Verificar se o produto está ativo e tem preço de venda
+    // Verificar se o produto está ativo
     if (!product.isActive) {
       toast({
         title: "Produto indisponível",
@@ -118,7 +164,9 @@ export default function CaixaRegistradora() {
       return;
     }
 
-    if (!product.price || product.price <= 0) {
+    const price = getProductPrice(product);
+
+    if (!price || price <= 0) {
       toast({
         title: "Produto sem preço",
         description: "Este produto não possui preço de venda definido.",
@@ -135,8 +183,8 @@ export default function CaixaRegistradora() {
       const newItem: CartItem = {
         product,
         quantity: 1,
-        unitPrice: product.price,
-        total: product.price
+        unitPrice: price,
+        total: price
       };
       setCart([...cart, newItem]);
     }
@@ -151,14 +199,72 @@ export default function CaixaRegistradora() {
 
     setCart(cart.map(item => {
       if (item.product.id === productId) {
+        const price = getProductPrice(item.product);
         return {
           ...item,
           quantity,
-          total: item.unitPrice * quantity
+          unitPrice: price,
+          total: price * quantity
         };
       }
       return item;
     }));
+  };
+
+  // Atualizar preços quando cliente mudar
+  useEffect(() => {
+    if (selectedCustomer && cart.length > 0) {
+      setCart(prevCart => prevCart.map(item => {
+        const price = getProductPrice(item.product);
+        return {
+          ...item,
+          unitPrice: price,
+          total: price * item.quantity
+        };
+      }));
+      setCustomerName(`${selectedCustomer.firstName} ${selectedCustomer.lastName}`);
+    } else if (!selectedCustomer) {
+      setCustomerName("");
+    }
+  }, [selectedCustomer]);
+
+  // Buscar clientes
+  useEffect(() => {
+    if (customerSearchTerm.trim()) {
+      searchByName(customerSearchTerm);
+    } else {
+      clearSearch();
+    }
+  }, [customerSearchTerm]);
+
+  // Selecionar cliente
+  const handleSelectCustomer = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setCustomerSearchTerm("");
+    clearSearch();
+  };
+
+  // Criar novo cliente
+  const handleCreateCustomer = () => {
+    if (!newCustomer.firstName.trim() || !newCustomer.lastName.trim()) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Nome e sobrenome são obrigatórios.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    customerMutations.createCustomer(newCustomer, {
+      onSuccess: (response) => {
+        if (response?.data) {
+          setSelectedCustomer(response.data);
+          setCustomerSearchTerm("");
+          setNewCustomer({ firstName: "", lastName: "", email: "", phone: "" });
+          setIsCustomerDialogOpen(false);
+        }
+      }
+    });
   };
 
   // Remover do carrinho
@@ -426,7 +532,12 @@ export default function CaixaRegistradora() {
 
     try {
       const saleData: CreateSaleRequest = {
-        customerName: customerName || "Cliente Avulso",
+        customerId: selectedCustomer?.id,
+        customerName: selectedCustomer 
+          ? `${selectedCustomer.firstName} ${selectedCustomer.lastName}`
+          : customerName || "Cliente Avulso",
+        customerEmail: selectedCustomer?.email,
+        customerPhone: selectedCustomer?.phone,
         items: cart.map(item => ({
           productId: item.product.id,
           productName: item.product.name,
@@ -437,7 +548,9 @@ export default function CaixaRegistradora() {
         paymentMethod: selectedPaymentMethod,
         status: 'completed',
         total: total,
-        notes: discount > 0 ? `Desconto aplicado: ${discount}%` : undefined
+        notes: discount > 0 
+          ? `Desconto aplicado: ${discount}%${isCustomerStore(selectedCustomer) ? ' | Venda para loja (preço de custo)' : ''}`
+          : isCustomerStore(selectedCustomer) ? 'Venda para loja (preço de custo)' : undefined
       };
 
       const sale = await createSale(saleData);
@@ -719,12 +832,125 @@ export default function CaixaRegistradora() {
             {/* Cliente */}
             <div>
               <label className="text-sm font-medium text-gray-700">Cliente</label>
+              <div className="mt-1 space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Nome do cliente (opcional)"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="mt-1"
-              />
+                    placeholder="Buscar cliente..."
+                    value={customerSearchTerm}
+                    onChange={(e) => setCustomerSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                {customerSearchTerm && searchResults.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {searchResults.map((customer) => (
+                      <div
+                        key={customer.id}
+                        className="p-2 hover:bg-gray-100 cursor-pointer border-b border-gray-100 last:border-b-0"
+                        onClick={() => handleSelectCustomer(customer)}
+                      >
+                        <div className="font-medium text-sm">
+                          {customer.firstName} {customer.lastName}
+                        </div>
+                        {customer.email && (
+                          <div className="text-xs text-gray-500">{customer.email}</div>
+                        )}
+                        {customer.phone && (
+                          <div className="text-xs text-gray-500">{customer.phone}</div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {selectedCustomer && (
+                  <div className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded-md">
+                    <div>
+                      <div className="font-medium text-sm text-green-800">
+                        {selectedCustomer.firstName} {selectedCustomer.lastName}
+                        {isCustomerStore(selectedCustomer) && (
+                          <Badge className="ml-2 bg-blue-500">Loja</Badge>
+                        )}
+                      </div>
+                      {selectedCustomer.email && (
+                        <div className="text-xs text-green-600">{selectedCustomer.email}</div>
+                      )}
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setSelectedCustomer(null);
+                        setCustomerName("");
+                      }}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+                <Dialog open={isCustomerDialogOpen} onOpenChange={setIsCustomerDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <Plus className="w-4 h-4 mr-1" />
+                      Criar Novo Cliente
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Criar Novo Cliente</DialogTitle>
+                      <DialogDescription>
+                        Preencha os dados do novo cliente
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="firstName">Nome *</Label>
+                        <Input
+                          id="firstName"
+                          value={newCustomer.firstName}
+                          onChange={(e) => setNewCustomer({ ...newCustomer, firstName: e.target.value })}
+                          placeholder="Nome"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="lastName">Sobrenome *</Label>
+                        <Input
+                          id="lastName"
+                          value={newCustomer.lastName}
+                          onChange={(e) => setNewCustomer({ ...newCustomer, lastName: e.target.value })}
+                          placeholder="Sobrenome"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={newCustomer.email}
+                          onChange={(e) => setNewCustomer({ ...newCustomer, email: e.target.value })}
+                          placeholder="email@exemplo.com"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="phone">Telefone</Label>
+                        <Input
+                          id="phone"
+                          value={newCustomer.phone}
+                          onChange={(e) => setNewCustomer({ ...newCustomer, phone: e.target.value })}
+                          placeholder="(11) 99999-9999"
+                        />
+                      </div>
+                      <Button
+                        onClick={handleCreateCustomer}
+                        disabled={customerMutations.isCreating}
+                        className="w-full"
+                      >
+                        {customerMutations.isCreating ? "Criando..." : "Criar Cliente"}
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
 
             {/* Desconto */}
