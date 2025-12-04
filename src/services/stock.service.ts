@@ -10,6 +10,8 @@ export interface StockItem {
   maxQuantity?: number;
   location?: string;
   status?: string;
+  unitCost?: number;
+  totalCost?: number;
   createdAt: Date;
   updatedAt: Date;
   product?: {

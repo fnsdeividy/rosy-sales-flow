@@ -46,6 +46,7 @@ export default function Estoque() {
   const totalProducts = stockItems.length;
   const lowStockCount = lowStockItems.length;
   const totalValue = stockItems.reduce((sum, item) => sum + (item.quantity * (item.product?.price || 0)), 0);
+  const totalCost = stockItems.reduce((sum, item) => sum + (item.totalCost || 0), 0);
 
   const handleCreateStock = () => {
     setEditingStock(null);
@@ -154,7 +155,7 @@ export default function Estoque() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
@@ -195,7 +196,22 @@ export default function Estoque() {
           <CardContent>
             <div className="text-2xl font-bold">R$ {totalValue.toFixed(2)}</div>
             <p className="text-xs text-muted-foreground">
-              valor total investido
+              valor de venda total
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Custo Total do Estoque
+            </CardTitle>
+            <TrendingUp className="h-4 w-4 text-blue-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">R$ {totalCost.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">
+              custo total (produção + embalagens)
             </p>
           </CardContent>
         </Card>
@@ -244,6 +260,24 @@ export default function Estoque() {
                             value={percentage}
                             className="h-2"
                           />
+                        )}
+                        {(item.unitCost !== undefined || item.totalCost !== undefined) && (
+                          <div className="flex justify-between text-sm pt-2 border-t">
+                            <div>
+                              {item.unitCost !== undefined && (
+                                <span className="text-muted-foreground">
+                                  Custo unitário: <span className="font-medium text-blue-600">R$ {item.unitCost.toFixed(4)}</span>
+                                </span>
+                              )}
+                            </div>
+                            <div>
+                              {item.totalCost !== undefined && (
+                                <span className="text-muted-foreground">
+                                  Custo total: <span className="font-medium text-blue-600">R$ {item.totalCost.toFixed(2)}</span>
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         )}
                       </div>
 
