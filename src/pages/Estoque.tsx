@@ -47,6 +47,26 @@ export default function Estoque() {
   const lowStockCount = lowStockItems.length;
   const totalValue = stockItems.reduce((sum, item) => sum + (item.quantity * (item.product?.price || 0)), 0);
   const totalCost = stockItems.reduce((sum, item) => sum + (item.totalCost || 0), 0);
+  
+  // Calcular breakdown de custos total (multiplicando custo unitário por quantidade em estoque)
+  const totalMaterialCost = stockItems.reduce((sum, item) => {
+    if (item.costBreakdown?.unitMaterialCost !== undefined) {
+      return sum + (item.quantity * item.costBreakdown.unitMaterialCost);
+    }
+    return sum;
+  }, 0);
+  const totalPackagingCost = stockItems.reduce((sum, item) => {
+    if (item.costBreakdown?.unitPackagingCost !== undefined) {
+      return sum + (item.quantity * item.costBreakdown.unitPackagingCost);
+    }
+    return sum;
+  }, 0);
+  const totalOverheadCost = stockItems.reduce((sum, item) => {
+    if (item.costBreakdown?.unitOverheadCost !== undefined) {
+      return sum + (item.quantity * item.costBreakdown.unitOverheadCost);
+    }
+    return sum;
+  }, 0);
 
   const handleCreateStock = () => {
     setEditingStock(null);
@@ -213,6 +233,22 @@ export default function Estoque() {
             <p className="text-xs text-muted-foreground">
               custo total (produção + embalagens)
             </p>
+            {(totalMaterialCost > 0 || totalPackagingCost > 0 || totalOverheadCost > 0) && (
+              <div className="mt-2 pt-2 border-t space-y-1">
+                <div className="flex justify-between text-xs">
+                  <span className="text-gray-600">Materiais:</span>
+                  <span className="font-medium">R$ {totalMaterialCost.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="text-gray-600">Embalagens:</span>
+                  <span className="font-medium">R$ {totalPackagingCost.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="text-gray-600">Overhead:</span>
+                  <span className="font-medium">R$ {totalOverheadCost.toFixed(2)}</span>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -262,21 +298,56 @@ export default function Estoque() {
                           />
                         )}
                         {(item.unitCost !== undefined || item.totalCost !== undefined) && (
-                          <div className="flex justify-between text-sm pt-2 border-t">
-                            <div>
-                              {item.unitCost !== undefined && (
-                                <span className="text-muted-foreground">
-                                  Custo unitário: <span className="font-medium text-blue-600">R$ {item.unitCost.toFixed(4)}</span>
-                                </span>
-                              )}
+                          <div className="pt-2 border-t space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <div>
+                                {item.unitCost !== undefined && (
+                                  <span className="text-muted-foreground">
+                                    Custo unitário: <span className="font-medium text-blue-600">R$ {item.unitCost.toFixed(4)}</span>
+                                  </span>
+                                )}
+                              </div>
+                              <div>
+                                {item.totalCost !== undefined && (
+                                  <span className="text-muted-foreground">
+                                    Custo total: <span className="font-medium text-blue-600">R$ {item.totalCost.toFixed(2)}</span>
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                            <div>
-                              {item.totalCost !== undefined && (
-                                <span className="text-muted-foreground">
-                                  Custo total: <span className="font-medium text-blue-600">R$ {item.totalCost.toFixed(2)}</span>
-                                </span>
-                              )}
-                            </div>
+                            {item.costBreakdown && (
+                              <div className="text-xs space-y-1 pt-1 bg-gray-50 p-2 rounded">
+                                <div className="font-medium text-gray-700 mb-1">Breakdown de Custos (por unidade):</div>
+                                {item.costBreakdown.unitMaterialCost !== undefined && (
+                                  <div className="flex justify-between">
+                                    <span className="text-gray-600">Materiais:</span>
+                                    <span className="font-medium">R$ {item.costBreakdown.unitMaterialCost.toFixed(4)}</span>
+                                  </div>
+                                )}
+                                {item.costBreakdown.unitPackagingCost !== undefined && (
+                                  <div className="flex justify-between">
+                                    <span className="text-gray-600">Embalagem:</span>
+                                    <span className="font-medium">R$ {item.costBreakdown.unitPackagingCost.toFixed(4)}</span>
+                                  </div>
+                                )}
+                                {item.costBreakdown.unitOverheadCost !== undefined && (
+                                  <div className="flex justify-between">
+                                    <span className="text-gray-600">Overhead:</span>
+                                    <span className="font-medium">R$ {item.costBreakdown.unitOverheadCost.toFixed(4)}</span>
+                                  </div>
+                                )}
+                                <div className="flex justify-between pt-1 border-t border-gray-200 mt-1">
+                                  <span className="font-medium text-gray-700">Total (unidade):</span>
+                                  <span className="font-bold text-blue-600">R$ {item.unitCost?.toFixed(4) || '0.0000'}</span>
+                                </div>
+                                {item.quantity > 0 && (
+                                  <div className="flex justify-between pt-1 border-t border-gray-200 mt-1">
+                                    <span className="font-medium text-gray-700">Total (estoque):</span>
+                                    <span className="font-bold text-blue-600">R$ {item.totalCost?.toFixed(2) || '0.00'}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
