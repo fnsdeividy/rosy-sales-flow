@@ -25,7 +25,7 @@ export interface UpdateUnitData {
 }
 
 export class UnitsService {
-  private baseEndpoint = '/api/v1/production/units';
+  private baseEndpoint = '/api/v1/production/measurement-units';
 
   getAll = async (): Promise<Unit[]> => {
     if (!apiService) {

@@ -78,6 +78,12 @@ class CashFlowService {
 
   constructor() {
     this.baseEndpoint = '/api/v1/cashflow';
+    
+    // Safety check
+    if (!this.baseEndpoint || this.baseEndpoint === 'undefined') {
+      console.error('❌ CashFlowService: baseEndpoint inválido');
+      throw new Error('CashFlowService: baseEndpoint não foi inicializado corretamente');
+    }
   }
 
   async getTransactions(filters: TransactionsFilters = {}): Promise<ApiResponse<TransactionsResponse>> {
