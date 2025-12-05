@@ -196,7 +196,7 @@ export function UserModal({ isOpen, onClose, onSave, user, isLoading }: UserModa
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Sem loja específica</SelectItem>
-                    {stores.map((store) => (
+                    {stores.filter(store => store.id && store.id.trim() !== '').map((store) => (
                       <SelectItem key={store.id} value={store.id}>
                         {store.name}
                       </SelectItem>

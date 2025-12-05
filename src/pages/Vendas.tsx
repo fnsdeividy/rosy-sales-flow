@@ -274,7 +274,7 @@ export function Vendas() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos os clientes</SelectItem>
-                  {customers.map((customer) => (
+                  {customers.filter(customer => customer.id && customer.id.trim() !== '').map((customer) => (
                     <SelectItem key={customer.id} value={customer.id}>
                       {customer.firstName} {customer.lastName}
                     </SelectItem>

@@ -84,11 +84,11 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
             </SelectTrigger>
             <SelectContent>
               {validProducts.length === 0 ? (
-                <SelectItem value="" disabled>
+                <SelectItem value="no-products" disabled>
                   Nenhum produto disponível
                 </SelectItem>
               ) : (
-                validProducts.map((product) => (
+                validProducts.filter(product => product.id && product.id.trim() !== '').map((product) => (
                   <SelectItem key={product.id} value={product.id}>
                     {product.name}
                   </SelectItem>
@@ -119,11 +119,11 @@ export function RecipeScaler({ onClose }: RecipeScalerProps) {
             </SelectTrigger>
             <SelectContent>
               {activeUnits.length === 0 ? (
-                <SelectItem value="" disabled>
+                <SelectItem value="no-units" disabled>
                   Nenhuma unidade disponível
                 </SelectItem>
               ) : (
-                activeUnits.map((unit) => (
+                activeUnits.filter(unit => unit.code && unit.code.trim() !== '').map((unit) => (
                   <SelectItem key={unit.id} value={unit.code}>
                     {unit.name} ({unit.code})
                   </SelectItem>

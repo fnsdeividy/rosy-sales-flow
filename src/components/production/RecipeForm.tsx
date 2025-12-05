@@ -281,7 +281,7 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                   <SelectValue placeholder="Selecione um produto" />
                 </SelectTrigger>
                 <SelectContent>
-                  {validProducts.map((product) => (
+                  {validProducts.filter(product => product.id && product.id.trim() !== '').map((product) => (
                     <SelectItem key={product.id} value={product.id}>
                       {product.name}
                     </SelectItem>
@@ -337,11 +337,11 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                 </SelectTrigger>
                 <SelectContent>
                   {activeUnits.length === 0 ? (
-                    <SelectItem value="" disabled>
+                    <SelectItem value="no-units" disabled>
                       Nenhuma unidade disponível
                     </SelectItem>
                   ) : (
-                    activeUnits.map((unit) => (
+                    activeUnits.filter(unit => unit.code && unit.code.trim() !== '').map((unit) => (
                       <SelectItem key={unit.id} value={unit.code}>
                         {unit.name} ({unit.code})
                       </SelectItem>
@@ -382,7 +382,7 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                       <SelectValue placeholder="Selecione um material" />
                     </SelectTrigger>
                     <SelectContent>
-                      {materials.map((material) => {
+                      {materials.filter(material => material.id && material.id.trim() !== '').map((material) => {
                         const isAlreadySelected = recipeItems.some(
                           (recipeItem, recipeIndex) =>
                             recipeIndex !== index && recipeItem.materialId === material.id
@@ -430,7 +430,7 @@ export function RecipeForm({ onSave, onCancel }: RecipeFormProps) {
                     </SelectTrigger>
                     <SelectContent>
                       {activeUnits.length === 0 ? (
-                        <SelectItem value="" disabled>
+                        <SelectItem value="no-units" disabled>
                           Nenhuma unidade disponível
                         </SelectItem>
                       ) : (

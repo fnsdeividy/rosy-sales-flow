@@ -176,11 +176,11 @@ export function MaterialForm({
             </SelectTrigger>
             <SelectContent>
               {activeUnits.length === 0 ? (
-                <SelectItem value="" disabled>
+                <SelectItem value="no-units" disabled>
                   Nenhuma unidade disponível
                 </SelectItem>
               ) : (
-                activeUnits.map((unit) => (
+                activeUnits.filter(unit => unit.code && unit.code.trim() !== '').map((unit) => (
                   <SelectItem key={unit.id} value={unit.code}>
                     {unit.name} ({unit.code})
                   </SelectItem>

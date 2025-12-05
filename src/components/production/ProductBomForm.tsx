@@ -82,11 +82,11 @@ export function ProductBomForm({ materialId, bomItem, onSave, onCancel }: Produc
           </SelectTrigger>
           <SelectContent>
             {validProducts.length === 0 ? (
-              <SelectItem value="" disabled>
+              <SelectItem value="no-products" disabled>
                 Nenhum produto disponível
               </SelectItem>
             ) : (
-              validProducts.map((product) => (
+              validProducts.filter(product => product.id && product.id.trim() !== '').map((product) => (
                 <SelectItem key={product.id} value={product.id}>
                   {product.name}
                 </SelectItem>
