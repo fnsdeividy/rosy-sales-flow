@@ -16,7 +16,7 @@ export function useCashFlow() {
   });
 
   const createTransactionMutation = useMutation({
-    mutationFn: cashFlowService.createTransaction,
+    mutationFn: (data: CreateTransactionRequest) => cashFlowService.createTransaction(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       toast.success('Transação criada com sucesso!');
@@ -74,7 +74,7 @@ export function useCashFlow() {
   });
 
   const deleteTransactionMutation = useMutation({
-    mutationFn: cashFlowService.deleteTransaction,
+    mutationFn: (id: string) => cashFlowService.deleteTransaction(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
       toast.success('Transação excluída com sucesso!');
